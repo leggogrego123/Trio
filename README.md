@@ -6,12 +6,12 @@ with just a game code. No accounts or sign-ins for players.
 
 ## Put it online for free (Render)
 
-There are 5 files: `index.html`, `server.js`, `package.json`, `render.yaml`, `README.md`.
+There are 11 files: `index.html`, `server.js`, `package.json`, `render.yaml`, `README.md`, `manifest.webmanifest`, `sw.js`, and four icon pictures (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`).
 `render.yaml` tells Render every setting, so there is nothing to type.
 
 1. Make a free account at github.com (or gitlab.com).
 2. Create a new **public** repository named `trio`.
-3. Choose **Add file → Upload files**, add all 5 files, and tap **Commit changes**.
+3. Choose **Add file → Upload files**, add all 11 files, and tap **Commit changes**.
 4. Make a free account at render.com and sign in with GitHub (or GitLab).
 5. Choose **New → Blueprint**, pick the `trio` repository, and tap **Apply**.
 6. Wait a few minutes until it says **Live**, then open the link it shows,
@@ -19,6 +19,13 @@ There are 5 files: `index.html`, `server.js`, `package.json`, `render.yaml`, `RE
 
 The free plan naps after about 15 minutes with nobody on it. The first visit
 after a nap can take up to a minute, then it's quick.
+
+## Install it like an app
+
+- iPhone or iPad: open your TRIO link in Safari, tap Share, then **Add to Home Screen**.
+- Android or a computer: tap **Install TRIO** on the home screen, or choose **Install app** in the browser menu.
+
+TRIO then opens full screen with its own icon. Pass & play still works with no internet.
 
 ## Good to know
 

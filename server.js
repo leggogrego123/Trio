@@ -14,6 +14,21 @@ const SEG = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
 const app = express();
 const PAGE = path.join(__dirname, "index.html");
 app.get(["/", "/index.html"], (_req, res) => res.sendFile(PAGE, { maxAge: "5m" }));
+const APP_FILES = {
+  "/manifest.webmanifest": "application/manifest+json",
+  "/sw.js": "text/javascript",
+  "/icon-192.png": "image/png",
+  "/icon-512.png": "image/png",
+  "/icon-maskable-512.png": "image/png",
+  "/apple-touch-icon.png": "image/png",
+};
+for (const [route, type] of Object.entries(APP_FILES)) {
+  app.get(route, (_req, res) => {
+    res.type(type);
+    if (route === "/sw.js") res.set("Cache-Control", "no-cache");
+    res.sendFile(path.join(__dirname, route.slice(1)), { maxAge: route === "/sw.js" ? 0 : "1d" });
+  });
+}
 app.get("/healthz", (_req, res) => res.send("ok"));
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 400 * 1024 });
