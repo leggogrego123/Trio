@@ -21,6 +21,7 @@ const APP_FILES = {
   "/icon-512.png": "image/png",
   "/icon-maskable-512.png": "image/png",
   "/apple-touch-icon.png": "image/png",
+  "/music.m4a": "audio/mp4",
 };
 for (const [route, type] of Object.entries(APP_FILES)) {
   app.get(route, (_req, res) => {

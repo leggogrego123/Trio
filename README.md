@@ -6,12 +6,12 @@ with just a game code. No accounts or sign-ins for players.
 
 ## Put it online for free (Render)
 
-There are 11 files: `index.html`, `server.js`, `package.json`, `render.yaml`, `README.md`, `manifest.webmanifest`, `sw.js`, and four icon pictures (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`).
+There are 12 files: `index.html`, `server.js`, `package.json`, `render.yaml`, `README.md`, `manifest.webmanifest`, `sw.js`, four icon pictures (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`), and the game music (`music.m4a`).
 `render.yaml` tells Render every setting, so there is nothing to type.
 
 1. Make a free account at github.com (or gitlab.com).
 2. Create a new **public** repository named `trio`.
-3. Choose **Add file → Upload files**, add all 11 files, and tap **Commit changes**.
+3. Choose **Add file → Upload files**, add all 12 files, and tap **Commit changes**.
 4. Make a free account at render.com and sign in with GitHub (or GitLab).
 5. Choose **New → Blueprint**, pick the `trio` repository, and tap **Apply**.
 6. Wait a few minutes until it says **Live**, then open the link it shows,

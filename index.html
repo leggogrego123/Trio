@@ -285,6 +285,47 @@ details.card[open] summary{margin-bottom:14px}
 .pl-who .avatar{margin-left:-6px;box-shadow:0 0 0 2px var(--surface)}
 .pl-who .avatar:first-child{margin-left:0}
 
+/* Scoreboard */
+.board{gap:calc(var(--u)*1.6)}
+.sb-title{font-family:var(--slab);font-size:calc(var(--u)*6.4);line-height:1;text-transform:uppercase}
+.sb-title .w0{color:var(--pink)} .sb-title .w1{color:var(--blue)} .sb-title .w2{color:var(--green)}
+.sb-list{display:grid;gap:calc(var(--u)*1.1);width:min(92%,640px)}
+.sb-list.two{grid-template-columns:1fr 1fr;width:min(96%,980px)}
+.sb-row{display:flex;align-items:center;gap:calc(var(--u)*1.4);background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.14);border-radius:18px;padding:calc(var(--u)*.9) calc(var(--u)*1.6);text-align:left;animation:pop .45s both}
+.sb-row:nth-child(2){animation-delay:.08s} .sb-row:nth-child(3){animation-delay:.16s} .sb-row:nth-child(4){animation-delay:.24s} .sb-row:nth-child(5){animation-delay:.32s}
+.sb-row.up{border-color:var(--sun);background:rgba(255,217,59,.12)}
+.sb-place{width:calc(var(--u)*4);text-align:center;font-family:var(--slab);font-size:calc(var(--u)*3);color:var(--sun)}
+.sb-main{flex:1;min-width:0}
+.sb-name{font-weight:900;font-size:calc(var(--u)*2.5);display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-plus{background:var(--sun);color:var(--navy);border-radius:999px;padding:1px 9px;font-family:var(--slab);font-size:.85em;animation:pop .5s .4s both}
+.sb-bar{height:calc(var(--u)*1.3);border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:5px}
+.sb-bar i{display:block;height:100%;border-radius:999px;transition:width .8s}
+.sb-pts{font-family:var(--slab);font-size:calc(var(--u)*4.2);min-width:calc(var(--u)*4);text-align:right}
+.sb-pts.pink{color:var(--pink)} .sb-pts.blue{color:var(--blue)} .sb-pts.green{color:var(--green)}
+.music-btn{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:45;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(14,42,107,.75);color:#fff;font-size:20px;display:grid;place-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.music-btn[aria-pressed="false"]{opacity:.7}
+
+/* Free response */
+.fr-write{position:fixed;inset:0;z-index:12;overflow-y:auto;background:radial-gradient(120% 50% at 50% 0%,#1B47A8 0%,rgba(27,71,168,0) 60%),#0E2A6B;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
+.fr-inner{max-width:680px;margin:0 auto}
+.fr-kicker{font-weight:900;color:var(--blue);font-size:16px}
+.fr-prompt{font-family:var(--slab);font-size:clamp(26px,6vw,46px);line-height:1.05;color:#fff}
+.fr-ta{width:100%;min-height:34vh;border-radius:18px;border:2px solid var(--line);background:var(--field);color:#fff;padding:14px 16px;font:inherit;font-size:18px;line-height:1.45;resize:vertical;box-sizing:border-box;outline:none}
+.fr-ta:focus{border-color:var(--sun)}
+.fr-write .count{width:58px;height:58px} .fr-write .count .num{font-size:26px}
+.frvote .fr-quote{flex:2 1 0;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(var(--u)*1) calc(var(--u)*3) calc(var(--u)*1.6)}
+.frvote .fr-text{background:#fff;color:var(--navy);border-radius:22px;padding:calc(var(--u)*1.6) calc(var(--u)*2.8);font-weight:800;line-height:1.3;max-width:min(96%,1000px);max-height:100%;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.25);text-align:center;overflow-wrap:break-word}
+.frvote .cols{flex:1 1 0}
+.fr-cols .col{flex-direction:row;gap:calc(var(--u)*1.4);padding:calc(var(--u)*.8) calc(var(--u)*1)}
+.fr-cols .col .avatar{box-shadow:0 0 0 3px #fff;flex:none}
+.fr-cols .lbl{text-align:left}
+.fr-cols .lock{top:calc(var(--u)*.6)}
+.fr-mini{max-width:min(90%,720px);font-weight:800;font-size:calc(var(--u)*2.4);background:rgba(255,255,255,.88);color:var(--navy);border-radius:16px;padding:calc(var(--u)*1) calc(var(--u)*2)}
+.frl{border-top:2px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.frl:first-of-type{border-top:0;padding-top:0}
+.frl-q{font-weight:800;font-size:16px;line-height:1.35;color:#fff}
+
 /* Settings sheet */
 .settings{position:fixed;inset:0;z-index:40;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   background:radial-gradient(120% 50% at 50% 0%,#1B47A8 0%,rgba(27,71,168,0) 60%),#0E2A6B;
@@ -390,7 +431,7 @@ const TAX = [
   {id:"herolife",label:"Hero life",t:[["Hero role","👑 Team leader","🐺 Lone hero","🤝 Sidekick"],["Secret identity","🤫 Keep it secret","👨‍👩‍👧 Family only","📣 Tell the world"],["Superhero movies","🔴 Marvel","🔵 DC","🎨 Animated"]]}]},
  {id:"sports",label:"Sports",subs:[
   {id:"watching",label:"Watching",t:[["Sport to watch","🏈 Football","🏀 Basketball","⚾ Baseball"],["Olympic event","🏊 Swimming","🤸 Gymnastics","🏃 Track"],["Best seat at the game","🏟️ Courtside","🔭 Nosebleeds","🛋️ Couch"],["Winter sport","⛷️ Skiing","🏂 Snowboard","⛸️ Skating"]]},
-  {id:"playing",label:"Playing",t:[["Sport to play","🎾 Tennis","⚽ Soccer","🏐 Volleyball"],["Workout","🏃 Running","🏋️ Lifting","🧘 Yoga"],["Ball game","⛳ Golf","🎳 Bowling","🎱 Billiards"],["Backyard game","🌽 Cornhole","🥏 Frisbee","🏸 Badminton"],["On the team","⚔️ Offense","🛡️ Defense","📋 Coach"]]},
+  {id:"playing",label:"Playing",t:[["Sport to play","🎾 Tennis","⚽ Soccer","🏐 Volleyball"],["Workout","🏃 Running","🏋️ Lifting","⚽ Sports"],["Ball game","⛳ Golf","🎳 Bowling","🎱 Billiards"],["Backyard game","🌽 Cornhole","🥏 Frisbee","🏸 Badminton"],["On the team","⚔️ Offense","🛡️ Defense","📋 Coach"]]},
   {id:"gameday",label:"Game day",t:[["Game-day snack","🍗 Wings","🧀 Nachos","🌭 Hot dogs"],["Kind of fan","📣 Loudest","🧢 Jersey wearer","📊 Stats nerd"],["Watch with","👨‍👩‍👧 Family","🎉 Big party","🧍 Solo"]]}]},
  {id:"faith",label:"Faith",subs:[
   {id:"worship",label:"Worship",t:[["Worship style","🎶 Hymns","🎤 Gospel choir","🎸 Worship band"],["Time to pray","🌅 Morning","🍽️ Mealtime","🌙 Bedtime"],["Holiday","🎄 Christmas","✝️ Easter","🦃 Thanksgiving"],["Place to reflect","⛪ Chapel","⛰️ Mountaintop","🌊 Beach"]]},
@@ -502,7 +543,8 @@ function picKey(t){ return String(t||"").toLowerCase().replace(/[^a-z]/g,""); }
 function picFor(text, custom){ if (custom) return "/_blob/"+custom; const k=PIC_KEYS[picKey(text)]; return k?PICS[k]:null; }
 /* ---------------- Constants & state ---------------- */
 const TARGET = 7, LENGTHS=[[5,"Lightning"],[7,"Normal"],[10,"Long"]], PICK_MS = 10000, GUESS_MS = 10000, SPOT_MS = 5000, INTRO_MS = 5000, RESULT_MS = 4200, SKIP_MS = 2800, GRACE = 1100;
-const DUR = {intro:INTRO_MS, pick:PICK_MS+GRACE, spot:SPOT_MS, guess:GUESS_MS+GRACE, result:RESULT_MS, skip:SKIP_MS};
+const BOARD_MS = 4500;
+const DUR = {frintro:INTRO_MS, frwrite:30000+GRACE, frguess:GUESS_MS+GRACE, frresult:RESULT_MS, frskip:SKIP_MS, intro:INTRO_MS, pick:PICK_MS+GRACE, spot:SPOT_MS, guess:GUESS_MS+GRACE, result:RESULT_MS, board:BOARD_MS, skip:SKIP_MS};
 const S = { db:null, user:null, me:null, myName:"", code:null, game:null, players:{}, trios:[], profiles:{},
   unsub:[], screenKey:null, refreshers:[], localStart:{}, loading:true, offline:false, readOnly:false, lastAdvanced:null, error:"" };
 const app = document.getElementById("app");
@@ -580,7 +622,7 @@ function avatar(uid,size){
 }
 function playerIds(){ return Object.keys(S.players).sort((a,b)=>(S.players[a].joinedAt||0)-(S.players[b].joinedAt||0)); }
 function isHost(){ return S.game && S.game.hostId===S.me; }
-function voteKey(kind){ const g=S.game, r=g.round; if (kind==="g") return `${g.session}-${r.n}g${r.qi||0}`; const k = r.phase==="pick" ? (r.k||0) : (r.qks&&r.qks.length ? r.qks[r.qi||0] : 0); return `${g.session}-${r.n}p${k}`; }
+function voteKey(kind){ const g=S.game, r=g.round; if (kind==="f") return `${g.session}-f${r.c}g${r.fk||0}`; if (kind==="g") return `${g.session}-${r.n}g${r.qi||0}`; const k = r.phase==="pick" ? (r.k||0) : (r.qks&&r.qks.length ? r.qks[r.qi||0] : 0); return `${g.session}-${r.n}p${k}`; }
 function myVote(kind){ const p=S.players[S.me]; return p&&p.votes ? p.votes[voteKey(kind)] : undefined; }
 function phaseKey(){ const g=S.game; if(!g) return ""; if(g.status!=="playing"||!g.round) return `${g.status}-${g.session}`; return `${g.session}-${g.round.n}-${g.round.phase}-${g.round.startedAt}`; }
 function gameRef(){ return S.db.doc("games/"+S.code); }
@@ -686,7 +728,8 @@ function writeGame(changes){ const next=Object.assign({}, JSON.parse(JSON.string
 function trioPayload(t){ return {id:t.id,catName:t.catName||null,cat:t.kind==="ask"?"ask":t.cat,q:t.q,opts:t.opts.slice(0,3),about:t.about||null,by:t.by||null,sub:t.sub||null,imgs:Array.isArray(t.imgs)?t.imgs.slice(0,3):null}; }
 function groupKey(t){ return t.sub || ("custom/"+(t.catName||t.cat||"misc")); }
 /* Three trios from one subtopic, preferring ones not played yet. */
-function pickSet(pool, usedArr, size){
+function topCatOf(key){ return key.startsWith("custom/") ? key : key.split("/")[0]; }
+function pickSet(pool, usedArr, size, avoidCat){
   const used=new Set(usedArr||[]), groups={};
   pool.forEach(t=>{ (groups[groupKey(t)]=groups[groupKey(t)]||[]).push(t); });
   const keys=Object.keys(groups); if(!keys.length) return null;
@@ -694,9 +737,10 @@ function pickSet(pool, usedArr, size){
   let cands=keys.filter(k=>groups[k].filter(t=>!used.has(t.id)).length>=size);
   if (!cands.length) cands=keys.filter(k=>groups[k].some(t=>!used.has(t.id)));
   if (!cands.length){ resetUsed=true; used.clear(); cands=keys; }
+  if (avoidCat){ const other=cands.filter(k=>topCatOf(k)!==avoidCat); if (other.length) cands=other; }
   const key=cands[Math.floor(Math.random()*cands.length)];
   const fresh=shuffle(groups[key].filter(t=>!used.has(t.id))), stale=shuffle(groups[key].filter(t=>used.has(t.id)));
-  return {set:fresh.concat(stale).slice(0,size), resetUsed};
+  return {set:fresh.concat(stale).slice(0,size), resetUsed, cat:topCatOf(key)};
 }
 function gTarget(g){ return (g&&g.target)||TARGET; }
 function makeRound(g,n){
@@ -705,18 +749,18 @@ function makeRound(g,n){
   const customs=S.trios.filter(t=>t.kind!=="ask" && Array.isArray(t.opts));
   const sel=selSet(g);
   const pool=BUILT_LIST.filter(t=>sel.has(t.sub)).concat(customs);
-  let set, fixed=null, resetUsed=false;
+  let set, fixed=null, resetUsed=false, lastCat=g.lastCat||null;
   if (asks.length && (n%2===0 || !pool.length)){ const t=asks[Math.floor(Math.random()*asks.length)]; set=[t]; fixed=t.about; }
-  else { const p=pickSet(pool,used,3); if(!p) return null; set=p.set; resetUsed=p.resetUsed; }
+  else { const p=pickSet(pool,used,1,g.lastCat); if(!p) return null; set=p.set; resetUsed=p.resetUsed; lastCat=p.cat; }
   const ps=set.map(trioPayload);
   return { round:{n, set:ps, k:0, trio:ps[0], fixed, phase:"intro", startedAt:Date.now(), subject:null, queue:[], qks:[], qi:0, answer:null, correct:[], winner:null},
-    used:(resetUsed?[]:used).concat(set.map(t=>t.id)) };
+    used:(resetUsed?[]:used).concat(set.map(t=>t.id)), lastCat };
 }
 async function startGame(){
   const g=S.game; const scores={}; playerIds().forEach(id=>scores[id]=0);
   const base=Object.assign({},g,{scores,spot:{},used:[],sd:null,winner:null});
   const r=makeRound(base,1); if(!r){ toast("Pick at least one topic or add a trio."); return; }
-  await writeGame({status:"playing",scores,spot:{},sd:null,winner:null,round:r.round,used:r.used,rounds:[],turns:[]});
+  await writeGame({status:"playing",scores,spot:{},sd:null,winner:null,round:r.round,used:r.used,lastCat:r.lastCat,rounds:[],turns:[],frCount:0,frUsed:[],frFeatured:[],frLog:[]});
 }
 async function hostAdvance(){
   const before=S.lastAdvanced;
@@ -727,6 +771,7 @@ async function hostAdvanceInner(){
   const g=S.game; if(!g||g.hostId!==S.me||g.status!=="playing"||!g.round) return;
   const key=phaseKey(); if (S.lastAdvanced===key) return; S.lastAdvanced=key;
   const r=JSON.parse(JSON.stringify(g.round)); const ids=playerIds();
+  if (r.kind==="fr"){ const voteF=(uid,k)=>{ const p=S.players[uid]; return p&&p.votes?p.votes[k]:undefined; }; return await hostFR(g,r,ids,voteF); }
   if (!Array.isArray(r.set)) r.set=[r.trio];
   const pkOf=k=>`${g.session}-${r.n}p${k}`, gk=`${g.session}-${r.n}g${r.qi||0}`;
   const vote=(uid,k)=>{ const p=S.players[uid]; return p&&p.votes?p.votes[k]:undefined; };
@@ -738,12 +783,13 @@ async function hostAdvanceInner(){
     const picks={}; ids.forEach(u=>{ const v=vote(u,pk); if(v!==undefined && (!r.fixed || u===r.fixed)) picks[u]=v; });
     const rounds=(g.rounds||[]).concat(Object.keys(picks).length?[{n:r.n*10+k, label:`Round ${r.n}`+(multi?`, question ${k+1}`:""), trio:r.set[k], picks}]:[]);
     if (k+1<r.set.length){ r.k=k+1; r.trio=r.set[r.k]; r.startedAt=Date.now(); return await writeGame({round:r, rounds}); }
-    const subjects=shuffle(ids.filter(u=>(!r.fixed || u===r.fixed) && r.set.some((_,kk)=>vote(u,pkOf(kk))!==undefined)));
+    const subjects=fairSubjects(ids.filter(u=>(!r.fixed || u===r.fixed) && r.set.some((_,kk)=>vote(u,pkOf(kk))!==undefined)), g.spot, 3);
+    const spot=Object.assign({},g.spot||{}); subjects.forEach(u=>spot[u]=(spot[u]||0)+1);
     const queue=[], qks=[];
     subjects.forEach(u=>r.set.forEach((_,kk)=>{ if(vote(u,pkOf(kk))!==undefined){ queue.push(u); qks.push(kk); } }));
     if (ids.length<2 || !queue.length){ r.phase="skip"; r.startedAt=Date.now(); return await writeGame({round:r, rounds}); }
     r.queue=queue; r.qks=qks; r.qi=0; r.subject=queue[0]; r.trio=r.set[qks[0]]; r.phase="spot"; r.startedAt=Date.now();
-    return await writeGame({round:r, rounds});
+    return await writeGame({round:r, rounds, spot});
   } else if (r.phase==="spot"){
     r.phase="guess"; r.startedAt=Date.now(); return await writeGame({round:r});
   } else if (r.phase==="guess"){
@@ -764,15 +810,18 @@ async function hostAdvanceInner(){
     const guesses={}; r.guessers.forEach(u=>guesses[u]=vote(u,gk));
     const turns=(g.turns||[]).concat([{n:r.n*10+kq, subject:r.subject, answer:r.answer, guesses, guessers:r.guessers, correct}]);
     return await writeGame({round:r,scores,sd,turns});
-  } else if (r.phase==="result" || r.phase==="skip"){
+  } else if (r.phase==="result"){
     if (r.winner) return await writeGame({status:"over",winner:r.winner});
+    r.phase="board"; r.startedAt=Date.now(); return await writeGame({round:r});
+  } else if (r.phase==="board" || r.phase==="skip"){
     const queue=r.queue||[];
-    if (r.phase==="result" && (r.qi||0)+1 < queue.length){
+    if (r.phase==="board" && (r.qi||0)+1 < queue.length){
       r.qi=(r.qi||0)+1; r.subject=queue[r.qi]; r.trio=r.set[r.qks[r.qi]]; r.phase="spot"; r.answer=null; r.correct=[]; r.guessers=[]; r.startedAt=Date.now();
       return await writeGame({round:r});
     }
+    if (r.n%FR_EVERY===0 && frEligible(g.frCount||0, ids.length, g.frFeatured)) return await startFR(g,r);
     const nr=makeRound(g,r.n+1); if(!nr) return await writeGame({status:"lobby",round:null});
-    return await writeGame({round:nr.round,used:nr.used});
+    return await writeGame({round:nr.round,used:nr.used,lastCat:nr.lastCat});
   }
 }
 async function takeOver(){
@@ -783,7 +832,7 @@ async function takeOver(){
   if (await writeGame(changes)) toast("You’re the host now. Keep this screen open.");
 }
 async function playAgain(){
-  await writeGame({status:"lobby",session:(S.game.session||1)+1,round:null,scores:{},spot:{},sd:null,winner:null,used:[],rounds:[],turns:[]});
+  await writeGame({status:"lobby",session:(S.game.session||1)+1,round:null,scores:{},spot:{},sd:null,winner:null,used:[],rounds:[],turns:[],frCount:0,frUsed:[],frFeatured:[],frLog:[]});
 }
 
 /* ---------------- Rendering ---------------- */
@@ -865,7 +914,7 @@ function homeScreen(offline){
     h("div",{class:"card stack small muted"},h("h3",null,"How to play"),
       h("p",null,"A quick 5-second screen tells you what’s next. Everyone gets 10 seconds to pick their own favorite. Then, one by one, each player who picked pops up, and everyone else has 10 seconds to guess their pick. Right away you’ll see green for a right guess (+1 point) or red for a miss."),
       h("p",null,"No favorite? No problem! Just skip it. Nobody gets a question about you that round, and you can still guess everyone else’s picks."),
-      h("p",null,"Each round asks 3 questions from one topic. Everyone picks first, then you guess. Play to 5, 7, or 10 points. Tied at the top? Sudden death until one player guesses right alone.")),
+      h("p",null,"Every question comes from a new topic. Everyone picks, then up to 3 players get the spotlight while everyone guesses, and a scoreboard shows after every guess. Every 5 questions there’s a free response round: everyone writes for 30 seconds, then guesses who wrote what. Play to 5, 7, or 10 points with up to 25 players.")),
     installCard
   );
 }
@@ -1014,9 +1063,9 @@ function lobbyScreen(){
     const hasPool = (g.cats||[]).length>0 || S.trios.some(t=>t.kind!=="ask");
     if (isHost()){
       const notReady=ids.filter(id=>S.players[id].ready!==g.session).length;
-      const reason = ids.length<2 ? "You need at least 2 players." : !hasPool ? "Turn on at least one topic." : notReady ? `Waiting for ${notReady} ${notReady===1?"player":"players"} to get ready.` : "Everyone’s ready.";
+      const reason = ids.length>25 ? "TRIO fits up to 25 players. Remove some to start." : ids.length<2 ? "You need at least 2 players." : !hasPool ? "Turn on at least one topic." : notReady ? `Waiting for ${notReady} ${notReady===1?"player":"players"} to get ready.` : "Everyone’s ready.";
       startBox.replaceChildren(
-        h("button",{class:"btn big",disabled:!(allReady&&hasPool),onclick:startGame},"Start game"),
+        h("button",{class:"btn big",disabled:!(allReady&&hasPool&&ids.length<=25),onclick:startGame},"Start game"),
         h("p",{class:"small muted",style:"text-align:center"},reason));
     } else {
       startBox.replaceChildren(h("p",{class:"small muted",style:"text-align:center"},`Waiting for ${nameOf(g.hostId)} to start the game.`));
@@ -1145,6 +1194,27 @@ function introEl(o){
     h("div",{class:"dots3","aria-hidden":"true"},h("i"),h("i"),h("i")),
     t);
 }
+function scoreBoardEl(o){
+  const ranked=o.ids.slice().sort((a,b)=>(o.scores[b]||0)-(o.scores[a]||0));
+  const cols=["pink","blue","green"]; let place=0,last=null;
+  const places={}; ranked.forEach((id,i)=>{ const pts=o.scores[id]||0; if(pts!==last){ place=i+1; last=pts; } places[id]=place; });
+  let shown=ranked.slice(0,10); if (o.me && ranked.includes(o.me) && !shown.includes(o.me)) shown=shown.concat(o.me);
+  const rows=shown.map((id)=>{ const i=ranked.indexOf(id), pts=o.scores[id]||0; place=places[id];
+    const pct=Math.min(100,Math.round(pts/o.target*100)), c=cols[i%3], up=(o.gained||[]).includes(id);
+    return h("div",{class:"sb-row"+(up?" up":"")},
+      h("div",{class:"sb-place"},place<=3?["🥇","🥈","🥉"][place-1]:String(place)),
+      o.av(id,Math.round(lU()*5.6)),
+      h("div",{class:"sb-main"},h("div",{class:"sb-name"},o.name(id),up?h("span",{class:"sb-plus"},"+1"):null),
+        h("div",{class:"sb-bar"},h("i",{style:`width:${Math.max(pct,3)}%;background:var(--${c})`}))),
+      h("div",{class:"sb-pts "+c},pts)); });
+  return stageEl("board center-stage",
+    h("div",{class:"sb-title","aria-label":"Scoreboard"},"SCOREBOARD".split("").map((c,i)=>h("span",{class:"w"+(i%3),"aria-hidden":"true"},c))),
+    o.sd?h("div",{class:"banner"},`Sudden death: ${o.sd.map(o.name).join(" vs. ")}`):h("div",{class:"hint"},`First to ${o.target} wins!`),
+    h("div",{class:"sb-list"+(shown.length>5?" two":"")},rows),
+    ranked.length>shown.length?h("div",{class:"hint"},`+${ranked.length-shown.length} more players`):null,
+    o.extra||null);
+}
+function lU(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--u"))||7; }
 function stageEl(cls, ...kids){ const el=h("div",{class:"stage "+(cls||"")},...kids); if(stageDims().side) el.classList.add("sideways"); return el; }
 function voteScreen(o){
   sizeStage();
@@ -1165,6 +1235,7 @@ function voteScreen(o){
 }
 function roundScreen(){
   const g=S.game, r=g.round, me=S.me;
+  if (r.kind==="fr") return frScreen(g,r);
   const inGame=!!S.players[me];
   const meta=h("div",{class:"round-meta"},h("span",null,`Round ${r.n}`),h("span",null,CAT_LABEL[r.trio.cat]||"Custom"));
   const root=h("div",{class:"stack"},scoreStrip());
@@ -1190,6 +1261,11 @@ function roundScreen(){
     if (isAsk) sub = r.fixed===me ? `A question about you from ${r.trio.by?nameOf(r.trio.by):"the group"}. Pick your honest answer.` : `${nameOf(r.fixed)} is answering. Get ready to guess.`;
     else sub = answering ? "Pick your favorite! No favorite? Skip it — nobody gets a question about you this time." : "Players are picking.";
     root.append(voteScreen({meta:metaTxt,title:r.trio.q,sub,opts:r.trio.opts,imgs:r.trio.imgs,kind:answering?"p":null,disabled:!answering,ms:PICK_MS}));
+  }
+  else if (r.phase==="board"){
+    const gained = g.sd ? (r.correct||[]).filter(u=>g.sd.includes(u)) : (r.correct||[]);
+    sizeStage();
+    root.append(scoreBoardEl({ids:playerIds(), name:u=>u===me?"You":nameOf(u), av:avatar, scores:g.scores||{}, gained, target:gTarget(g), sd:g.sd, me}));
   }
   else if (r.phase==="skip"){
     root.append(h("div",{class:"card wait stack"},h("h3",null,"Everyone skipped this one"),h("p",{class:"muted"},"That’s okay! No one gets quizzed on this trio. Next one coming up.")));
@@ -1255,7 +1331,7 @@ function overScreen(){
   const ids=playerIds().sort((a,b)=>((g.scores||{})[b]||0)-((g.scores||{})[a]||0));
   return h("div",{class:"stack"},
     h("div",{class:"card winner"},avatar(w,140),h("h2",null,w===S.me?"You win!":`${nameOf(w)} wins!`),h("p",{class:"muted"},w===S.me?"You know this group best.":`${nameOf(w)} knows this group best.`)),
-    buildSummary({ids:playerIds(), name:nameOf, av:avatar, scores:g.scores||{}, rounds:g.rounds||[], turns:g.turns||[], me:S.me}),
+    buildSummary({ids:playerIds(), name:nameOf, av:avatar, scores:g.scores||{}, rounds:g.rounds||[], turns:g.turns||[], frLog:g.frLog||[], me:S.me}),
     h("div",{class:"card stack"},isHost()?h("button",{class:"btn big go",onclick:playAgain},"Play again"):h("p",{class:"muted",style:"text-align:center"},`${nameOf(g.hostId)} can start a new game.`),
     h("button",{class:"btn ghost",onclick:()=>leave(false)},"Leave game")));
 }
@@ -1272,7 +1348,6 @@ function lAvatar(id,size){
   return h("div",{class:"avatar","aria-hidden":"true",style:`width:${size}px;height:${size}px;display:grid;place-items:center;font-family:var(--slab);font-size:${Math.round(size*.46)}px;background:var(--${lColor(id)});color:#fff`},(p?p.name:"?").slice(0,1).toUpperCase());
 }
 function lShow(node){ document.body.style.overflow=""; app.replaceChildren(node); window.scrollTo(0,0); }
-function lU(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--u"))||7; }
 function startLocal(){ S.local=true; localSetup(); }
 function exitLocal(){ S.local=false; S.screenKey=null; render(); }
 async function shrinkToDataURL(file){
@@ -1302,7 +1377,7 @@ function localSetup(){
   }},"Start game");
   function add(){
     const n=nameIn.value.trim(); if(!n){ nameIn.focus(); return; }
-    if (P.players.length>=12){ toast("12 players max."); return; }
+    if (P.players.length>=25){ toast("25 players max."); return; }
     if (P.players.some(p=>p.name.toLowerCase()===n.toLowerCase())){ toast("Someone already has that name."); return; }
     P.players.push({id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,photo});
     nameIn.value=""; photo=null; photoBtn.replaceChildren("📷"); drawPlayers(); nameIn.focus();
@@ -1311,7 +1386,7 @@ function localSetup(){
   function drawPlayers(){
     list.replaceChildren(...(P.players.length ? P.players.map(p=>h("div",{class:"player"},lAvatar(p.id,44),h("div",{class:"pname"},p.name),h("div",{class:"spacer"}),
       h("button",{class:"x",type:"button","aria-label":`Remove ${p.name}`,onclick:()=>{ P.players=P.players.filter(x=>x!==p); drawPlayers(); }},"×")))
-      : [h("p",{class:"small muted"},"Add everyone who’s playing (2 to 12).")]));
+      : [h("p",{class:"small muted"},"Add everyone who’s playing (2 to 25).")]));
     startBtn.disabled = P.players.length<2;
   }
   const topics=h("div",{class:"stack",style:"gap:12px"});
@@ -1381,7 +1456,7 @@ function localSetup(){
       h("button",{class:"btn gear",type:"button",onclick:()=>sheet.open()},"⚙️ Topics, length & custom trios")),
     h("div",{class:"card stack small muted"},h("h3",null,"How it works"),
       h("p",null,"Pass the phone so each player secretly picks their favorites in 10 seconds each. No favorite? Skip it. Nobody gets quizzed about you on that one."),
-      h("p",null,"Then each player who picked gets the spotlight, and everyone else has 10 seconds to guess their pick. Green means right (+1 point), red means a miss. Each round has 3 questions from one topic.")),
+      h("p",null,"Then each player who picked gets the spotlight, and everyone else has 10 seconds to guess their pick. Green means right (+1 point), red means a miss. Up to 3 players get the spotlight per question, and every 5 questions everyone writes a free response for the others to guess.")),
     h("div",{class:"sticky-foot card stack"},startBtn),
     h("div",{class:"foot-links"},h("button",{class:"link",type:"button",onclick:exitLocal},"Back to start")),
     sheet
@@ -1390,10 +1465,11 @@ function localSetup(){
   drawPlayers(); drawTopics(); drawSeg(); drawCustoms(); drawLen();
 }
 
-function localNewGame(){ P.rounds=[]; P.turns=[]; P.scores={}; P.players.forEach(p=>P.scores[p.id]=0); P.used=[]; P.sd=null; P.n=0; localNextRound(); }
+function localNewGame(){ P.spot={}; P.frCount=0; P.frUsed=[]; P.frFeatured=[]; P.frLog=[]; P.lastCat=null; P.rounds=[]; P.turns=[]; P.scores={}; P.players.forEach(p=>P.scores[p.id]=0); P.used=[]; P.sd=null; P.n=0; localNextRound(); }
 function localNextRound(){
   const pool=BUILT_LIST.filter(t=>P.cats.has(t.sub)).concat(P.customs);
-  const p=pickSet(pool,P.used,3); if(!p){ toast("Turn on at least one topic."); localSetup(); return; }
+  const p=pickSet(pool,P.used,1,P.lastCat); if(!p){ toast("Turn on at least one topic."); localSetup(); return; }
+  P.lastCat=p.cat;
   if (p.resetUsed) P.used=[];
   p.set.forEach(t=>P.used.push(t.id));
   P.n++;
@@ -1437,12 +1513,13 @@ function localPickVote(pid,k){
 function localAfterPicks(){
   const r=P.round, multi=r.set.length>1;
   r.set.forEach((t,k)=>{ if (Object.keys(r.picks[k]).length) P.rounds.push({n:P.n*10+k, label:`Round ${P.n}`+(multi?`, question ${k+1}`:""), trio:{q:t.q,opts:t.opts,cat:t.cat,sub:t.sub}, picks:Object.assign({},r.picks[k])}); });
-  r.subjects=shuffle(r.order.filter(u=>r.set.some((_,k)=>r.picks[k][u]!==undefined))); r.si=0;
+  r.subjects=fairSubjects(r.order.filter(u=>r.set.some((_,k)=>r.picks[k][u]!==undefined)), P.spot, 3); r.si=0;
+  r.subjects.forEach(u=>P.spot[u]=(P.spot[u]||0)+1);
   if (!r.subjects.length){
     sizeStage();
     lShow(stageEl("center-stage",h("div",{class:"who-nm pink"},"Everyone skipped!"),
       h("div",{class:"hint"},"That’s okay! No one gets quizzed this round."),
-      h("button",{class:"stagebtn",type:"button",onclick:localNextRound},"Next round")));
+      h("button",{class:"stagebtn",type:"button",onclick:localAfterRound},"Next round")));
     return;
   }
   localSpotlight();
@@ -1518,11 +1595,17 @@ function localReveal(quickRight){
     const ok=correct.includes(u), guessed = quickRight ? true : g[u]!==undefined, pt=scored.includes(u);
     return h("div",{class:"rv "+(ok?"ok":guessed?"no":"none")},lAvatar(u,36),lName(u),h("span",{class:"pt"},ok?(pt?" +1":" ✓"):guessed?" ✗":" no guess"));
   });
-  const next=()=>{
-    if (winner) return localOver(winner);
+  const cont=()=>{
     if (r.kj+1<r.ks.length){ r.kj++; return P.mode==="quick" ? localQuickGuess() : localReveal(); }
     if (r.si+1<r.subjects.length){ r.si++; return localSpotlight(); }
-    localOverview(false);
+    localAfterRound();
+  };
+  const next=()=>{
+    if (winner) return localOver(winner);
+    sizeStage();
+    const endBtn=twoTap(h("button",{class:"stagebtn ghost",type:"button"}),"End game","Tap again to end",()=>localOverview(true));
+    lShow(scoreBoardEl({ids:P.players.map(p=>p.id), name:lName, av:lAvatar, scores:P.scores, gained:scored, target:P.target, sd:P.sd,
+      extra:h("div",{class:"stage-row"},h("button",{class:"stagebtn go",type:"button",onclick:cont},"Next"),endBtn)}));
   };
   lShow(stageEl("result "+(allRight?"good":noneRight?"bad":"neutral")+" center-stage",
     r.ks.length>1?h("div",{class:"ans",style:"opacity:.85"},`${t.q}: ${r.kj+1} of ${r.ks.length}`):h("div",{class:"ans",style:"opacity:.85"},t.q),
@@ -1550,7 +1633,7 @@ function localOver(winner){
   lShow(h("div",{class:"stack"},
     winner ? h("div",{class:"card winner"},lAvatar(winner,140),h("h2",null,`${lName(winner)} wins!`),h("p",{class:"muted"},`${lName(winner)} knows this crew best.`))
            : h("div",{class:"card winner"},h("h2",null,"Game over!"),h("p",{class:"muted"},"Thanks for playing.")),
-    buildSummary({ids:P.players.map(p=>p.id), name:lName, av:lAvatar, scores:P.scores, rounds:P.rounds||[], turns:P.turns||[], me:null}),
+    buildSummary({ids:P.players.map(p=>p.id), name:lName, av:lAvatar, scores:P.scores, rounds:P.rounds||[], turns:P.turns||[], frLog:P.frLog||[], me:null}),
     h("div",{class:"card stack"},
       h("button",{class:"btn big go",type:"button",onclick:localNewGame},"Play again"),
       h("button",{class:"btn ghost",type:"button",onclick:localSetup},"Change players or topics"),
@@ -1609,6 +1692,15 @@ function buildSummary(o){
     wrap.append(h("div",{class:"card stack"},h("h3",null,"How well you knew everyone"),chips,intro,body));
     draw();
   }
+  /* free responses */
+  if ((o.frLog||[]).length){
+    wrap.append(h("div",{class:"card stack"},h("h3",null,"Free responses"),
+      o.frLog.map(f=>h("div",{class:"frl"},
+        h("div",{class:"small muted"},f.prompt),
+        h("div",{class:"frl-q"},"“"+f.text+"”"),
+        h("div",{class:"row"},o.av(f.author,28),h("b",null,o.name(f.author)),h("div",{class:"spacer"}),
+          h("span",{class:"small muted"},`${(f.correct||[]).length} of ${(f.guessers||[]).length} guessed right`))))));
+  }
   /* what everyone picked */
   const withPicks=rounds.filter(r=>r.picks && Object.keys(r.picks).length);
   if (withPicks.length){
@@ -1632,6 +1724,324 @@ function buildSummary(o){
     wrap.append(h("div",{class:"card stack"},h("h3",null,"What everyone picked"),items,items.length>5?more:null));
   }
   return wrap;
+}
+
+/* ---------------- Music: the TRIO tune, plus original countdown music while voting ---------------- */
+const MUSIC_SRC = "/music.m4a";
+const Music=(function(){
+  let ctx=null, master=null, tuneGain=null, tickGain=null, audio=null, started=false, mode="tune", timer=null, nextT=0, step=0, plain=false;
+  let on=(()=>{ try { return localStorage.getItem("trio-music")!=="off"; } catch(e){ return true; } })();
+  const BAR=[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]];
+  const BASS=[110,87.31,130.81,98];
+  function ensure(){
+    if (audio) return;
+    audio=new Audio(MUSIC_SRC); audio.loop=true; audio.preload="auto";
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if (!AC){ plain=true; return; }
+    try {
+      ctx=new AC(); master=ctx.createGain(); master.gain.value=0; master.connect(ctx.destination);
+      const src=ctx.createMediaElementSource(audio); tuneGain=ctx.createGain(); tuneGain.gain.value=0; src.connect(tuneGain); tuneGain.connect(master);
+      tickGain=ctx.createGain(); tickGain.gain.value=0; tickGain.connect(master);
+    } catch(e){ plain=true; ctx=null; }
+  }
+  function ramp(g,v,t){ if(!g||!ctx) return; const now=ctx.currentTime; g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value,now); g.gain.linearRampToValueAtTime(v,now+t); }
+  function blip(freq,t,dur,type,vol){
+    const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(tickGain); o.start(t); o.stop(t+dur+0.03);
+  }
+  function schedule(){
+    const STEP=0.19;
+    while (nextT < ctx.currentTime+0.12){
+      const bar=Math.floor(step/8)%4, i=step%8, chord=BAR[bar];
+      if (i===0||i===4) blip(BASS[bar],nextT,0.32,"triangle",0.32);
+      blip(chord[[0,1,2,1,0,2,1,2][i]]*2,nextT,0.16,"triangle",0.16);
+      if (i%2===0) blip(1760,nextT,0.03,"sine",0.06);
+      nextT+=STEP; step++;
+    }
+  }
+  function loop(run){ if(!ctx) return; if(run&&!timer){ nextT=ctx.currentTime+0.05; step=0; timer=setInterval(schedule,25); } if(!run&&timer){ setTimeout(()=>{ if(mode!=="vote"&&timer){ clearInterval(timer); timer=null; } },500); } }
+  function apply(){
+    if (!started) return;
+    if (plain){ if(on){ audio.volume = mode==="vote"?0.12:0.5; audio.play().catch(()=>{}); } else audio.pause(); return; }
+    if (!on){ ramp(master,0,.3); setTimeout(()=>{ if(!on){ audio.pause(); loop(false); } },400); return; }
+    audio.play().catch(()=>{}); ramp(master,1,.3);
+    if (mode==="vote"){ ramp(tuneGain,0.07,.6); ramp(tickGain,0.55,.4); loop(true); }
+    else { ramp(tuneGain,0.5,.9); ramp(tickGain,0,.4); loop(false); }
+  }
+  function start(){ ensure(); if(ctx&&ctx.state==="suspended") ctx.resume(); started=true; apply(); }
+  function setMode(m){ if(m===mode) return; mode=m; apply(); }
+  function toggle(){ on=!on; try{ localStorage.setItem("trio-music",on?"on":"off"); }catch(e){} start(); return on; }
+  return {start,setMode,toggle,isOn:()=>on};
+})();
+(function(){
+  const btn=h("button",{class:"music-btn",type:"button","aria-label":"Music","aria-pressed":Music.isOn()?"true":"false",onclick:e=>{ e.stopPropagation(); const v=Music.toggle(); btn.textContent=v?"🔊":"🔇"; btn.setAttribute("aria-pressed",v?"true":"false"); }},Music.isOn()?"🔊":"🔇");
+  document.body.append(btn);
+  const kick=()=>{ Music.start(); document.removeEventListener("pointerdown",kick,true); document.removeEventListener("keydown",kick,true); };
+  document.addEventListener("pointerdown",kick,true); document.addEventListener("keydown",kick,true);
+  let pend=false;
+  new MutationObserver(()=>{ if(pend) return; pend=true; requestAnimationFrame(()=>{ pend=false; Music.setMode(app.querySelector(".stage.vote, .fr-write")?"vote":"tune"); }); }).observe(app,{childList:true,subtree:true});
+})();
+
+/* ---------------- Free response rounds ---------------- */
+const FR_PROMPTS = [
+  "An embarrassing story from your youth",
+  "A time you realized you were wrong about something",
+  "A personal pet peeve of yours",
+  "Your perfect day, from start to finish",
+  "One person you admire, and why"
+];
+const FR_MS = 30000, FR_EVERY = 5;
+function frPromptPick(usedArr){
+  let used=(usedArr||[]).slice(); if (used.length>=FR_PROMPTS.length) used=[];
+  const avail=FR_PROMPTS.map((_,i)=>i).filter(i=>!used.includes(i));
+  const idx=avail[Math.floor(Math.random()*avail.length)];
+  return {idx, used:used.concat(idx)};
+}
+function frEligible(count, n, featured){
+  if (n<2) return false;
+  if (count<FR_PROMPTS.length) return true;
+  return n>=5 && new Set(featured||[]).size<5;
+}
+function frPickAuthors(authors, featured, howMany){
+  const cnt=u=>(featured||[]).filter(x=>x===u).length;
+  return shuffle(authors).sort((a,b)=>cnt(a)-cnt(b)).slice(0,howMany);
+}
+function frOptions(author, ids){ return shuffle([author].concat(shuffle(ids.filter(u=>u!==author)).slice(0,2))); }
+/* Fair spotlight: whoever has been guessed about least goes first, up to 3 per question. */
+function fairSubjects(pickers, spot, max){
+  const c=u=>(spot&&spot[u])||0;
+  return shuffle(pickers).sort((a,b)=>c(a)-c(b)).slice(0,max);
+}
+function frWriteEl(o){
+  const ta=h("textarea",{class:"fr-ta",maxlength:"400",placeholder:"Type your answer here…","aria-label":"Your answer"}); ta.value=o.initial||"";
+  const t=timerEl(o.ms,o.key);
+  const saved=h("div",{class:"small muted",role:"status"});
+  let tmr=null, finished=false;
+  const save=()=>{ const v=ta.value.trim(); o.onSave(v); saved.textContent=v?"Saved ✓":""; };
+  ta.addEventListener("input",()=>{ clearTimeout(tmr); tmr=setTimeout(save,700); });
+  const finish=()=>{ if(finished) return; finished=true; clearTimeout(tmr); save(); ta.disabled=true; done.disabled=true; done.textContent="Sent! ✓"; if(o.onDone) setTimeout(o.onDone,500); };
+  const done=h("button",{class:"btn go big",type:"button",onclick:finish},"Done");
+  t.addEventListener("timeup",finish);
+  setTimeout(()=>{ try{ ta.focus(); }catch(e){} },300);
+  return h("div",{class:"fr-write"},h("div",{class:"fr-inner stack"},
+    h("div",{class:"row"},h("div",{class:"fr-kicker"},o.who?`${o.who}, describe it in as much detail as you can!`:"Describe it in as much detail as you can!"),h("div",{class:"spacer"}),t),
+    h("div",{class:"fr-prompt"},o.prompt),
+    ta, saved, done,
+    h("p",{class:"small muted"},"🙈 Hide your screen! Everyone will try to guess who wrote it.")));
+}
+function fitQuote(el){
+  const box=el.querySelector(".fr-quote"), txt=el.querySelector(".fr-text"); if(!box||!txt) return;
+  let sz=Math.round(lU()*4.8);
+  const fits=()=>txt.scrollHeight<=box.clientHeight-8 && txt.scrollWidth<=box.clientWidth;
+  txt.style.fontSize=sz+"px"; while(sz>12 && !fits()){ sz--; txt.style.fontSize=sz+"px"; }
+}
+function frVoteEl(o){
+  sizeStage();
+  const t=timerEl(o.ms,o.key);
+  const wrap=h("div",{class:"cols fr-cols",role:"group","aria-label":"Who wrote it?"});
+  let closed=!!o.disabled;
+  const btns=o.opts.map((uid,i)=>h("button",{class:"col",type:"button","data-i":String(i),"aria-label":o.name(uid),onclick:()=>{
+      if (closed) return; mark(i);
+      if (o.onPick) return o.onPick(i);
+      if (S.readOnly) return;
+      const k=voteKey("f"); safeWrite(()=>playerRef().update({votes:{[k]:i}}));
+    }}, o.av(uid,Math.round(lU()*7)), h("span",{class:"lbl"},o.name(uid)), h("span",{class:"lock"},o.label||"Your guess")));
+  function mark(sel){ wrap.classList.toggle("chosen",sel!=null); btns.forEach((b,i)=>{ b.classList.toggle("sel",i===sel); b.setAttribute("aria-pressed",i===sel?"true":"false"); }); }
+  btns.forEach(b=>{ if(closed) b.disabled=true; wrap.append(b); });
+  if (o.highlight!=null) mark(o.highlight);
+  else if (!o.onPick && !o.disabled) S.refreshers.push(()=>{ const v=myVote("f"); if(v!==undefined) mark(v); });
+  t.addEventListener("timeup",()=>{ closed=true; btns.forEach(b=>b.disabled=true); if(o.onTimeUp) o.onTimeUp(); });
+  const el=stageEl("vote frvote",
+    h("div",{class:"vote-head"},h("div",{class:"vh-text"},h("div",{class:"vh-meta"},o.meta),h("div",{class:"vh-sub"},o.sub)),o.extra||null,t),
+    h("div",{class:"fr-quote"},h("div",{class:"fr-text"},"“"+o.text+"”")),
+    wrap);
+  requestAnimationFrame(()=>{ fitQuote(el); fitLabels(el); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ fitQuote(el); fitLabels(el); });
+  return el;
+}
+function frRevealEl(o){
+  sizeStage();
+  return stageEl("result "+o.cls+" center-stage",
+    h("div",{class:"ans",style:"opacity:.85"},o.prompt),
+    o.av(o.author,Math.round(lU()*12)),
+    h("div",{class:"big small"},o.big),
+    h("div",{class:"ans"},`${o.name(o.author)} wrote it!`),
+    h("div",{class:"fr-mini"},"“"+(o.text.length>160?o.text.slice(0,157)+"…":o.text)+"”"),
+    o.rows?h("div",{class:"rv-list"},o.rows):null,
+    o.extraTop||null,
+    o.extra||null);
+}
+
+/* Online: host side */
+function frScore(g, ids, correct){
+  const scores=Object.assign({},g.scores||{}); ids.forEach(u=>{ if(scores[u]==null) scores[u]=0; });
+  let sd=g.sd||null, winner=null; const target=gTarget(g);
+  if (sd){ const cf=correct.filter(u=>sd.includes(u)); cf.forEach(u=>scores[u]++); if (cf.length===1) winner=cf[0]; }
+  else {
+    correct.forEach(u=>scores[u]++);
+    const reached=ids.filter(u=>scores[u]>=target);
+    if (reached.length===1) winner=reached[0];
+    else if (reached.length>1){ const max=Math.max(...reached.map(u=>scores[u])); const top=reached.filter(u=>scores[u]===max); if(top.length===1) winner=top[0]; else sd=top; }
+  }
+  return {scores,sd,winner};
+}
+async function startFR(g, r){
+  const pp=frPromptPick(g.frUsed), c=(g.frCount||0)+1;
+  const round={kind:"fr", n:r.n, c, prompt:FR_PROMPTS[pp.idx], phase:"frintro", startedAt:Date.now()};
+  return await writeGame({round, frCount:c, frUsed:pp.used});
+}
+async function hostFR(g, r, ids, vote){
+  const fkey=`${g.session}-fr${r.c}`;
+  const nextTrio=async()=>{ const nr=makeRound(g,r.n+1); if(!nr) return await writeGame({status:"lobby",round:null}); return await writeGame({round:nr.round,used:nr.used,lastCat:nr.lastCat}); };
+  const setReveal=()=>{ const a=r.frQueue[r.fk]; r.frAuthor=a; r.frText=r.frTexts[a]; r.frOpts=frOptions(a,ids); r.phase="frguess"; r.correct=[]; r.guessers=[]; r.startedAt=Date.now(); };
+  if (r.phase==="frintro"){ r.phase="frwrite"; r.startedAt=Date.now(); return await writeGame({round:r}); }
+  if (r.phase==="frwrite"){
+    const texts={}; ids.forEach(u=>{ const p=S.players[u]; const tx=p&&p.fr?p.fr[fkey]:""; if(tx&&String(tx).trim()) texts[u]=String(tx).trim().slice(0,400); });
+    const authors=Object.keys(texts);
+    if (ids.length<2 || !authors.length){ r.phase="frskip"; r.startedAt=Date.now(); return await writeGame({round:r}); }
+    r.frQueue=frPickAuthors(authors,g.frFeatured,ids.length>2?2:1); r.frTexts={}; r.frQueue.forEach(a=>r.frTexts[a]=texts[a]); r.fk=0; setReveal();
+    return await writeGame({round:r});
+  }
+  if (r.phase==="frguess"){
+    const gk=`${g.session}-f${r.c}g${r.fk}`, ans=r.frOpts.indexOf(r.frAuthor);
+    const guessers=ids.filter(u=>u!==r.frAuthor && vote(u,gk)!==undefined);
+    const correct=guessers.filter(u=>vote(u,gk)===ans);
+    const {scores,sd,winner}=frScore(g,ids,correct);
+    r.phase="frresult"; r.correct=correct; r.guessers=guessers; r.winner=winner; r.startedAt=Date.now();
+    const frLog=(g.frLog||[]).concat([{c:r.c,prompt:r.prompt,author:r.frAuthor,text:r.frText,correct,guessers}]);
+    const frFeatured=(g.frFeatured||[]).concat([r.frAuthor]);
+    return await writeGame({round:r,scores,sd,frLog,frFeatured});
+  }
+  if (r.phase==="frresult"){
+    if (r.winner) return await writeGame({status:"over",winner:r.winner});
+    r.phase="board"; r.startedAt=Date.now(); return await writeGame({round:r});
+  }
+  if (r.phase==="board"){
+    if (r.fk+1<r.frQueue.length){ r.fk++; setReveal(); return await writeGame({round:r}); }
+    return await nextTrio();
+  }
+  if (r.phase==="frskip") return await nextTrio();
+}
+
+/* Online: screens */
+function frScreen(g, r){
+  const me=S.me, inGame=!!S.players[me];
+  const root=h("div",{class:"stack"},scoreStrip());
+  if (r.phase==="frintro"){
+    root.append(introEl({meta:`Free response round! Everyone writes for 30 seconds.`, line:r.prompt, subtitle:"✍️ Describe it in as much detail as you can! 🙈 Hide your screen!"}));
+  } else if (r.phase==="frwrite"){
+    if (inGame){
+      const key=`${g.session}-fr${r.c}`, p=S.players[me];
+      root.append(frWriteEl({prompt:r.prompt, ms:FR_MS, key:phaseKey(), initial:p&&p.fr?p.fr[key]:"",
+        onSave:txt=>{ if(!S.readOnly) safeWrite(()=>playerRef().update({fr:{[key]:txt}})); }}));
+    } else root.append(h("div",{class:"card wait stack"},h("h3",null,"Players are writing…"),h("p",{class:"muted"},r.prompt)));
+  } else if (r.phase==="frguess"){
+    const mine=r.frAuthor===me, n=(r.frQueue||[]).length;
+    root.append(frVoteEl({meta:`Free response${n>1?`, answer ${r.fk+1} of ${n}`:""}: ${r.prompt}`,
+      sub: mine ? "That’s yours! Everyone is guessing who wrote it." : (inGame?"Who wrote this? Tap their name!":"Players are guessing who wrote this."),
+      text:r.frText, opts:r.frOpts, name:u=>u===me?"You":nameOf(u), av:avatar, disabled:mine||!inGame,
+      highlight: mine ? r.frOpts.indexOf(me) : undefined, label: mine?"You!":undefined, ms:GUESS_MS}));
+  } else if (r.phase==="frresult"){
+    const mine=r.frAuthor===me, ok=(r.correct||[]).includes(me), guessed=(r.guessers||[]).includes(me);
+    const n=(r.guessers||[]).length, k=(r.correct||[]).length;
+    let cls="neutral", big;
+    if (mine){ big = k? `${k} of ${Math.max(0,playerIds().length-1)} guessed you!` : "Nobody guessed you!"; }
+    else if (ok){ cls="good"; big="Correct!"; }
+    else if (!guessed){ big="Time’s up!"; }
+    else { cls="bad"; big="Not quite"; }
+    const scored = ok && (!g.sd || g.sd.includes(me));
+    root.append(frRevealEl({cls, big, prompt:r.prompt, author:r.frAuthor, text:r.frText, name:u=>u===me?"You":nameOf(u), av:avatar,
+      extraTop: scored?h("div",{class:"plus"},"+1 point"):null}));
+  } else if (r.phase==="board"){
+    const gained = g.sd ? (r.correct||[]).filter(u=>g.sd.includes(u)) : (r.correct||[]);
+    root.append(scoreBoardEl({ids:playerIds(), name:u=>u===me?"You":nameOf(u), av:avatar, scores:g.scores||{}, gained, target:gTarget(g), sd:g.sd, me}));
+  } else if (r.phase==="frskip"){
+    root.append(h("div",{class:"card wait stack"},h("h3",null,"No answers this time"),h("p",{class:"muted"},"That’s okay! Back to the trios.")));
+  }
+  return root;
+}
+
+/* Pass & play */
+function localAfterRound(){
+  if (P.n%FR_EVERY===0 && frEligible(P.frCount||0, P.players.length, P.frFeatured)) return localFR();
+  localNextRound();
+}
+function localFR(){
+  const pp=frPromptPick(P.frUsed); P.frUsed=pp.used; P.frCount=(P.frCount||0)+1;
+  P.fr={c:P.frCount, prompt:FR_PROMPTS[pp.idx], answers:{}, idx:0};
+  let went=false; const go=()=>{ if(went) return; went=true; localFRTurn(); };
+  lShow(introEl({key:"l"+(++P.tick), meta:"Free response round! Everyone writes for 30 seconds.", line:P.fr.prompt, subtitle:"✍️ Describe it in as much detail as you can! 🙈 Hide your screen!", onDone:go}));
+}
+function localFRTurn(){
+  const fr=P.fr, ids=P.players.map(p=>p.id);
+  if (fr.idx>=ids.length) return localFRAfter();
+  const pid=ids[fr.idx];
+  handoff({id:pid, hint:`${fr.prompt}. Describe it in as much detail as you can, and hide your screen!`,
+    onGo:()=>lShowWrite(pid), onSkip:()=>{ fr.idx++; localFRTurn(); }, skipLabel:"Skip"});
+}
+function lShowWrite(pid){
+  const fr=P.fr; let moved=false;
+  document.body.style.overflow="";
+  app.replaceChildren(frWriteEl({who:lName(pid), prompt:fr.prompt, ms:FR_MS, key:"l"+(++P.tick),
+    onSave:txt=>{ if(txt) fr.answers[pid]=txt.slice(0,400); else delete fr.answers[pid]; },
+    onDone:()=>{ if(moved) return; moved=true; fr.idx++; localFRTurn(); }}));
+}
+function localFRAfter(){
+  const fr=P.fr, ids=P.players.map(p=>p.id), authors=Object.keys(fr.answers);
+  if (!authors.length){
+    sizeStage();
+    lShow(stageEl("center-stage",h("div",{class:"who-nm pink"},"No answers this time!"),h("div",{class:"hint"},"That’s okay! Back to the trios."),
+      h("button",{class:"stagebtn",type:"button",onclick:localNextRound},"Next trio")));
+    return;
+  }
+  fr.queue=frPickAuthors(authors,P.frFeatured,ids.length>2?2:1); fr.fk=0;
+  localFRGuessStart();
+}
+function localFRGuessStart(){
+  const fr=P.fr, ids=P.players.map(p=>p.id), a=fr.queue[fr.fk];
+  fr.author=a; fr.text=fr.answers[a]; fr.opts=frOptions(a,ids); fr.guesses={};
+  if (P.mode==="quick"){
+    let done=false; const go=()=>{ if(done) return; done=true; localFRMark(); };
+    lShow(frVoteEl({key:"l"+(++P.tick), meta:`Free response: ${fr.prompt}`, sub:"Everyone: point at who you think wrote this!", text:fr.text, opts:fr.opts, name:lName, av:lAvatar,
+      disabled:true, onTimeUp:()=>setTimeout(go,400), ms:GUESS_MS, extra:h("button",{class:"stagebtn ghost",type:"button",onclick:go},"Reveal now")}));
+  } else { P.guessIdx=0; localFRGuessTurn(); }
+}
+function localFRGuessTurn(){
+  const fr=P.fr, gs=P.players.map(p=>p.id).filter(u=>u!==fr.author);
+  if (P.guessIdx>=gs.length) return localFRReveal();
+  const gid=gs[P.guessIdx];
+  handoff({id:gid, hint:"Read the answer and guess who wrote it! Keep it secret.", onGo:()=>{
+    let done=false; const finish=d=>{ if(done) return; done=true; setTimeout(()=>{ P.guessIdx++; localFRGuessTurn(); },d||0); };
+    lShow(frVoteEl({key:"l"+(++P.tick), meta:`Free response: ${fr.prompt}`, sub:`${lName(gid)}, who wrote this?`, text:fr.text, opts:fr.opts, name:lName, av:lAvatar,
+      onPick:i=>{ fr.guesses[gid]=i; finish(650); }, onTimeUp:()=>finish(0), ms:GUESS_MS}));
+  }, onSkip:()=>{ P.guessIdx++; localFRGuessTurn(); }, skipLabel:"Skip this guess"});
+}
+function localFRMark(){
+  const fr=P.fr, gs=P.players.map(p=>p.id).filter(u=>u!==fr.author), right=new Set();
+  const chips=gs.map(u=>{ const b=h("button",{class:"rv",type:"button","aria-pressed":"false",onclick:()=>{ right.has(u)?right.delete(u):right.add(u); b.setAttribute("aria-pressed",right.has(u)?"true":"false"); }},lAvatar(u,36),lName(u)); return b; });
+  lShow(frRevealEl({cls:"neutral", big:"Who guessed right?", prompt:fr.prompt, author:fr.author, text:fr.text, name:lName, av:lAvatar,
+    extraTop:h("div",{class:"rv-list"},chips), extra:h("button",{class:"stagebtn",type:"button",onclick:()=>localFRReveal([...right])},"Done")}));
+}
+function localFRReveal(quickRight){
+  const fr=P.fr, gs=P.players.map(p=>p.id).filter(u=>u!==fr.author), ans=fr.opts.indexOf(fr.author);
+  const correct = quickRight || gs.filter(u=>fr.guesses[u]===ans);
+  const guessers = quickRight ? gs.slice() : gs.filter(u=>fr.guesses[u]!==undefined);
+  const {scored,winner}=localScore(correct);
+  (P.frFeatured=P.frFeatured||[]).push(fr.author);
+  (P.frLog=P.frLog||[]).push({c:fr.c,prompt:fr.prompt,author:fr.author,text:fr.text,correct:correct.slice(),guessers});
+  const rows=gs.map(u=>{ const ok=correct.includes(u), gd=guessers.includes(u), pt=scored.includes(u);
+    return h("div",{class:"rv "+(ok?"ok":gd?"no":"none")},lAvatar(u,36),lName(u),h("span",{class:"pt"},ok?(pt?" +1":" ✓"):gd?" ✗":" no guess")); });
+  const allRight=gs.length&&correct.length===gs.length, noneRight=!correct.length;
+  const cont=()=>{ if (fr.fk+1<fr.queue.length){ fr.fk++; return localFRGuessStart(); } localNextRound(); };
+  lShow(frRevealEl({cls:allRight?"good":noneRight?"bad":"neutral", big:allRight?"Everyone got it!":noneRight?"Nobody got it!":"Here’s who wrote it!", prompt:fr.prompt, author:fr.author, text:fr.text, name:lName, av:lAvatar, rows,
+    extra:h("button",{class:"stagebtn",type:"button",onclick:()=>{ if(winner) return localOver(winner); localBoard(scored,cont); }},winner?"See the winner":"Next")}));
+}
+function localBoard(scored, cont){
+  sizeStage();
+  const endBtn=twoTap(h("button",{class:"stagebtn ghost",type:"button"}),"End game","Tap again to end",()=>localOverview(true));
+  lShow(scoreBoardEl({ids:P.players.map(p=>p.id), name:lName, av:lAvatar, scores:P.scores, gained:scored, target:P.target, sd:P.sd,
+    extra:h("div",{class:"stage-row"},h("button",{class:"stagebtn go",type:"button",onclick:cont},"Next"),endBtn)}));
 }
 </script>
 </body>
