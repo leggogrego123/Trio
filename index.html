@@ -492,7 +492,7 @@ const TAX = [
   {id:"scenery",label:"Scenery",t:[["Scenery","⛰️ Mountains","🏖️ Beach","🌲 Forest"],["Water","🏞️ Lake","🌊 Ocean","🛶 River"],["Sky","🌅 Sunrise","🌇 Sunset","🌌 Stars"],["Camping","⛺ Tent","🏡 Cabin","🚐 RV"],["Adventure","🥾 Hiking","🛶 Kayaking","🚴 Biking"]]},
   {id:"animals",label:"Animals",t:[["Wildlife to spot","🦌 Deer","🦅 Eagle","🦊 Fox"],["Pet","🐶 Dog","🐱 Cat","🐠 Fish"],["Ocean animal","🐬 Dolphin","🐢 Sea turtle","🦈 Shark"],["Farm animal","🐄 Cow","🐐 Goat","🐔 Chicken"],["Safari","🦁 Lion","🐘 Elephant","🦒 Giraffe"],["Bird","🦉 Owl","🦜 Parrot","🐧 Penguin"]]},
   {id:"dogs",label:"Dogs",t:[["Big dog","🐕 Golden Retriever","🐺 German Shepherd","🐻 Bernese Mountain Dog"],["Small dog","🐩 Poodle","🌭 Dachshund","🐭 Chihuahua"],["Family dog","🦮 Labrador","🐶 Beagle","🐾 Corgi"],["Fluffy dog","☁️ Pomeranian","❄️ Husky","🧸 Goldendoodle"],["Dog name style","👑 Royal name","🍪 Food name","👤 Human name"]]},
-  {id:"cats",label:"Cats",t:[["Cat color","🐈‍⬛ Black","🧡 Orange","🤍 White"],["Cat pattern","🐯 Tabby","🎨 Calico","🐼 Tuxedo"],["Cat breed","👑 Persian","💎 Siamese","🦁 Maine Coon"],["Cat personality","😴 Lazy napper","⚡ Zoomies","🥰 Cuddle bug"]]},
+  {id:"cats",label:"Cats",t:[["Cat color","🐈‍⬛ Black","🧡 Orange","🤍 White"],["Cat pattern","🐯 Tabby","🎨 Calico","🐼 Tuxedo"],["Cat personality","😴 Lazy napper","⚡ Zoomies","🥰 Cuddle bug"]]},
   {id:"fish",label:"Fish",t:[["Pet fish","🟠 Goldfish","⚔️ Betta","🌈 Guppy"],["Reef fish","🧡 Clownfish","💙 Blue tang","🐡 Pufferfish"],["Big fish","🦈 Shark","🐋 Whale shark","🗡️ Swordfish"],["Fish tank style","🪸 Coral reef","🌿 Planted jungle","🏰 Castle decor"]]}]},
  {id:"education",label:"Education",subs:[
   {id:"school",label:"School life",t:[["School lunch","🍕 Pizza day","🌮 Taco day","🍱 Packed"],["Field trip","🏛️ Museum","🦓 Zoo","🔬 Science center"],["Classroom seat","🍎 Front","🪑 Middle","🎒 Back"],["Study spot","📚 Library","☕ Café","🛏️ Bedroom"],["Take notes on","📓 Notebook","💻 Laptop","🗒️ Sticky notes"]]},
@@ -1848,7 +1848,7 @@ const MUSIC_TRACKS = [
   {title:"Never Far From Wonderland", src:MUSIC_SRCS[2]}
 ];
 const Music=(function(){
-  let audio=null, idx=0, master=false, urls=[], mode="html", playing=false;
+  let audio=null, idx=0, master=false, urls=[], mode="html", playing=false, lastErr="", tries=0;
   let on=(()=>{ try { return localStorage.getItem("trio-music2")!=="off"; } catch(e){ return true; } })();
   const WA={ctx:null,gain:null,src:null,buf:null,idx:0,startAt:0,offset:0,playing:false,busy:false};
   function bytes(i){ const s=MUSIC_TRACKS[i].src, b64=s.slice(s.indexOf(",")+1), bin=atob(b64), arr=new Uint8Array(bin.length); for(let j=0;j<bin.length;j++) arr[j]=bin.charCodeAt(j); return arr; }
@@ -1865,7 +1865,7 @@ const Music=(function(){
       const src=WA.ctx.createBufferSource(); src.buffer=WA.buf; src.connect(WA.gain);
       src.onended=()=>{ if (WA.src!==src || !WA.playing) return; WA.playing=false; WA.offset=0; WA.idx=(WA.idx+1)%MUSIC_TRACKS.length; WA.buf=null; waPlay(); };
       src.start(0, WA.offset); WA.src=src; WA.startAt=WA.ctx.currentTime-WA.offset; WA.playing=true;
-    } catch(e){} finally { WA.busy=false; }
+    } catch(e){ lastErr="backup player: "+((e&&(e.name||e.message))||"could not play"); } finally { WA.busy=false; }
   }
   function waPause(){ if(!WA.playing) return; WA.offset=(WA.ctx.currentTime-WA.startAt)%(WA.buf?WA.buf.duration:1); WA.playing=false; try{ WA.src.stop(); }catch(e){} WA.src=null; }
   function useBackup(){ if (mode==="wa") return; mode="wa"; try{ audio.pause(); }catch(e){} WA.idx=idx; if (want()) waPlay(); }
@@ -1873,7 +1873,7 @@ const Music=(function(){
   function ensure(){ if (audio) return; audio=new Audio(); audio.preload="auto"; audio.setAttribute("playsinline",""); audio.autoplay=false;
     audio.addEventListener("ended",()=>{ load(idx+1); sync(); });
     audio.addEventListener("playing",()=>{ playing=true; });
-    audio.addEventListener("error",()=>useBackup());
+    audio.addEventListener("error",()=>{ lastErr="this browser could not load the song file"; useBackup(); });
     load(0); }
   function want(){ return on && !master; }
   function sync(){
@@ -1881,17 +1881,24 @@ const Music=(function(){
     // Unlock the backup player inside the same tap, just in case.
     try { waEnsure(); if (WA.ctx && WA.ctx.state==="suspended") WA.ctx.resume(); } catch(e){}
     if (mode==="wa"){ if (want()) waPlay(); else waPause(); return; }
-    if (want()){ if (audio.paused){ const pr=audio.play(); if (pr && pr.then) pr.then(()=>{ playing=true; }).catch(e=>{ if (e && e.name!=="NotAllowedError" && e.name!=="AbortError") useBackup(); }); } }
+    if (want()){ if (audio.paused){ const pr=audio.play(); tries++; if (pr && pr.then) pr.then(()=>{ playing=true; lastErr=""; }).catch(e=>{ lastErr=(e&&e.name==="NotAllowedError")?"waiting for a tap":"player: "+((e&&e.name)||"error"); if (e && e.name!=="NotAllowedError" && e.name!=="AbortError") useBackup(); }); } }
     else if (!audio.paused) audio.pause();
   }
   function isPlaying(){ return mode==="wa" ? WA.playing : (!!audio && !audio.paused && playing); }
   function toggle(){ on=!on; try{ localStorage.setItem("trio-music2",on?"on":"off"); }catch(e){} sync(); return on; }
   function setMaster(v){ v=!!v; if (v===master) return; master=v; if (audio) sync(); }
-  return {start:sync,toggle,setMaster,isOn:()=>on,isMaster:()=>master,isPlaying,want,setMode(){}};
+  function status(){
+    if (!on) return "Off on this device";
+    if (master) return "Muted by the host";
+    if (isPlaying()) return `Playing: ${MUSIC_TRACKS[mode==="wa"?WA.idx:idx].title}`;
+    if (!tries) return "Waiting for your first tap";
+    return lastErr ? `Not playing yet (${lastErr})` : "Starting…";
+  }
+  return {start:sync,toggle,setMaster,isOn:()=>on,isMaster:()=>master,isPlaying,want,status,setMode(){}};
 })();
 /* If the browser holds the music until a tap, show a gentle hint. */
-const musicHint=h("button",{class:"music-hint",type:"button",hidden:true},"🎵 Tap anywhere to start the music");
-setInterval(()=>{ musicHint.hidden = !(Music.want() && !Music.isPlaying()); },700);
+const musicHint=h("button",{class:"music-hint",type:"button",hidden:true,onclick:()=>Music.start()},"🎵 Tap here to start the music");
+setInterval(()=>{ musicHint.hidden = !(Music.want() && !Music.isPlaying()); if (typeof drawMusicBtn==="function") drawMusicBtn(); },700);
 
 function lIds(){ return P.players.filter(p=>!p.out).map(p=>p.id); }
 function lAll(){ return P.players.map(p=>p.id); }
@@ -1907,9 +1914,11 @@ const menuBtn=h("button",{class:"ctl-btn menu",type:"button","aria-label":"Game 
 const ctlItems=h("div",{class:"ctl-items"});
 menuBtn.addEventListener("click",e=>{ e.stopPropagation(); const open=!ctlBar.classList.contains("open"); ctlBar.classList.toggle("open",open); menuBtn.setAttribute("aria-expanded",open?"true":"false"); menuBtn.textContent=open?"✕":"☰"; });
 document.addEventListener("pointerdown",e=>{ if(!ctlBar.contains(e.target) && ctlBar.classList.contains("open")){ ctlBar.classList.remove("open"); menuBtn.textContent="☰"; menuBtn.setAttribute("aria-expanded","false"); } });
-function drawMusicBtn(){ const live=Music.isOn()&&!Music.isMaster(); musicBtn.textContent=live?"🔊":"🔇"; musicBtn.setAttribute("aria-pressed",Music.isOn()?"true":"false"); musicBtn.title=Music.isMaster()?"The host muted the music for everyone":"Music on or off (just you)";
+function drawMusicBtn(){ const live=Music.isOn()&&!Music.isMaster(); musicBtn.textContent=!live?"🔇":Music.isPlaying()?"🔊":"▶"; musicBtn.setAttribute("aria-pressed",Music.isOn()?"true":"false"); musicBtn.title=Music.isMaster()?"The host muted the music for everyone":"Music on or off (just you)";
   masterBtn.textContent=Music.isMaster()?"🎵 Unmute for all":"🎵 Mute for all"; }
-musicBtn.addEventListener("click",e=>{ e.stopPropagation(); if (Music.isMaster() && !isHostNow()){ toast("The host muted the music for everyone."); return; } Music.toggle(); drawMusicBtn(); });
+musicBtn.addEventListener("click",e=>{ e.stopPropagation(); if (Music.isMaster() && !isHostNow()){ toast("The host muted the music for everyone."); return; }
+  if (Music.want() && !Music.isPlaying()){ Music.start(); toast("Starting the music…"); setTimeout(drawMusicBtn,800); return; }
+  Music.toggle(); drawMusicBtn(); });
 function isHostNow(){ return !S.local && !!S.game && S.game.hostId===S.me; }
 function requestPause(v){
   if (!v) panelMode=null;
@@ -2132,6 +2141,8 @@ function openAbout(){
     h("div",{class:"card stack"},h("h3",null,"Music"),
       h("p",null,"The songs in TRIO play in this order, over and over:"),
       h("ol",{class:"tracks"},MUSIC_TRACKS.map(t=>h("li",null,t.title))),
+      (()=>{ const st=h("p",{class:"small",style:"font-weight:900;color:var(--sun)"},"Music: "+Music.status()); const iv=setInterval(()=>{ if(!st.isConnected) return clearInterval(iv); st.textContent="Music: "+Music.status(); },600); return st; })(),
+      h("button",{class:"btn go",type:"button",onclick:()=>{ if(!Music.isOn()) Music.toggle(); Music.start(); drawMusicBtn(); }},"▶ Play the music now"),
       h("a",{class:"btn gear",href:yt,target:"_blank",rel:"noopener noreferrer",style:"text-align:center;text-decoration:none;display:block"},"▶ Listen on YouTube")),
     h("p",{class:"dedication"},"Game/Site/App dedicated to the Three Sacred Hearts of Jesus, Mary, and Joseph! JMJ! God bless!"));
   sheet.addEventListener("click",e=>{ if(e.target.closest("button") && sheet.hidden) setTimeout(()=>sheet.remove(),0); });
