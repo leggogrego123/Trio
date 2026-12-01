@@ -33,6 +33,7 @@ for (const [route, type] of Object.entries(APP_FILES)) {
   });
 }
 app.get("/healthz", (_req, res) => res.send("ok"));
+app.get("/robots.txt", (_req, res) => res.type("text/plain").send("User-agent: *\nAllow: /\n"));
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 400 * 1024 });
 
