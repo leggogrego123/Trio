@@ -312,7 +312,7 @@ details.card[open] summary{margin-bottom:14px}
 .ctl-bar.in-game .ctl-items{display:none}
 .ctl-bar.in-game.open .ctl-items{display:flex}
 .ctl-btn.menu{width:40px;height:40px;font-size:18px;opacity:.85}
-.music-hint{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:56;border:2px solid var(--sun);background:rgba(14,42,107,.92);color:#fff;font-weight:900;border-radius:999px;padding:8px 16px;font-size:14px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.music-hint{white-space:nowrap;position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:56;border:2px solid var(--sun);background:rgba(14,42,107,.92);color:#fff;font-weight:900;border-radius:999px;padding:8px 16px;font-size:14px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 .ctl-btn.pill{width:auto;border-radius:999px;padding:0 14px;font-size:14px;font-weight:900}
 .ctl-btn.end{border-color:var(--bad)} .ctl-btn.end.armed{width:auto;padding:0 12px;border-radius:999px;background:var(--bad);font-weight:900;font-size:15px}
 .pause-ov{position:fixed;inset:0;z-index:52;display:grid;place-items:center;padding:20px;background:rgba(8,20,52,.88);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
@@ -376,6 +376,26 @@ details.card[open] summary{margin-bottom:14px}
 .wait-title .w0{color:var(--pink)} .wait-title .w1{color:var(--green)}
 .about-me{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.8);max-width:95%}
 .result .rv{font-size:calc(var(--u)*2.1)}
+
+/* Fish mascots */
+.fish{display:inline-block;flex:none;animation:fishfloat 3.2s ease-in-out infinite}
+.fish svg{width:100%;height:100%;display:block;overflow:visible}
+.fish.d2{animation-delay:-1.1s} .fish.d3{animation-delay:-2.2s}
+@keyframes fishfloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-4deg)}}
+.fish.happy{animation:fishhop .7s ease-in-out infinite alternate}
+.fish.happy svg{animation:fishglow 1s ease-in-out infinite alternate}
+@keyframes fishhop{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-10px) rotate(4deg)}}
+@keyframes fishglow{from{filter:drop-shadow(0 0 2px rgba(255,217,59,.4))}to{filter:drop-shadow(0 0 16px rgba(255,217,59,.95)) brightness(1.12)}}
+.fish.shy{animation:fishwobble 1.4s ease-in-out infinite}
+.fish.shy .blush{animation:fishblush .9s ease-in-out infinite alternate}
+@keyframes fishwobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) translateX(-2px)}75%{transform:rotate(6deg) translateX(2px)}}
+@keyframes fishblush{from{opacity:.45}to{opacity:1}}
+.fish-row{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:10px 0 2px}
+.fish-corner{position:absolute;right:calc(var(--u)*2.4);bottom:calc(var(--u)*2.4);z-index:2;animation:pop .5s cubic-bezier(.3,1.6,.6,1) both}
+.sb-title-row{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.6)}
+.kbd-hint{display:none;font-size:calc(var(--u)*1.8);font-weight:800;color:#C7D3F5}
+@media (hover:hover) and (pointer:fine){ .kbd-hint{display:block} }
+@media (prefers-reduced-motion: reduce){ .fish,.fish svg,.fish .blush{animation:none !important} }
 
 /* Settings sheet */
 .settings{position:fixed;inset:0;z-index:40;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
@@ -474,6 +494,11 @@ const TAX = [
  {id:"gaming",label:"Gaming",subs:[
   {id:"video",label:"Video games",t:[["Platform","🎮 Console","💻 PC","📱 Phone"],["Console","🎮 PlayStation","💚 Xbox","🕹️ Nintendo Switch"],["Game genre","🧩 Puzzle","🏎️ Racing","🗺️ Adventure"],["Play style","🤝 Co-op","⚔️ Versus","🧍 Solo"],["Character","🦸 Hero","🦹 Villain","🐾 Sidekick"],["Controls","🎮 Gamepad","⌨️ Keyboard","👆 Touch"]]},
   {id:"characters",label:"Characters",t:[["Mario character","🍄 Mario","👻 Luigi","🦖 Yoshi"],["Princess","👑 Peach","🌼 Daisy","⭐ Rosalina"],["Pokémon starter","🌱 Bulbasaur","🔥 Charmander","💧 Squirtle"],["Legendary bird","❄️ Articuno","⚡ Zapdos","☀️ Moltres"]]},
+  {id:"biggames",label:"Big games",t:[["Biggest game","⛏️ Minecraft","🪂 Fortnite","🧱 Roblox"],["Sandbox game","⛏️ Minecraft","🧱 Roblox","🌳 Terraria"],["Battle royale","🪂 Fortnite","🎯 Apex Legends","🍗 PUBG"],["Among Us role","👨‍🚀 Crewmate","😈 Impostor","👻 Ghost"]]},
+  {id:"pokemon",label:"Pokémon",t:[["Pokémon type","🔥 Fire","💧 Water","🌿 Grass"],["Cute Pokémon","⚡ Pikachu","🦊 Eevee","🎤 Jigglypuff"],["Best part of Pokémon","🔴 Catching","⚔️ Battling","🔄 Trading"]]},
+  {id:"minecraft",label:"Minecraft",t:[["Minecraft mode","🏕️ Survival","🎨 Creative","💀 Hardcore"],["Minecraft mob","💥 Creeper","👁️ Enderman","🧟 Zombie"],["Best material","💎 Diamond","🥇 Gold","🖤 Netherite"]]},
+  {id:"nintendo",label:"Mario & Nintendo",t:[["Nintendo series","🍄 Super Mario","🗡️ Zelda","🌸 Kirby"],["Mario Kart item","🍌 Banana","🐢 Red shell","⭐ Star"],["Party video game","🎲 Mario Party","💃 Just Dance","🎳 Wii Sports"],["Wii Sports game","🎳 Bowling","🎾 Tennis","⚾ Baseball"]]},
+  {id:"classics",label:"Classic & mobile",t:[["Arcade classic","🟡 Pac-Man","🧩 Tetris","👾 Space Invaders"],["Phone game","🍬 Candy Crush","🐦 Angry Birds","🚇 Subway Surfers"],["Speedy hero","🦔 Sonic","🦊 Tails","👊 Knuckles"],["How you play","⏱️ Speedrun","💯 Finish 100%","😄 Just for fun"]]},
   {id:"board",label:"Board & card",t:[["Game night","🎲 Board games","🃏 Card games","🎮 Video games"],["Classic","♟️ Chess","🔴 Checkers","❌ Tic-tac-toe"],["Card game","🐟 Go Fish","♠️ Spades","🃏 Solitaire"],["Your role","💰 Banker","🧠 Strategist","📖 Rule reader"]]},
   {id:"party",label:"Party games",t:[["Party game","🎭 Charades","❓ Trivia","🙈 Hide & seek"],["Arcade","🕹️ Pinball","🏒 Air hockey","🧸 Claw machine"],["Outside game","🚩 Capture the flag","🏃 Tag","🎈 Water balloons"]]}]},
  {id:"heroes",label:"Superheroes",subs:[
@@ -953,6 +978,7 @@ function buildScreen(key){
 function wordmark(tag){
   return h("div",{class:"hero"},h("div",{class:"wordmark"},h("h1",{"aria-label":"TRIO"},"TRIO".split("").map(c=>h("span",{"aria-hidden":"true"},c))),
     h("div",{class:"dots","aria-hidden":"true"},h("span",{style:"background:var(--pink)"}),h("span",{style:"background:var(--blue)"}),h("span",{style:"background:var(--green)"}))),
+    fishRow(78),
     tag===true?[h("p",{class:"tag1"},"Do you really know your friends and family? ",h("b",null,"Let’s find out!")),h("p",{class:"tag2"},"One game. Three times the fun!")]
       : tag?h("p",{class:"tag1"},tag):null);
 }
@@ -1117,7 +1143,8 @@ function lobbyScreen(){
   const view=h("div",{class:"stack"},
     h("div",{class:"card navy stack"},
       h("div",{class:"row"},h("div",null,h("p",{class:"small muted"},"Game code"),h("div",{class:"code-big"},S.code.split("").map(c=>h("span",null,c)))),h("div",{class:"spacer"}),copyBtn),
-      h("p",{class:"small muted"},"Friends open this same TRIO page and join with the code.")),
+      h("p",{class:"small muted"},"Friends open this same TRIO page, on a phone or a computer, and join with the code."),
+      fishRow(40)),
     h("div",{class:"card stack"},h("h3",null,"Players"),playersBox,askNote),
     h("div",{class:"card stack settings-card"},h("h3",null,"Game settings"),sumLine,
       h("button",{class:"btn gear",type:"button",onclick:()=>sheet.open()},"⚙️ Topics, length & custom trios")),
@@ -1308,7 +1335,10 @@ function scoreBoardEl(o){
         h("div",{class:"sb-bar"},h("i",{style:`width:${Math.max(pct,3)}%;background:var(--${c})`}))),
       h("div",{class:"sb-pts "+c},pts)); });
   return stageEl("board center-stage",
-    h("div",{class:"sb-title","aria-label":"Scoreboard"},"SCOREBOARD".split("").map((c,i)=>h("span",{class:"w"+(i%3),"aria-hidden":"true"},c))),
+    h("div",{class:"sb-title-row"},fishEl("pink","idle",Math.round(lU()*9)),
+      h("div",{class:"sb-title","aria-label":"Scoreboard"},"SCOREBOARD".split("").map((c,i)=>h("span",{class:"w"+(i%3),"aria-hidden":"true"},c))),
+      fishEl("blue","idle",Math.round(lU()*9),"d3")),
+    h("div",{class:"fish-corner"},fishEl("green","idle",Math.round(lU()*11),"d2")),
     o.sd?h("div",{class:"banner"},`Sudden death: ${o.sd.map(o.name).join(" vs. ")}`):h("div",{class:"hint"},clockLeft()>0?`${fmtClock(clockLeft())} left. Most points when time runs out wins!`:"Time’s up! Finishing up…"),
     h("div",{class:"sb-list"+(shown.length>5?" two":"")},rows),
     ranked.length>shown.length?h("div",{class:"hint"},`+${ranked.length-shown.length} more players`):null,
@@ -1327,7 +1357,7 @@ function voteScreen(o){
   const vEl = stageEl("vote",
     h("div",{class:"vote-head"},
       o.subjectEl ? o.subjectEl(Math.round(u*9)) : o.subject?avatar(o.subject,Math.round(u*9)):null,
-      h("div",{class:"vh-text"},o.ins?h("div",{class:"vh-ins"},o.ins):null,h("div",{class:"vh-meta"},o.meta),h("div",{class:"vh-q"},o.title),o.sub?h("div",{class:"vh-sub"},o.sub):null, o.local?null:hostStaleLink()),
+      h("div",{class:"vh-text"},o.ins?h("div",{class:"vh-ins"},o.ins):null,h("div",{class:"vh-meta"},o.meta),h("div",{class:"vh-q"},o.title),o.sub?h("div",{class:"vh-sub"},o.sub):null, (!o.disabled && (o.kind||o.onPick))?h("div",{class:"kbd-hint"},"⌨️ On a computer, press 1, 2, or 3"):null, o.local?null:hostStaleLink()),
       o.extra||null,
       t),
     cols);
@@ -1403,7 +1433,9 @@ function roundScreen(){
     const about=aboutMe.map(u=>{ const x=res[u], nm=nameOf(u), G=txt(x.guess);
       return h("div",{class:"rv "+(x.ok?"ok":G?"no":"none")},avatar(u,32),
         x.ok?`${nm} guessed your favorite right: ${G}!`:G?`${nm} thought your favorite was ${G}.`:`${nm} didn’t guess in time.`); });
+    if (mine && cls==="good") Music.sfx("coin"); else if (mine && cls==="bad") Music.sfx("crash");
     root.append(stageEl("result "+cls,
+      mine ? cornerFish(cls==="good"?"happy":"shy") : null,
       pic, h("div",{class:"big small"},big), scored?h("div",{class:"plus"},"+1 point"):null, line?h("div",{class:"ans"},line):null,
       about.length?h("div",{class:"about-me"},h("div",{class:"ans",style:"font-weight:900"},"Guesses about you:"),h("div",{class:"rv-list"},about)):null,
       r.winner?h("div",{class:"ans",style:"font-weight:800;margin-top:6px"},`${r.winner===me?"You win":nameOf(r.winner)+" wins"}!`):
@@ -1429,7 +1461,7 @@ function overScreen(){
   const g=S.game; const w=g.winner;
   const ids=playerIds().sort((a,b)=>((g.scores||{})[b]||0)-((g.scores||{})[a]||0));
   return h("div",{class:"stack"},
-    w ? h("div",{class:"card winner"},avatar(w,140),h("h2",null,w===S.me?"You win!":`${nameOf(w)} wins!`),h("p",{class:"muted"},w===S.me?"You know this group best.":`${nameOf(w)} knows this group best.`))
+    w ? h("div",{class:"card winner"},fishRow(60,"happy"),avatar(w,140),h("h2",null,w===S.me?"You win!":`${nameOf(w)} wins!`),h("p",{class:"muted"},w===S.me?"You know this group best.":`${nameOf(w)} knows this group best.`))
       : h("div",{class:"card winner"},h("h2",null,"Time’s up!"),h("p",{class:"muted"},(()=>{ const sc=g.scores||{}, top=timeTop(playerIds(),sc); return top.length>1 ? `It’s a tie between ${top.map(nameOf).join(" and ")}! Great game, everyone!` : "Great game, everyone!"; })())),
     buildSummary(statsData()),
     pdfCard(statsData()),
@@ -1703,7 +1735,9 @@ function localReveal(quickRight){
     lShow(scoreBoardEl({ids:P.players.map(p=>p.id), name:lName, av:lAvatar, scores:P.scores, gained:scored, target:P.target, sd:P.sd,
       extra:h("div",{class:"stage-row"},h("button",{class:"stagebtn go",type:"button",onclick:cont},"Next"),endBtn)}));
   };
+  Music.sfx(correct.length?"coin":"crash");
   lShow(stageEl("result "+(allRight?"good":noneRight?"bad":"neutral")+" center-stage",
+    cornerFish(correct.length?"happy":"shy"),
     r.ks.length>1?h("div",{class:"ans",style:"opacity:.85"},`${t.q}: ${r.kj+1} of ${r.ks.length}`):h("div",{class:"ans",style:"opacity:.85"},t.q),
     discEl(so.text,so.emoji),
     h("div",{class:"big small"},allRight?(gs.length>1?"Everyone got it!":"Correct!"):noneRight?"Nobody got it!":`${lName(sid)} picked ${so.text}!`),
@@ -1727,7 +1761,7 @@ function localOverview(ending){
 function localOver(winner){ P.inGame=false; setPaused(false); P.winnerId=winner||null;
   const ids=P.players.map(p=>p.id).sort((a,b)=>(P.scores[b]||0)-(P.scores[a]||0));
   lShow(h("div",{class:"stack"},
-    winner ? h("div",{class:"card winner"},lAvatar(winner,140),h("h2",null,`${lName(winner)} wins!`),h("p",{class:"muted"},`${lName(winner)} knows this crew best.`))
+    winner ? h("div",{class:"card winner"},fishRow(60,"happy"),lAvatar(winner,140),h("h2",null,`${lName(winner)} wins!`),h("p",{class:"muted"},`${lName(winner)} knows this crew best.`))
            : h("div",{class:"card winner"},h("h2",null,"Game over!"),h("p",{class:"muted"},"Thanks for playing.")),
     buildSummary(statsData()),
     pdfCard(statsData()),
@@ -1888,6 +1922,27 @@ const Music=(function(){
   function isPlaying(){ return mode==="wa" ? WA.playing : (!!audio && !audio.paused && playing); }
   function toggle(){ on=!on; try{ localStorage.setItem("trio-music2",on?"on":"off"); }catch(e){} sync(); return on; }
   function setMaster(v){ v=!!v; if (v===master) return; master=v; if (audio) sync(); }
+  let duckT=null, ducking=false;
+  function sfx(kind){
+    if (!on || master) return;
+    waEnsure(); const ctx=WA.ctx; if (!ctx) return;
+    try { if (ctx.state==="suspended") ctx.resume(); } catch(e){}
+    const wasHtml = mode!=="wa" && audio && !audio.paused;
+    if (wasHtml) audio.pause(); if (mode==="wa") waPause();
+    ducking=true; clearTimeout(duckT); duckT=setTimeout(()=>{ ducking=false; if (want()) sync(); }, kind==="coin"?1800:2600);
+    const t=ctx.currentTime+0.03, out=ctx.createGain(); out.gain.value=0.9; out.connect(ctx.destination);
+    if (kind==="coin"){
+      [[988,0,0.09],[1319,0.09,0.5]].forEach(([f,d,len])=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.type="square"; o.frequency.value=f;
+        g.gain.setValueAtTime(0.0001,t+d); g.gain.exponentialRampToValueAtTime(0.2,t+d+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+d+len); o.connect(g); g.connect(out); o.start(t+d); o.stop(t+d+len+0.05); });
+    } else {
+      const len=1.2, buf=ctx.createBuffer(1, Math.floor(ctx.sampleRate*len), ctx.sampleRate), d=buf.getChannelData(0);
+      for (let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.2);
+      const n=ctx.createBufferSource(); n.buffer=buf; const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.setValueAtTime(5000,t); lp.frequency.exponentialRampToValueAtTime(220,t+len);
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.95,t); g.gain.exponentialRampToValueAtTime(0.001,t+len); n.connect(lp); lp.connect(g); g.connect(out); n.start(t);
+      const o=ctx.createOscillator(), og=ctx.createGain(); o.type="sine"; o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(38,t+0.5);
+      og.gain.setValueAtTime(0.7,t); og.gain.exponentialRampToValueAtTime(0.001,t+0.55); o.connect(og); og.connect(out); o.start(t); o.stop(t+0.6);
+    }
+  }
   function status(){
     if (!on) return "Off on this device";
     if (master) return "Muted by the host";
@@ -1895,7 +1950,7 @@ const Music=(function(){
     if (!tries) return "Waiting for your first tap";
     return lastErr ? `Not playing yet (${lastErr})` : "Starting…";
   }
-  return {start:sync,toggle,setMaster,isOn:()=>on,isMaster:()=>master,isPlaying,want,status,setMode(){}};
+  return {start:sync,toggle,setMaster,isOn:()=>on,isMaster:()=>master,isPlaying:()=>ducking||isPlaying(),want,status,sfx,setMode(){}};
 })();
 /* If the browser holds the music until a tap, show a gentle hint. */
 const musicHint=h("button",{class:"music-hint",type:"button",hidden:true,onclick:()=>Music.start()},"🎵 Tap here to start the music");
@@ -2264,7 +2319,9 @@ function frVoteEl(o){
 }
 function frRevealEl(o){
   sizeStage();
+  if (o.fx) Music.sfx(o.fx);
   return stageEl("result "+o.cls+" center-stage",
+    o.fish ? cornerFish(o.fish) : null,
     h("div",{class:"ans",style:"opacity:.85"},o.photo?"📸 Photo round":o.prompt),
     o.photo ? (o.image?h("img",{class:"fr-mini-img",src:o.image,alt:""}):null) : o.av(o.author,Math.round(lU()*12)),
     h("div",{class:"big small"},o.big),
@@ -2364,7 +2421,7 @@ function frScreen(g, r){
     else if (!guessed){ big="Time’s up!"; }
     else { cls="bad"; big="Not quite"; }
     const scored = ok && (!g.sd || g.sd.includes(me));
-    root.append(frRevealEl({cls, big, photo:isPhoto, image:isPhoto?photoSrc({author:r.frAuthor,key:r.frKey}):null, prompt:r.prompt, author:r.frAuthor, text:r.frText||"", name:u=>u===me?"You":nameOf(u), av:avatar,
+    root.append(frRevealEl({cls, big, fx: cls==="good"?"coin":cls==="bad"?"crash":null, fish: cls==="good"?"happy":cls==="bad"?"shy":"idle", photo:isPhoto, image:isPhoto?photoSrc({author:r.frAuthor,key:r.frKey}):null, prompt:r.prompt, author:r.frAuthor, text:r.frText||"", name:u=>u===me?"You":nameOf(u), av:avatar,
       extraTop: scored?h("div",{class:"plus"},"+1 point"):null}));
   } else if (r.phase==="board"){
     const gained = g.sd ? (r.correct||[]).filter(u=>g.sd.includes(u)) : (r.correct||[]);
@@ -2461,7 +2518,7 @@ function localFRReveal(quickRight){
     return h("div",{class:"rv "+(ok?"ok":gd?"no":"none")},lAvatar(u,36),lName(u),h("span",{class:"pt"},ok?(pt?" +1":" ✓"):gd?" ✗":" no guess")); });
   const allRight=gs.length&&correct.length===gs.length, noneRight=!correct.length;
   const cont=()=>{ if (localTimeUp()) return; if (fr.fk+1<fr.queue.length){ fr.fk++; return localFRGuessStart(); } localNextQuestion(); };
-  lShow(frRevealEl({cls:allRight?"good":noneRight?"bad":"neutral", big:allRight?"Everyone got it!":noneRight?"Nobody got it!":(isPhoto?"Here’s whose it is!":"Here’s who wrote it!"),
+  lShow(frRevealEl({cls:allRight?"good":noneRight?"bad":"neutral", fx: correct.length?"coin":"crash", fish: correct.length?"happy":"shy", big:allRight?"Everyone got it!":noneRight?"Nobody got it!":(isPhoto?"Here’s whose it is!":"Here’s who wrote it!"),
     photo:isPhoto, image:sa.image, prompt:fr.prompt, author:fr.author, text:sa.text||"", name:lName, av:lAvatar, rows,
     extra:h("button",{class:"stagebtn",type:"button",onclick:()=>{ if(winner) return localOver(winner); localBoard(scored,cont); }},winner?"See the winner":"Next")}));
 }
@@ -2471,6 +2528,47 @@ function localBoard(scored, cont){
   lShow(scoreBoardEl({ids:lAll(), name:lName, av:lAvatar, scores:P.scores, gained:scored, target:P.target, sd:P.sd,
     extra:h("div",{class:"stage-row"},h("button",{class:"stagebtn go",type:"button",onclick:cont},"Next"),endBtn)}));
 }
+
+/* ---------------- Fish mascots (original TRIO characters) ---------------- */
+function fishColors(){ return {
+  pink:{body:"#FF5FB0",fin:"#E0368E",eye:"#FF5FB0"},
+  green:{body:"#4BE871",fin:"#22B34A",eye:"#36B3FF"},
+  blue:{body:"#36B3FF",fin:"#1677D6",eye:"#4BE871"} }; }
+function fishSVG(color, mood){
+  const c=fishColors()[color]||fishColors().pink, ol="#0E2A6B";
+  const mouth = mood==="happy" ? `<path d="M15 56 Q24 69 34 56 Z" fill="#ff7aa8" stroke="${ol}" stroke-width="3" stroke-linejoin="round"/>`
+    : mood==="shy" ? `<path d="M15 60 q4.5 -4 9 0 q4.5 4 9 0" fill="none" stroke="${ol}" stroke-width="3" stroke-linecap="round"/>`
+    : `<path d="M16 57 Q24 64 32 57" fill="none" stroke="${ol}" stroke-width="3" stroke-linecap="round"/>`;
+  const blush = `<ellipse class="blush" cx="21" cy="51" rx="6.5" ry="3.6" fill="#ff4f8b" opacity="${mood==="shy"?0.9:0.45}"/><ellipse class="blush" cx="47" cy="55" rx="5" ry="3" fill="#ff4f8b" opacity="${mood==="shy"?0.8:0.35}"/>`;
+  const eye = mood==="shy"
+    ? `<ellipse cx="36" cy="38" rx="12" ry="13.5" fill="#fff" stroke="${ol}" stroke-width="2.5"/><ellipse cx="35" cy="42.5" rx="8.5" ry="9" fill="${c.eye}"/><ellipse cx="35" cy="44" rx="5" ry="5.6" fill="#1a1440"/><circle cx="32" cy="41" r="2.6" fill="#fff"/><path d="M23.5 33 Q36 27 48.5 33 L48.5 27 Q36 20 23.5 27 Z" fill="${c.body}" stroke="${ol}" stroke-width="2.5" stroke-linejoin="round"/>`
+    : `<ellipse cx="36" cy="38" rx="12.5" ry="14.5" fill="#fff" stroke="${ol}" stroke-width="2.5"/><ellipse cx="37" cy="40" rx="9" ry="11" fill="${c.eye}"/><ellipse cx="37" cy="41" rx="5.2" ry="6.8" fill="#1a1440"/><circle cx="33" cy="35.5" r="3.4" fill="#fff"/><circle cx="40.5" cy="45.5" r="1.8" fill="#fff"/><path d="M26 26 l-4 -4 M30.5 24 l-2 -5 M35.5 23.5 l0 -5" stroke="${ol}" stroke-width="2.5" stroke-linecap="round"/>`;
+  const extra = mood==="happy"
+    ? `<g class="spark" fill="#FFD93B" stroke="${ol}" stroke-width="1.5" stroke-linejoin="round"><path d="M8 14 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M106 6 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>`
+    : mood==="shy" ? `<path d="M9 20 q-6 9 0 13 q6 -4 0 -13z" fill="#9fdcff" stroke="${ol}" stroke-width="2"/>` : "";
+  return `<svg viewBox="-4 -4 130 98" aria-hidden="true">
+    <path d="M94 47 Q106 31 121 22 Q113 47 121 72 Q106 63 94 47Z" fill="${c.fin}" stroke="${ol}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M42 19 Q58 0 79 14 Q67 17 61 25Z" fill="${c.fin}" stroke="${ol}" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="54" cy="48" rx="44" ry="32" fill="${c.body}" stroke="${ol}" stroke-width="3"/>
+    <ellipse cx="50" cy="62" rx="28" ry="11" fill="#fff" opacity=".28"/>
+    <path d="M71 35 q7 7 0 14 M81 34 q7 8 0 16" stroke="${ol}" stroke-width="2.5" fill="none" opacity=".35" stroke-linecap="round"/>
+    <path d="M61 57 q12 6 6 18 q-10 -5 -6 -18z" fill="${c.fin}" stroke="${ol}" stroke-width="2.5" stroke-linejoin="round"/>
+    ${blush}${eye}${mouth}${extra}</svg>`;
+}
+function fishEl(color, mood, size, cls){
+  const el=h("span",{class:"fish "+(mood||"idle")+(cls?" "+cls:""),style:`width:${size}px;height:${Math.round(size*0.76)}px`,"aria-hidden":"true"});
+  el.innerHTML=fishSVG(color,mood); return el;
+}
+function fishRow(size, mood){ return h("div",{class:"fish-row","aria-hidden":"true"}, fishEl("pink",mood,size), fishEl("green",mood,size,"d2"), fishEl("blue",mood,size,"d3")); }
+let fishTurn=0;
+function cornerFish(mood){ const color=["pink","green","blue"][(fishTurn++)%3]; return h("div",{class:"fish-corner","aria-hidden":"true"},fishEl(color,mood,Math.round(lU()*17))); }
+/* Laptop play: 1, 2, 3 (or the arrow keys) pick the left, middle, and right option. */
+document.addEventListener("keydown",e=>{
+  const tg=e.target; if (tg && (tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"||tg.tagName==="SELECT"||tg.isContentEditable)) return;
+  const map={"1":0,"2":1,"3":2,"ArrowLeft":0,"ArrowDown":1,"ArrowRight":2}; if (!(e.key in map)) return;
+  const cols=[...app.querySelectorAll(".stage .cols > .col")]; if (cols.length!==3) return;
+  const b=cols[map[e.key]]; if (b && !b.disabled){ e.preventDefault(); b.click(); }
+});
 </script>
 </body>
 </html>
