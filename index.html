@@ -309,6 +309,7 @@ details.card[open] summary{margin-bottom:14px}
 .ctl-bar.in-game .ctl-items{display:none}
 .ctl-bar.in-game.open .ctl-items{display:flex}
 .ctl-btn.menu{width:40px;height:40px;font-size:18px;opacity:.85}
+.ctl-btn.pill{width:auto;border-radius:999px;padding:0 14px;font-size:14px;font-weight:900}
 .ctl-btn.end{border-color:var(--bad)} .ctl-btn.end.armed{width:auto;padding:0 12px;border-radius:999px;background:var(--bad);font-weight:900;font-size:15px}
 .pause-ov{position:fixed;inset:0;z-index:52;display:grid;place-items:center;padding:20px;background:rgba(8,20,52,.88);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .pause-card{width:min(420px,100%);background:var(--surface);border:2px solid var(--sun);border-radius:24px;padding:22px;text-align:center}
@@ -359,6 +360,18 @@ details.card[open] summary{margin-bottom:14px}
 .btn.danger{background:transparent;color:var(--bad);border:2px solid var(--bad);box-shadow:none}
 .drop-box{background:var(--field);border-radius:14px;padding:10px 12px;text-align:left}
 .drop-box summary{font-weight:900;cursor:pointer}
+
+/* Waiting for everyone */
+.cols.has-wait{position:relative}
+.wait-bg{position:absolute;inset:0;z-index:3;background:rgba(14,42,107,.42);pointer-events:none}
+.cols.waiting .col.sel{z-index:4;filter:brightness(1.12) saturate(1.1)}
+.cols.waiting .col:not(.sel){opacity:.5}
+.wait-card{position:absolute;z-index:5;inset:0;margin:auto;height:max-content;width:min(86%,560px);background:rgba(14,42,107,.92);border:3px solid var(--sun);border-radius:22px;
+  padding:calc(var(--u)*1.8) calc(var(--u)*2.4);text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1);box-shadow:0 8px 0 rgba(0,0,0,.25);animation:pop .4s both}
+.wait-title{font-family:var(--slab);font-size:calc(var(--u)*3.6);line-height:1.1}
+.wait-title .w0{color:var(--pink)} .wait-title .w1{color:var(--green)}
+.about-me{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.8);max-width:95%}
+.result .rv{font-size:calc(var(--u)*2.1)}
 
 /* Settings sheet */
 .settings{position:fixed;inset:0;z-index:40;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
@@ -439,9 +452,10 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window
 const TAX = [
  {id:"food",label:"Food",subs:[
   {id:"breakfast",label:"Breakfast",t:[["Breakfast meat","🥓 Bacon","🌭 Sausage","🍖 Ham"],["Stack it up","🥞 Pancakes","🧇 Waffles","🍞 French toast"],["Eggs","🍳 Scrambled eggs","🥚 Hardboiled eggs","🧀 Omelette"],["Toasty bread","🥯 Bagels","🫓 English muffins","🍞 Toast"],["Warm bowl","🥣 Cereal","🍯 Oatmeal","🌽 Grits"],["Bakery pick","🧁 Muffins","🥐 Croissant","🍰 Scone"],["YUM in a cup","🍓 Yogurt parfait","🍹 Fruit smoothie","🍫 Chocolate milkshake"],["Potato side","🥔 Hashbrowns","🍟 Fries","🥣 Mashed potatoes"],["Morning drink","☕ Coffee","🍊 Orange juice","🥛 Milk"]]},
-  {id:"lunch",label:"Lunch",t:[["Sandwich","🥓 BLT","🧀 Grilled cheese","🥜 PB&J"],["Soup","🍅 Tomato","🍗 Chicken noodle","🥔 Potato"],["Lunch plan","🍱 Packed lunch","🍔 Drive-thru","🥗 Salad bar"],["On the side","🍟 Fries","🥔 Chips","🍎 Apple slices"],["Wrap it up","🌯 Burrito","🌮 Taco","🥙 Pita"]]},
-  {id:"dinner",label:"Dinner",t:[["Favorite meal","🥞 Breakfast","🥪 Lunch","🍝 Dinner"],["Pasta night","🍝 Spaghetti","🧀 Mac & cheese","🍲 Lasagna"],["Main dish","🥩 Steak","🍗 Chicken","🐟 Salmon"],["Pizza topping","🍕 Pepperoni","🍄 Mushrooms","🍍 Pineapple"],["Comfort food","🍗 Fried chicken","🥧 Pot pie","🍖 Meatloaf"],["Dessert","🍰 Cake","🥧 Pie","🍨 Ice cream"],["Potatoes","🥔 Hashbrowns","🍟 Fries","🥣 Mashed potatoes"]]},
+  {id:"lunch",label:"Lunch",t:[["Salad","🥗 Caesar","🥬 Garden","🍗 Cobb"],["Mac & cheese style","🧀 Classic","🥓 Bacon","🌶️ Spicy"],["Sandwich","🥓 BLT","🧀 Grilled cheese","🥜 PB&J"],["Soup","🍅 Tomato","🍗 Chicken noodle","🥔 Potato"],["Lunch plan","🍱 Packed lunch","🍔 Drive-thru","🥗 Salad bar"],["On the side","🍟 Fries","🥔 Chips","🍎 Apple slices"],["Wrap it up","🌯 Burrito","🌮 Taco","🥙 Pita"]]},
+  {id:"dinner",label:"Dinner",t:[["Soup night","🍲 Chili","🍗 Chicken & dumplings","🥣 Clam chowder"],["Grill out","🍔 Burgers","🌭 Hot dogs","🍢 Kebabs"],["Favorite meal","🥞 Breakfast","🥪 Lunch","🍝 Dinner"],["Pasta night","🍝 Spaghetti","🧀 Mac & cheese","🍲 Lasagna"],["Main dish","🥩 Steak","🍗 Chicken","🐟 Salmon"],["Pizza topping","🍕 Pepperoni","🍄 Mushrooms","🍍 Pineapple"],["Comfort food","🍗 Fried chicken","🥧 Pot pie","🍖 Meatloaf"],["Dessert","🍰 Cake","🥧 Pie","🍨 Ice cream"],["Potatoes","🥔 Hashbrowns","🍟 Fries","🥣 Mashed potatoes"]]},
   {id:"snacks",label:"Snacks",t:[["Popcorn","🧀 Cheddar","🧈 Butter","🍯 Kettle"],["Dip","🍅 Salsa","🧀 Queso","🥑 Guac"],["Crunchy snack","🥔 Chips","🥨 Pretzels","🍿 Popcorn"],["Cheesy crunch","🧀 Cheetos","🌽 Fritos","🔺 Doritos"],["Chip flavor","🥔 Plain","🌶️ Spicy","🧅 Sour cream & onion"],["Sweet snack","🍪 Cookies","🍫 Chocolate","🍬 Candy"],["Ice cream","🍫 Chocolate","🍦 Vanilla","🍓 Strawberry"],["Sip","🍓 Yogurt parfait","🍹 Fruit smoothie","🍫 Chocolate milkshake"]]},
+  {id:"desserts",label:"Desserts",t:[["Cake flavor","🍫 Chocolate","🍰 Vanilla","❤️ Red velvet"],["Pie flavor","🍎 Apple","🎃 Pumpkin","🍒 Cherry"],["Cookie kind","🍪 Chocolate chip","🥜 Peanut butter","🍬 Sugar cookie"],["Ice cream treat","🍨 Sundae","🍦 Cone","🥪 Ice cream sandwich"],["Fancy dessert","🍮 Crème brûlée","🍓 Strawberry shortcake","☕ Tiramisu"],["Donut style","🍩 Glazed","🍫 Chocolate frosted","🌈 Sprinkles"],["Bar dessert","🟫 Brownie","🍋 Lemon bar","🍯 Blondie"],["Dessert topping","🍫 Hot fudge","🍮 Caramel","🍓 Strawberry sauce"],["Birthday treat","🎂 Cake","🧁 Cupcakes","🍦 Ice cream cake"],["Cheesecake flavor","🍓 Strawberry","🍫 Chocolate","🗽 New York"],["Pudding flavor","🍫 Chocolate","🍌 Banana","🍮 Vanilla"],["Cozy dessert","🍎 Apple crisp","🍑 Peach cobbler","🍞 Bread pudding"]]},
   {id:"candy",label:"Candy",t:[["Candy shop pick","🍭 Lollipop","🫧 Bubble gum","🌬️ Mints"],["Jelly bean flavor","🍒 Cherry","🍋 Lemon","🍉 Watermelon"],["Chocolate bar","🍫 Hershey’s","🌌 Milky Way","🥢 Twix"],["Gummy candy","🐻 Gummy bears","🪱 Gummy worms","🍑 Peach rings"],["Sour candy","👦 Sour Patch Kids","🌈 Skittles","⚡ Warheads"],["Chewy candy","🍓 Starburst","😜 Laffy Taffy","🔴 Twizzlers"],["Halloween candy","🎃 Candy corn","🍫 Mini chocolate bars","🍭 Tootsie Pops"]]},
   {id:"drinks",label:"Drinks",t:[["Juice","🍊 Orange juice","🍎 Apple juice","🍅 Tomato juice"],["Smoothie flavor","🍓 Strawberry banana","🥭 Mango","🫐 Mixed berry"],["Milk","🥛 Whole milk","🍫 Chocolate milk","🌰 Almond milk"],["Tea","🍵 Green tea","🧋 Bubble tea","🧊 Sweet iced tea"],["Lemonade","🍋 Classic","🍓 Strawberry","🌸 Pink"],["Hot drink","☕ Coffee","🍫 Hot chocolate","🍎 Hot apple cider"],["Glass of water","💧 Plain","🫧 Sparkling","🍋 With lemon"]]},
   {id:"sauces",label:"Seasonings & sauces",t:[["Condiment","🍅 Ketchup","🌭 Mustard","🥚 Mayo"],["Hot sauce level","🫑 Mild","🌶️ Medium","🔥 Extra hot"],["Dipping sauce","🥗 Ranch","🍖 BBQ sauce","🍯 Honey mustard"],["Seasoning","🧄 Garlic","🧂 Seasoned salt","🌿 Italian herbs"],["Sweet spice","🍂 Cinnamon","🎃 Pumpkin spice","🌰 Nutmeg"],["Pasta sauce","🍅 Marinara","🧀 Alfredo","🌱 Pesto"],["Wing flavor","🔥 Buffalo","🍯 Honey BBQ","🍋 Lemon pepper"]]},
@@ -748,7 +762,7 @@ async function loadProfiles(){
 async function leave(silent){
   S.unsub.forEach(u=>u()); S.unsub=[];
   if (!silent && S.game && S.game.status==="lobby" && S.players[S.me]) { try{ await playerRef().delete(); }catch(e){} }
-  store.del("trio-code"); S.code=null; S.game=null; S.players={}; S.trios=[]; S.screenKey=null; S.lastAdvanced=null;
+  store.del("trio-code"); Music.setMaster(false); S.code=null; S.game=null; S.players={}; S.trios=[]; S.screenKey=null; S.lastAdvanced=null;
   render();
 }
 
@@ -759,15 +773,39 @@ function hostSchedule(){
   const g=S.game; if(!g || g.hostId!==S.me || g.status!=="playing" || !g.round) return;
   if (g.paused){ if(!S.pauseSeen) S.pauseSeen=Date.now(); return; }
   if (S.pauseSeen){ const d=Date.now()-S.pauseSeen; S.pauseSeen=null; const r2=Object.assign({},g.round,{extra:(g.round.extra||0)+d}); writeGame({round:r2, endAt:(g.endAt||Date.now())+d}); return; }
-  const r=g.round; const wait=Math.max(0, r.startedAt + phaseDur(r) + (r.extra||0) - Date.now());
+  const r=g.round; let wait=Math.max(0, r.startedAt + phaseDur(r) + (r.extra||0) - Date.now());
+  if (allIn(g,r)) wait=Math.min(wait,700);
   hostTimer=setTimeout(hostAdvance, wait);
 }
 function writeGame(changes){ const next=Object.assign({}, JSON.parse(JSON.stringify(S.game)), changes); if(next.status==="playing" && next.endAt){ next.clockLeft=Math.max(0,next.endAt-Date.now()); next.clockStamp=Date.now()+":"+Math.random().toString(36).slice(2,6); } return safeWrite(()=>gameRef().set(next)); }
 function trioPayload(t){ return {id:t.id,catName:t.catName||null,cat:t.kind==="ask"?"ask":t.cat,q:t.q,opts:t.opts.slice(0,3),about:t.about||null,by:t.by||null,sub:t.sub||null,imgs:Array.isArray(t.imgs)?t.imgs.slice(0,3):null}; }
 function groupKey(t){ return t.sub || ("custom/"+(t.catName||t.cat||"misc")); }
 /* Three trios from one subtopic, preferring ones not played yet. */
+/* Each guess round, every player guesses a different person's pick, so nobody waits. */
+function buildAssign(ids, pickers, fixed){
+  if (fixed){ const a={}; ids.forEach(u=>{ if(u!==fixed) a[u]=fixed; }); return Object.keys(a).length?[a]:[]; }
+  const R=Math.min(3, ids.length-1), rounds=[], had={};
+  for (let q=0;q<R;q++){
+    const a={}, load={}; let any=false;
+    shuffle(ids).forEach(gu=>{
+      const cands=pickers.filter(t=>t!==gu && !(had[gu]||[]).includes(t)); if(!cands.length) return;
+      const min=Math.min(...cands.map(t=>load[t]||0)), best=cands.filter(t=>(load[t]||0)===min), t=best[Math.floor(Math.random()*best.length)];
+      a[gu]=t; load[t]=(load[t]||0)+1; (had[gu]=had[gu]||[]).push(t); any=true; });
+    if (any) rounds.push(a);
+  }
+  return rounds;
+}
+/* Everyone who should vote has voted? Then the host moves on right away. */
+function allIn(g,r){
+  const vote=(u,k)=>{ const p=S.players[u]; return p&&p.votes?p.votes[k]:undefined; }, ids=playerIds();
+  if (r.kind==="fr"){ if(r.phase!=="frguess") return false; const k=`${g.session}-f${r.c}g${r.fk||0}`, exp=ids.filter(u=>u!==r.frAuthor); return exp.length>0 && exp.every(u=>vote(u,k)!==undefined); }
+  if (r.phase==="pick"){ const k=`${g.session}-${r.n}p${r.k||0}`, exp=r.fixed?[r.fixed]:ids; return exp.length>0 && exp.every(u=>vote(u,k)!==undefined); }
+  if (r.phase==="guess"){ const k=`${g.session}-${r.n}g${r.qi||0}`, exp=Object.keys((r.assign||[])[r.qi||0]||{}).filter(u=>ids.includes(u)); return exp.length>0 && exp.every(u=>vote(u,k)!==undefined); }
+  return false;
+}
 function topCatOf(key){ return key.startsWith("custom/") ? key : key.split("/")[0]; }
-function pickSet(pool, usedArr, size, avoidCat){
+function isFoodKey(k){ return k.startsWith("food/") || k==="custom/food"; }
+function pickSet(pool, usedArr, size, avoidCat, forceFood){
   const used=new Set(usedArr||[]), groups={};
   pool.forEach(t=>{ (groups[groupKey(t)]=groups[groupKey(t)]||[]).push(t); });
   const keys=Object.keys(groups); if(!keys.length) return null;
@@ -775,7 +813,8 @@ function pickSet(pool, usedArr, size, avoidCat){
   let cands=keys.filter(k=>groups[k].filter(t=>!used.has(t.id)).length>=size);
   if (!cands.length) cands=keys.filter(k=>groups[k].some(t=>!used.has(t.id)));
   if (!cands.length){ resetUsed=true; used.clear(); cands=keys; }
-  if (avoidCat){ const other=cands.filter(k=>topCatOf(k)!==avoidCat); if (other.length) cands=other; }
+  if (forceFood){ let food=cands.filter(isFoodKey); if(!food.length) food=keys.filter(isFoodKey); if (food.length) cands=food; }
+  else if (avoidCat){ const other=cands.filter(k=>topCatOf(k)!==avoidCat); if (other.length) cands=other; }
   const key=cands[Math.floor(Math.random()*cands.length)];
   const fresh=shuffle(groups[key].filter(t=>!used.has(t.id))), stale=shuffle(groups[key].filter(t=>used.has(t.id)));
   return {set:fresh.concat(stale).slice(0,size), resetUsed, cat:topCatOf(key)};
@@ -787,18 +826,18 @@ function makeRound(g,n){
   const customs=S.trios.filter(t=>t.kind!=="ask" && Array.isArray(t.opts));
   const sel=selSet(g);
   const pool=BUILT_LIST.filter(t=>sel.has(t.sub)).concat(customs);
-  let set, fixed=null, resetUsed=false, lastCat=g.lastCat||null;
+  let set, fixed=null, resetUsed=false, lastCat=g.lastCat||null; const trioCount=(g.trioCount||0)+1;
   if (asks.length && (n%2===0 || !pool.length)){ const t=asks[Math.floor(Math.random()*asks.length)]; set=[t]; fixed=t.about; }
-  else { const p=pickSet(pool,used,1,g.lastCat); if(!p) return null; set=p.set; resetUsed=p.resetUsed; lastCat=p.cat; }
+  else { const p=pickSet(pool,used,1,g.lastCat,trioCount%3===0); if(!p) return null; set=p.set; resetUsed=p.resetUsed; lastCat=p.cat; }
   const ps=set.map(trioPayload);
   return { round:{n, set:ps, k:0, trio:ps[0], fixed, phase:"intro", startedAt:Date.now(), subject:null, queue:[], qks:[], qi:0, answer:null, correct:[], winner:null},
-    used:(resetUsed?[]:used).concat(set.map(t=>t.id)), lastCat };
+    used:(resetUsed?[]:used).concat(set.map(t=>t.id)), lastCat, trioCount };
 }
 async function startGame(){
   const g=S.game; const scores={}; playerIds().forEach(id=>scores[id]=0);
-  const base=Object.assign({},g,{scores,spot:{},used:[],sd:null,winner:null});
+  const base=Object.assign({},g,{scores,spot:{},used:[],sd:null,winner:null,trioCount:0,lastCat:null});
   const r=makeRound(base,1); if(!r){ toast("Pick at least one topic or add a trio."); return; }
-  await writeGame({status:"playing",paused:null,endAt:Date.now()+gTarget(g)*60000,scores,spot:{},sd:null,winner:null,round:r.round,used:r.used,lastCat:r.lastCat,rounds:[],turns:[],frCount:0,frUsed:[],frFeatured:[],frLog:[]});
+  await writeGame({status:"playing",paused:null,endAt:Date.now()+gTarget(g)*60000,scores,spot:{},sd:null,winner:null,round:r.round,used:r.used,lastCat:r.lastCat,trioCount:r.trioCount,rounds:[],turns:[],frCount:0,frUsed:[],frFeatured:[],frLog:[]});
 }
 async function hostAdvance(){
   const before=S.lastAdvanced;
@@ -828,27 +867,24 @@ async function hostAdvanceInner(){
     const picks={}; ids.forEach(u=>{ const v=vote(u,pk); if(v!==undefined && (!r.fixed || u===r.fixed)) picks[u]=v; });
     const rounds=(g.rounds||[]).concat(Object.keys(picks).length?[{n:r.n*10+k, label:`Question ${r.n}`, trio:r.set[k], picks}]:[]);
     if (k+1<r.set.length){ r.k=k+1; r.trio=r.set[r.k]; r.startedAt=Date.now(); return await writeGame({round:r, rounds}); }
-    const subjects=fairSubjects(ids.filter(u=>(!r.fixed || u===r.fixed) && r.set.some((_,kk)=>vote(u,pkOf(kk))!==undefined)), g.spot, 3);
-    const spot=Object.assign({},g.spot||{}); subjects.forEach(u=>spot[u]=(spot[u]||0)+1);
-    const queue=[], qks=[];
-    subjects.forEach(u=>r.set.forEach((_,kk)=>{ if(vote(u,pkOf(kk))!==undefined){ queue.push(u); qks.push(kk); } }));
-    if (ids.length<2 || !queue.length){ r.phase="skip"; r.startedAt=Date.now(); return await writeGame({round:r, rounds}); }
-    r.queue=queue; r.qks=qks; r.qi=0; r.subject=queue[0]; r.trio=r.set[qks[0]]; r.phase="spot"; r.startedAt=Date.now();
-    return await writeGame({round:r, rounds, spot});
+    const pickers=ids.filter(u=>(!r.fixed || u===r.fixed) && vote(u,pk)!==undefined);
+    const assign=buildAssign(ids, pickers, r.fixed);
+    if (ids.length<2 || !assign.length){ r.phase="skip"; r.startedAt=Date.now(); return await writeGame({round:r, rounds}); }
+    r.assign=assign; r.queue=assign.map((_,i)=>i); r.qks=assign.map(()=>0); r.qi=0; r.subject=null; r.trio=r.set[0]; r.phase="spot"; r.startedAt=Date.now();
+    return await writeGame({round:r, rounds});
   } else if (r.phase==="spot"){
     r.phase="guess"; r.startedAt=Date.now(); return await writeGame({round:r});
   } else if (r.phase==="guess"){
-    const kq=r.qks[r.qi||0], ans=vote(r.subject,pkOf(kq));
-    const correct=ids.filter(u=>u!==r.subject && ans!==undefined && vote(u,gk)===ans);
+    const a=(r.assign||[])[r.qi||0]||{}, res={}, correct=[], perT={};
+    Object.keys(a).forEach(gu=>{ if(!ids.includes(gu)) return; const t=a[gu], ans=vote(t,pkOf(0)), gv=vote(gu,gk), ok=ans!==undefined && gv===ans;
+      res[gu]={t, guess:gv===undefined?null:gv, ans:ans===undefined?null:ans, ok}; if(ok) correct.push(gu); (perT[t]=perT[t]||[]).push(gu); });
     const scores=Object.assign({},g.scores||{}); ids.forEach(u=>{ if(scores[u]==null) scores[u]=0; });
     let sd=g.sd||null, winner=null;
-    if (sd){
-      const cf=correct.filter(u=>sd.includes(u)); cf.forEach(u=>scores[u]++);
-      if (cf.length===1) winner=cf[0];
-    } else correct.forEach(u=>scores[u]++);
-    r.phase="result"; r.answer=ans===undefined?null:ans; r.correct=correct; r.guessers=ids.filter(u=>u!==r.subject && vote(u,gk)!==undefined); r.winner=winner; r.startedAt=Date.now();
-    const guesses={}; r.guessers.forEach(u=>guesses[u]=vote(u,gk));
-    const turns=(g.turns||[]).concat([{n:r.n*10+kq, subject:r.subject, answer:r.answer, guesses, guessers:r.guessers, correct}]);
+    if (sd){ const cf=correct.filter(u=>sd.includes(u)); cf.forEach(u=>scores[u]++); if (cf.length===1) winner=cf[0]; }
+    else correct.forEach(u=>scores[u]++);
+    r.phase="result"; r.res=res; r.correct=correct; r.guessers=Object.keys(res).filter(u=>res[u].guess!=null); r.winner=winner; r.startedAt=Date.now();
+    const turns=(g.turns||[]).concat(Object.keys(perT).map(t=>{ const gs=perT[t], guesses={}; gs.forEach(u=>{ if(res[u].guess!=null) guesses[u]=res[u].guess; });
+      return {n:r.n*10, subject:t, answer:res[gs[0]].ans, guesses, guessers:gs.filter(u=>res[u].guess!=null), correct:gs.filter(u=>res[u].ok)}; }));
     return await writeGame({round:r,scores,sd,turns});
   } else if (r.phase==="result"){
     if (r.winner) return await writeGame({status:"over",winner:r.winner});
@@ -856,7 +892,7 @@ async function hostAdvanceInner(){
   } else if (r.phase==="board" || r.phase==="skip"){
     const queue=r.queue||[];
     if (r.phase==="board" && (r.qi||0)+1 < queue.length){
-      r.qi=(r.qi||0)+1; r.subject=queue[r.qi]; r.trio=r.set[r.qks[r.qi]]; r.phase="spot"; r.answer=null; r.correct=[]; r.guessers=[]; r.startedAt=Date.now();
+      r.qi=(r.qi||0)+1; r.phase="spot"; r.res=null; r.correct=[]; r.guessers=[]; r.startedAt=Date.now();
       return await writeGame({round:r});
     }
     return await nextQuestion(g, r.n+1);
@@ -954,7 +990,7 @@ function homeScreen(offline){
     h("div",{class:"card stack small muted"},h("h3",null,"How to play"),
       h("p",null,"A quick 5-second screen tells you what’s next. Everyone gets 10 seconds to pick their own favorite. Then, one by one, each player who picked pops up, and everyone else has 10 seconds to guess their pick. Right away you’ll see green for a right guess (+1 point) or red for a miss."),
       h("p",null,"No favorite? No problem! Just skip it. Nobody gets a question about you that round, and you can still guess everyone else’s picks."),
-      h("p",null,"Every question comes from a new topic. Everyone picks, then up to 3 players get the spotlight while everyone guesses, and a scoreboard shows after every guess. Every 3rd question is a free response, and every 5th is a photo round. Games last 3, 5, or 7 minutes, and the most points when time runs out wins. Up to 25 players.")),
+      h("p",null,"Every question comes from a new topic. Everyone picks, then everyone guesses a different person’s pick at the same time, up to 3 times, and a scoreboard shows after every guess. Every 3rd question is a free response, and every 5th is a photo round. Games last 3, 5, or 7 minutes, and the most points when time runs out wins. Up to 25 players.")),
     installCard
   );
 }
@@ -1207,7 +1243,7 @@ function tilesEl(opts, kind, opt){
       if (S.readOnly) return;
       const k=voteKey(kind);
       safeWrite(()=>playerRef().update({votes:{[k]:i}}));
-      mark(i);
+      mark(i); if (opt.onVoted) opt.onVoted(i);
     }},disc,h("span",{class:"lbl"},text),lock);
   });
   function mark(sel){
@@ -1216,9 +1252,20 @@ function tilesEl(opts, kind, opt){
   }
   btns.forEach(b=>{ if(closed) b.disabled=true; wrap.append(b); });
   if (opt.highlight!=null) mark(opt.highlight);
-  else if (kind && !opt.onPick){ S.refreshers.push(()=>{ const v=myVote(kind); if(v!==undefined) mark(v); }); }
+  else if (kind && !opt.onPick){ S.refreshers.push(()=>{ const v=myVote(kind); if(v!==undefined){ mark(v); if(opt.onVoted && !wrap._seen){ wrap._seen=true; opt.onVoted(v); } } }); }
   wrap.close=()=>{ closed=true; btns.forEach(b=>b.disabled=true); };
   return wrap;
+}
+function waitLayer(cols, what, verb){
+  const bg=h("div",{class:"wait-bg",hidden:true});
+  const card=h("div",{class:"wait-card",hidden:true},
+    h("div",{class:"wait-title"},["WAITING for ",h("span",{class:"w1"},"ALL GAMERS")," to "+what.split(" ").slice(0,-1).join(" ")+" ",h("span",{class:"w0"},what.split(" ").slice(-1)[0]),"!"]),
+    h("div",{class:"small",style:"opacity:.85"},`Tap another option to change your ${verb}.`),
+    h("button",{class:"stagebtn ghost",type:"button",onclick:e=>{ e.stopPropagation(); hide(); }},`↩ Change my ${verb}`));
+  cols.append(bg,card); cols.classList.add("has-wait");
+  function show(){ bg.hidden=false; card.hidden=false; cols.classList.add("waiting"); }
+  function hide(){ bg.hidden=true; card.hidden=true; cols.classList.remove("waiting"); }
+  return {show,hide};
 }
 function colorWords(text){ return text.split(" ").map((w,i)=>[h("span",{class:"w"+(i%3)},w)," "]); }
 function introEl(o){
@@ -1258,8 +1305,10 @@ function stageEl(cls, ...kids){ const el=h("div",{class:"stage "+(cls||"")},...k
 function voteScreen(o){
   sizeStage();
   const t=timerEl(o.ms,o.key);
-  const cols=tilesEl(o.opts,o.kind,{disabled:o.disabled,highlight:o.highlight,label:o.label,imgs:o.imgs,onPick:o.onPick});
-  t.addEventListener("timeup",()=>{ cols.close(); if(o.onTimeUp) o.onTimeUp(); });
+  let wl=null;
+  const cols=tilesEl(o.opts,o.kind,{disabled:o.disabled,highlight:o.highlight,label:o.label,imgs:o.imgs,onPick:o.onPick,onVoted:()=>{ if(wl) wl.show(); }});
+  if (!o.local && !o.disabled && o.kind) wl=waitLayer(cols, o.kind==="p"?"pick their FAVORITE":"give their GUESS", o.kind==="p"?"pick":"guess");
+  t.addEventListener("timeup",()=>{ cols.close(); if(wl) wl.hide(); if(o.onTimeUp) o.onTimeUp(); });
   const u=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--u"))||7;
   const vEl = stageEl("vote",
     h("div",{class:"vote-head"},
@@ -1282,7 +1331,7 @@ function roundScreen(){
   const q=r.queue||[], turn=q.length>1?`, guess ${(r.qi||0)+1} of ${q.length}`:"";
   const setLen=(r.set||[r.trio]).length;
   const metaTxt=`Round ${r.n}, ${catLabel(r.trio)}`+(r.phase==="guess"?turn:"")+(r.phase==="pick"&&setLen>1?`, question ${(r.k||0)+1} of ${setLen}`:"");
-  const mySkip = inGame && !r.fixed && r.phase==="guess" && myVote("p")===undefined;
+
   if (r.phase==="intro"){
     const isAsk=r.trio.cat==="ask";
     let line="Pick your favorite of the following 3!", parts=null;
@@ -1311,43 +1360,37 @@ function roundScreen(){
   }
   else if (r.phase==="spot"){
     sizeStage();
-    root.append(stageEl("spotlight",h("div",{class:"tri","aria-hidden":"true"},h("i"),h("i"),h("i")),
-      h("div",{class:"who","aria-live":"polite"},avatar(r.subject,180),h("div",{class:"nm"},r.subject===me?"You!":nameOf(r.subject))),
-      h("div",{class:"q"},r.subject===me?["Everyone is guessing ",h("span",{class:"nmx"},"your")," favorite!"]:["Pick what you think ",h("span",{class:"nmx"},nameOf(r.subject)+"’s")," favorite is!"],
-        (()=>{ const us=[...new Set(q)], cnt=q.filter(x=>x===r.subject).length, idx=q.slice(0,(r.qi||0)+1).filter(x=>x===r.subject).length;
-          const bits=[us.length>1?`Player ${us.indexOf(r.subject)+1} of ${us.length}`:null, cnt>1?`question ${idx} of ${cnt}`:null].filter(Boolean);
-          return bits.length?h("small",null,bits.join(", ")):null; })())));
+    const a=(r.assign||[])[r.qi||0]||{}, t=a[me], aboutMe=Object.keys(a).filter(u=>a[u]===me), n=(r.assign||[]).length;
+    const extra=[n>1?`Guess ${(r.qi||0)+1} of ${n}`:null, aboutMe.length?(aboutMe.length===1?`${nameOf(aboutMe[0])} is guessing yours!`:`${aboutMe.length} people are guessing yours!`):null].filter(Boolean).join(" · ");
+    if (t) root.append(stageEl("spotlight",h("div",{class:"tri","aria-hidden":"true"},h("i"),h("i"),h("i")),
+      h("div",{class:"who","aria-live":"polite"},avatar(t,180),h("div",{class:"nm"},nameOf(t))),
+      h("div",{class:"q"},["Pick what you think ",h("span",{class:"nmx"},nameOf(t)+"’s")," favorite is!"],extra?h("small",null,extra):null)));
+    else root.append(stageEl("center-stage",h("div",{class:"who-nm blue"},"Sit tight!"),h("div",{class:"hint"},inGame?"Everyone else is guessing this round.":"Players are guessing each other’s picks."),extra?h("div",{class:"hint"},extra):null));
   }
   else if (r.phase==="guess"){
-    const subjName = r.subject===me ? "You" : nameOf(r.subject);
-    if (r.subject===me) root.append(voteScreen({meta:metaTxt,title:r.trio.q,sub:"Everyone’s guessing your pick.",opts:r.trio.opts,imgs:r.trio.imgs,disabled:true,highlight:myVote("p"),label:"Your pick",subject:r.subject,ms:GUESS_MS}));
-    else root.append(voteScreen({meta:metaTxt,title:r.trio.q,sub:inGame?(`What did ${subjName} pick?`+(mySkip?" (You skipped this trio, so no one’s guessing you.)":"")):`Players are guessing ${subjName}’s pick.`,opts:r.trio.opts,imgs:r.trio.imgs,kind:inGame?"g":null,disabled:!inGame,subject:r.subject,ms:GUESS_MS}));
+    const a=(r.assign||[])[r.qi||0]||{}, t=a[me];
+    if (t && inGame) root.append(voteScreen({meta:metaTxt,title:r.trio.q,sub:`What did ${nameOf(t)} pick?`,opts:r.trio.opts,imgs:r.trio.imgs,kind:"g",subject:t,ms:GUESS_MS}));
+    else root.append(voteScreen({meta:metaTxt,title:r.trio.q,sub:"Everyone else is guessing. Sit tight!",opts:r.trio.opts,imgs:r.trio.imgs,disabled:true,highlight:myVote("p"),label:"Your pick",ms:GUESS_MS}));
   }
   else if (r.phase==="result"){
-    const ansTxt = r.answer!=null ? splitOpt(r.trio.opts[r.answer]).text : null;
-    const subjName = nameOf(r.subject);
-    let cls="neutral", big, sub;
-    if (r.subject===me){
-      const n=r.correct.length, others=Math.max(0,playerIds().length-1);
-      big = n===others && n>0 ? "They know you!" : n===0 ? "Mystery!" : `${n} of ${others}`;
-      sub = n===0 ? "Nobody guessed your pick." : n===others ? "Everyone guessed your pick." : `guessed your pick: ${ansTxt}`;
-    } else if (r.correct.includes(me)){
-      cls="good"; big="Correct!"; sub = g.sd && !g.sd.includes(me) ? `${subjName} picked ${ansTxt}. Only finalists score in sudden death.` : `${subjName} picked ${ansTxt}.`;
-    } else if (r.guessers && !r.guessers.includes(me)){
-      cls="neutral"; big="Time’s up!"; sub = `${subjName} picked ${ansTxt}. Guess next time for a shot at a point.`;
-    } else {
-      cls="bad"; big="Not quite"; sub = `${subjName} picked ${ansTxt}.`;
-    }
-    const scored = r.correct.includes(me) && (!g.sd || g.sd.includes(me));
+    const res=r.res||{}, mine=res[me], aboutMe=Object.keys(res).filter(u=>res[u].t===me), txt=i=>i!=null?splitOpt(r.trio.opts[i]).text:null;
+    let cls="neutral", big="Results!", line=null, pic=null, scored=false;
     sizeStage();
-    const ansPic = r.answer!=null ? discEl(splitOpt(r.trio.opts[r.answer]).text, splitOpt(r.trio.opts[r.answer]).emoji, (r.trio.imgs||[])[r.answer]) : avatar(r.subject,90);
+    if (mine){
+      const T=nameOf(mine.t), A=txt(mine.ans), G=txt(mine.guess);
+      pic = mine.ans!=null ? discEl(A, splitOpt(r.trio.opts[mine.ans]).emoji, (r.trio.imgs||[])[mine.ans]) : avatar(mine.t,90);
+      if (mine.ok){ cls="good"; big="Correct!"; line=`You knew ${T}’s favorite is ${A}!`; scored=!g.sd||g.sd.includes(me); }
+      else if (G){ cls="bad"; big="Not quite!"; line=`${T}’s favorite is ${A}, not ${G}.`; }
+      else { big="Time’s up!"; line=`${T}’s favorite is ${A}.`; }
+    } else { pic=avatar(me,90); line="You sat this guess out."; }
+    const about=aboutMe.map(u=>{ const x=res[u], nm=nameOf(u), G=txt(x.guess);
+      return h("div",{class:"rv "+(x.ok?"ok":G?"no":"none")},avatar(u,32),
+        x.ok?`${nm} guessed your favorite right: ${G}!`:G?`${nm} thought your favorite was ${G}.`:`${nm} didn’t guess in time.`); });
     root.append(stageEl("result "+cls,
-      ansPic,
-      h("div",{class:"big"},big),
-      scored?h("div",{class:"plus"},"+1 point"):null,
-      h("div",{class:"ans"},sub),
-      r.winner?h("div",{class:"ans",style:"font-weight:800;margin-top:10px"},`${r.winner===me?"You win":nameOf(r.winner)+" wins"}!`):
-      (g.sd && r.phase==="result")?h("div",{class:"ans",style:"font-weight:800;margin-top:10px"},"Sudden death continues"):null));
+      pic, h("div",{class:"big small"},big), scored?h("div",{class:"plus"},"+1 point"):null, line?h("div",{class:"ans"},line):null,
+      about.length?h("div",{class:"about-me"},h("div",{class:"ans",style:"font-weight:900"},"Guesses about you:"),h("div",{class:"rv-list"},about)):null,
+      r.winner?h("div",{class:"ans",style:"font-weight:800;margin-top:6px"},`${r.winner===me?"You win":nameOf(r.winner)+" wins"}!`):
+      g.sd?h("div",{class:"ans",style:"font-weight:800;margin-top:6px"},"Sudden death continues"):null));
   }
   if (r.phase==="skip") root.append(h("div",{class:"foot-links"},hostStaleLink()));
   return root;
@@ -1506,10 +1549,11 @@ function localSetup(){ P.inGame=false; setPaused(false);
   drawPlayers(); drawTopics(); drawSeg(); drawCustoms(); drawLen();
 }
 
-function localNewGame(){ P.players.forEach(p=>p.out=false); P.winnerId=null; P.inGame=true; setPaused(false); setClock(P.target*60000); P.spot={}; P.frCount=0; P.frUsed=[]; P.frFeatured=[]; P.frLog=[]; P.lastCat=null; P.rounds=[]; P.turns=[]; P.scores={}; P.players.forEach(p=>P.scores[p.id]=0); P.used=[]; P.sd=null; P.n=0; localNextRound(); }
+function localNewGame(){ P.trioCount=0; P.players.forEach(p=>p.out=false); P.winnerId=null; P.inGame=true; setPaused(false); setClock(P.target*60000); P.spot={}; P.frCount=0; P.frUsed=[]; P.frFeatured=[]; P.frLog=[]; P.lastCat=null; P.rounds=[]; P.turns=[]; P.scores={}; P.players.forEach(p=>P.scores[p.id]=0); P.used=[]; P.sd=null; P.n=0; localNextRound(); }
 function localNextRound(){
   const pool=BUILT_LIST.filter(t=>P.cats.has(t.sub)).concat(P.customs);
-  const p=pickSet(pool,P.used,1,P.lastCat); if(!p){ toast("Turn on at least one topic."); localSetup(); return; }
+  P.trioCount=(P.trioCount||0)+1;
+  const p=pickSet(pool,P.used,1,P.lastCat,P.trioCount%3===0); if(!p){ toast("Turn on at least one topic."); localSetup(); return; }
   P.lastCat=p.cat;
   if (p.resetUsed) P.used=[];
   p.set.forEach(t=>P.used.push(t.id));
@@ -1632,7 +1676,9 @@ function localReveal(quickRight){
   sizeStage();
   const rows=gs.map(u=>{
     const ok=correct.includes(u), guessed = quickRight ? true : g[u]!==undefined, pt=scored.includes(u);
-    return h("div",{class:"rv "+(ok?"ok":guessed?"no":"none")},lAvatar(u,36),lName(u),h("span",{class:"pt"},ok?(pt?" +1":" ✓"):guessed?" ✗":" no guess"));
+    const G = !quickRight && g[u]!==undefined ? splitOpt(t.opts[g[u]]).text : null;
+    const msg = ok ? `${lName(u)} guessed ${lName(sid)}’s favorite right: ${so.text}!${pt?" +1":""}` : G ? `${lName(u)} thought ${lName(sid)}’s favorite was ${G}.` : quickRight ? `${lName(u)} missed it.` : `${lName(u)} didn’t guess.`;
+    return h("div",{class:"rv "+(ok?"ok":guessed?"no":"none")},lAvatar(u,36),msg);
   });
   const cont=()=>{
     if (localTimeUp()) return;
@@ -1792,13 +1838,20 @@ const MUSIC_TRACKS = [
   {title:"Never Far From Wonderland", src:MUSIC_SRCS[2]}
 ];
 const Music=(function(){
-  let audio=null, idx=0, started=false;
+  let audio=null, idx=0, master=false, urls=[];
   let on=(()=>{ try { return localStorage.getItem("trio-music")!=="off"; } catch(e){ return true; } })();
-  function load(i){ idx=i%MUSIC_TRACKS.length; audio.src=MUSIC_TRACKS[idx].src; }
-  function ensure(){ if (audio) return; audio=new Audio(); audio.preload="auto"; audio.volume=0.6; audio.addEventListener("ended",()=>{ load(idx+1); if(on) audio.play().catch(()=>{}); }); load(0); }
-  function start(){ ensure(); started=true; if (on) audio.play().catch(()=>{}); }
-  function toggle(){ on=!on; try{ localStorage.setItem("trio-music",on?"on":"off"); }catch(e){} ensure(); if(on){ started=true; audio.play().catch(()=>{}); } else audio.pause(); return on; }
-  return {start,toggle,isOn:()=>on,setMode(){}};
+  function srcFor(i){
+    const s=MUSIC_TRACKS[i].src; if (!s.startsWith("data:")) return s;
+    if (!urls[i]){ const b64=s.slice(s.indexOf(",")+1), bin=atob(b64), arr=new Uint8Array(bin.length); for(let j=0;j<bin.length;j++) arr[j]=bin.charCodeAt(j); urls[i]=URL.createObjectURL(new Blob([arr],{type:"audio/mp4"})); }
+    return urls[i];
+  }
+  function load(i){ idx=i%MUSIC_TRACKS.length; audio.src=srcFor(idx); }
+  function ensure(){ if (audio) return; audio=new Audio(); audio.preload="auto"; audio.setAttribute("playsinline",""); audio.addEventListener("ended",()=>{ load(idx+1); sync(); }); load(0); }
+  function want(){ return on && !master; }
+  function sync(){ ensure(); if (want()){ if (audio.paused){ const pr=audio.play(); if (pr && pr.catch) pr.catch(()=>{}); } } else if (!audio.paused) audio.pause(); }
+  function toggle(){ on=!on; try{ localStorage.setItem("trio-music",on?"on":"off"); }catch(e){} sync(); return on; }
+  function setMaster(v){ v=!!v; if (v===master) return; master=v; if (audio) sync(); }
+  return {start:sync,toggle,setMaster,isOn:()=>on,isMaster:()=>master,setMode(){}};
 })();
 
 function lIds(){ return P.players.filter(p=>!p.out).map(p=>p.id); }
@@ -1809,12 +1862,16 @@ const ctlBar=h("div",{class:"ctl-bar"});
 const musicBtn=h("button",{class:"ctl-btn",type:"button","aria-label":"Music on or off"});
 const pauseBtn=h("button",{class:"ctl-btn",type:"button","aria-label":"Pause game"},"⏸");
 const endBtn=h("button",{class:"ctl-btn end",type:"button","aria-label":"Stop or leave the game"},"⏹");
+const masterBtn=h("button",{class:"ctl-btn pill",type:"button","aria-label":"Mute or unmute the music for everyone"});
+masterBtn.addEventListener("click",e=>{ e.stopPropagation(); if (!S.game||!isHost()) return; const v=!S.game.musicOff; safeWrite(()=>gameRef().update({musicOff:v})); Music.setMaster(v); drawMusicBtn(); toast(v?"Music muted for everyone.":"Music back on for everyone."); });
 const menuBtn=h("button",{class:"ctl-btn menu",type:"button","aria-label":"Game menu","aria-expanded":"false"},"☰");
 const ctlItems=h("div",{class:"ctl-items"});
 menuBtn.addEventListener("click",e=>{ e.stopPropagation(); const open=!ctlBar.classList.contains("open"); ctlBar.classList.toggle("open",open); menuBtn.setAttribute("aria-expanded",open?"true":"false"); menuBtn.textContent=open?"✕":"☰"; });
 document.addEventListener("pointerdown",e=>{ if(!ctlBar.contains(e.target) && ctlBar.classList.contains("open")){ ctlBar.classList.remove("open"); menuBtn.textContent="☰"; menuBtn.setAttribute("aria-expanded","false"); } });
-function drawMusicBtn(){ musicBtn.textContent=Music.isOn()?"🔊":"🔇"; musicBtn.setAttribute("aria-pressed",Music.isOn()?"true":"false"); }
-musicBtn.addEventListener("click",e=>{ e.stopPropagation(); Music.toggle(); drawMusicBtn(); });
+function drawMusicBtn(){ const live=Music.isOn()&&!Music.isMaster(); musicBtn.textContent=live?"🔊":"🔇"; musicBtn.setAttribute("aria-pressed",Music.isOn()?"true":"false"); musicBtn.title=Music.isMaster()?"The host muted the music for everyone":"Music on or off (just you)";
+  masterBtn.textContent=Music.isMaster()?"🎵 Unmute for all":"🎵 Mute for all"; }
+musicBtn.addEventListener("click",e=>{ e.stopPropagation(); if (Music.isMaster() && !isHostNow()){ toast("The host muted the music for everyone."); return; } Music.toggle(); drawMusicBtn(); });
+function isHostNow(){ return !S.local && !!S.game && S.game.hostId===S.me; }
 function requestPause(v){
   if (!v) panelMode=null;
   if (S.local){ setPaused(v); updateControls(true); return; }
@@ -1865,7 +1922,7 @@ function miniBoard(){
 }
 function updateControls(force){
   const active=gameActive();
-  pauseBtn.hidden=!active; endBtn.hidden=!active; menuBtn.hidden=!active;
+  pauseBtn.hidden=!active; endBtn.hidden=!active; menuBtn.hidden=!active; masterBtn.hidden=!(active && isHostNow());
   ctlBar.classList.toggle("in-game",active); if(!active) ctlBar.classList.remove("open");
   const show = active && (PZ.on || panelMode==="leave");
   if (!show){ panel.hidden=true; panel._sig=null; if(!PZ.on && panelMode!=="leave") panelMode=null; return; }
@@ -1893,10 +1950,11 @@ function updateControls(force){
 }
 (function(){
   drawMusicBtn();
-  ctlItems.append(musicBtn,pauseBtn,endBtn); ctlBar.append(menuBtn,ctlItems);
+  ctlItems.append(pauseBtn,endBtn,masterBtn); ctlBar.append(musicBtn,menuBtn,ctlItems);
   document.body.append(ctlBar,panel);
-  const kick=()=>{ Music.start(); document.removeEventListener("pointerdown",kick,true); document.removeEventListener("keydown",kick,true); };
-  document.addEventListener("pointerdown",kick,true); document.addEventListener("keydown",kick,true);
+  const kick=()=>Music.start();
+  ["click","touchend","keydown"].forEach(ev=>document.addEventListener(ev,kick,true));
+  setTimeout(()=>Music.start(),400);
   setInterval(()=>updateControls(false),500); updateControls(true);
 })();
 /* Stats while paused and at the end */
@@ -2016,6 +2074,7 @@ function syncGameState(){
   const g=S.game; if(!g) return;
   if (typeof g.clockLeft==="number" && g.clockStamp!==S.lastClockStamp){ S.lastClockStamp=g.clockStamp; setClock(g.clockLeft); }
   setPaused(!!(g.paused && g.status==="playing"));
+  Music.setMaster(!!g.musicOff); drawMusicBtn();
 }
 /* Time is up? Most points wins; a tie at the top goes to sudden death. */
 function timeTop(ids, scores){ const max=Math.max(0,...ids.map(u=>scores[u]||0)); return ids.filter(u=>(scores[u]||0)===max); }
@@ -2133,13 +2192,14 @@ function frVoteEl(o){
       if (closed) return; mark(i);
       if (o.onPick) return o.onPick(i);
       if (S.readOnly) return;
-      const k=voteKey("f"); safeWrite(()=>playerRef().update({votes:{[k]:i}}));
+      const k=voteKey("f"); safeWrite(()=>playerRef().update({votes:{[k]:i}})); if (fwl) fwl.show();
     }}, o.av(uid,Math.round(lU()*7)), h("span",{class:"lbl"},o.name(uid)), h("span",{class:"lock"},o.label||"Your guess")));
   function mark(sel){ wrap.classList.toggle("chosen",sel!=null); btns.forEach((b,i)=>{ b.classList.toggle("sel",i===sel); b.setAttribute("aria-pressed",i===sel?"true":"false"); }); }
   btns.forEach(b=>{ if(closed) b.disabled=true; wrap.append(b); });
   if (o.highlight!=null) mark(o.highlight);
-  else if (!o.onPick && !o.disabled) S.refreshers.push(()=>{ const v=myVote("f"); if(v!==undefined) mark(v); });
-  t.addEventListener("timeup",()=>{ closed=true; btns.forEach(b=>b.disabled=true); if(o.onTimeUp) o.onTimeUp(); });
+  else if (!o.onPick && !o.disabled) S.refreshers.push(()=>{ const v=myVote("f"); if(v!==undefined){ mark(v); if(fwl && !wrap._seen){ wrap._seen=true; fwl.show(); } } });
+  const fwl = (!o.onPick && !o.disabled) ? waitLayer(wrap,"give their GUESS","guess") : null;
+  t.addEventListener("timeup",()=>{ closed=true; btns.forEach(b=>b.disabled=true); if(fwl) fwl.hide(); if(o.onTimeUp) o.onTimeUp(); });
   const middle = o.image!==undefined
     ? h("div",{class:"fr-quote"}, o.image ? h("img",{class:"fr-img",src:o.image,alt:"Mystery photo"}) : h("div",{class:"fr-text"},"Loading the photo…"))
     : h("div",{class:"fr-quote"},h("div",{class:"fr-text"},"“"+o.text+"”"));
@@ -2175,7 +2235,7 @@ async function nextQuestion(g, n){
   const sp=special(n);
   if (sp && playerIds().length>=2) return await startFR(g,{n},sp);
   const nr=makeRound(g,n); if(!nr) return await writeGame({status:"lobby",round:null});
-  return await writeGame({round:nr.round,used:nr.used,lastCat:nr.lastCat});
+  return await writeGame({round:nr.round,used:nr.used,lastCat:nr.lastCat,trioCount:nr.trioCount});
 }
 async function startFR(g, r, type){
   const c=(g.frCount||0)+1;
