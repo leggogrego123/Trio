@@ -404,6 +404,18 @@ details.card[open] summary{margin-bottom:14px}
 @media (hover:hover) and (pointer:fine){ .kbd-hint{display:block} }
 @media (prefers-reduced-motion: reduce){ .fish,.fish svg,.fish .blush{animation:none !important} }
 
+/* Fish names + bubble transitions */
+.fish-pal{display:flex;flex-direction:column;align-items:center;gap:2px}
+.fish-name{font-family:var(--slab);font-size:15px;letter-spacing:.02em;text-shadow:0 2px 0 rgba(4,14,40,.5)}
+.fish .wave{transform-origin:62px 54px;animation:finwave .9s ease-in-out infinite alternate}
+@keyframes finwave{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+.bubbles{position:fixed;inset:0;pointer-events:none;z-index:58;overflow:hidden}
+.bubble{position:absolute;bottom:-90px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);opacity:0;animation:bubbleup 1.8s cubic-bezier(.25,.6,.4,1) forwards}
+.bub-spark{position:absolute;top:18%;right:22%;width:22%;height:22%;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twinkle .5s ease-in-out infinite alternate}
+@keyframes bubbleup{0%{transform:translate(0,0) scale(.6);opacity:0}12%{opacity:.95}80%{opacity:.85}100%{transform:translate(var(--dx),calc(-100vh - 120px)) scale(1.05);opacity:0}}
+@keyframes twinkle{from{opacity:.3;transform:scale(.7)}to{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion: reduce){ .fish .wave{animation:none} }
+
 /* Settings sheet */
 .settings{position:fixed;inset:0;z-index:40;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   background:radial-gradient(120% 50% at 50% 0%,#1B47A8 0%,rgba(27,71,168,0) 60%),#0E2A6B;
@@ -436,6 +448,16 @@ setTimeout(function(){ if(!window.__trioBoot){ var a=document.getElementById("ap
 <script>
 /* TRIO standalone: live game data over this site's own server. No sign-in needed. */
 window.TRIO_STANDALONE = true;
+(function(){
+  let since=Date.now(), el=null;
+  setInterval(()=>{
+    const ok = window.__trioConn ? window.__trioConn() : true;
+    if (ok){ since=Date.now(); if(el){ el.remove(); el=null; } return; }
+    const t=Date.now()-since; if (t<3000) return;
+    if (!el){ el=document.createElement("div"); el.setAttribute("role","status"); el.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);transform:translateX(-50%);z-index:60;background:#0E2A6B;color:#fff;border:2px solid #FF5FB0;border-radius:999px;padding:8px 16px;font:800 14px system-ui,sans-serif;max-width:92vw;text-align:center"; document.body.appendChild(el); }
+    el.textContent = t<15000 ? "Connecting to the game…" : "Can’t reach the game server. Check your internet, or wait a minute if the site was asleep, then reload.";
+  },1000);
+})();
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 window.__trioInstall = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window.__trioInstall = e; document.querySelectorAll("[data-install]").forEach(b => b.hidden = false); });
@@ -454,7 +476,9 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window
       setTimeout(connect, backoff); backoff=Math.min(backoff*2,8000); };
   }
   function raw(obj){ const s=JSON.stringify(obj); if(open) ws.send(s); else queue.push(s); }
-  function req(obj){ return new Promise((res,rej)=>{ const id=++rid; pending.set(id,{res,rej}); raw(Object.assign({rid:id},obj)); }); }
+  function req(obj){ return new Promise((res,rej)=>{ const id=++rid; pending.set(id,{res,rej}); raw(Object.assign({rid:id},obj));
+    setTimeout(()=>{ if(pending.has(id)){ pending.delete(id); rej(Object.assign(new Error("The game server didn’t answer"),{code:"unavailable"})); } },12000); }); }
+  window.__trioConn=()=>open;
   const META={fromCache:false,hasPendingWrites:false};
   function docObj(d){ return {id:d.id,exists:!!d.exists,data:()=>d.exists?JSON.parse(JSON.stringify(d.data)):undefined,version:d.version,metadata:META}; }
   const db={
@@ -488,14 +512,14 @@ window.__trioBoot=true;
 /* ---------------- Built-in trios ---------------- */
 const TAX = [
  {id:"food",label:"Food",subs:[
-  {id:"breakfast",label:"Breakfast",t:[["Breakfast meat","🥓 Bacon","🌭 Sausage","🍖 Ham"],["Stack it up","🥞 Pancakes","🧇 Waffles","🍞 French toast"],["Eggs","🍳 Scrambled eggs","🥚 Hardboiled eggs","🧀 Omelette"],["Toasty bread","🥯 Bagels","🫓 English muffins","🍞 Toast"],["Warm bowl","🥣 Cereal","🍯 Oatmeal","🌽 Grits"],["Bakery pick","🧁 Muffins","🥐 Croissant","🍰 Scone"],["YUM in a cup","🍓 Yogurt parfait","🍹 Fruit smoothie","🍫 Chocolate milkshake"],["Potato side","🥔 Hashbrowns","🍟 Fries","🥣 Mashed potatoes"],["Morning drink","☕ Coffee","🍊 Orange juice","🥛 Milk"]]},
-  {id:"lunch",label:"Lunch",t:[["Salad","🥗 Caesar","🥬 Garden","🍗 Cobb"],["Mac & cheese style","🧀 Classic","🥓 Bacon","🌶️ Spicy"],["Sandwich","🥓 BLT","🧀 Grilled cheese","🥜 PB&J"],["Soup","🍅 Tomato","🍗 Chicken noodle","🥔 Potato"],["Lunch plan","🍱 Packed lunch","🍔 Drive-thru","🥗 Salad bar"],["On the side","🍟 Fries","🥔 Chips","🍎 Apple slices"],["Wrap it up","🌯 Burrito","🌮 Taco","🥙 Pita"]]},
+  {id:"breakfast",label:"Breakfast",t:[["Breakfast meat","🥓 Bacon","🌭 Sausage","🍖 Ham"],["Stack it up","🥞 Pancakes","🧇 Waffles","🍞 French toast"],["Eggs","🍳 Scrambled eggs","🥚 Hardboiled eggs","🧀 Omelette"],["Toasty bread","🥯 Bagels","🫓 English muffins","🍞 Toast"],["Warm bowl","🥣 Cream of Wheat","🍯 Oatmeal","🌽 Grits"],["Bakery pick","🧁 Muffins","🥐 Croissant","🍰 Scone"],["YUM in a cup","🍓 Yogurt parfait","🍹 Fruit smoothie","🍫 Chocolate milkshake"],["Potato side","🥔 Hashbrowns","🍟 Fries","🥣 Mashed potatoes"],["Morning drink","☕ Coffee","🍊 Orange juice","🥛 Milk"]]},
+  {id:"lunch",label:"Lunch",t:[["Salad","🥗 Caesar","🥬 Garden","🥑 Cobb"],["Mac & cheese style","🧀 Classic","🥓 Bacon","🌶️ Spicy"],["Sandwich","🥓 BLT","🧀 Grilled cheese","🥜 PB&J"],["Soup","🍅 Tomato","🍗 Chicken noodle","🥔 Potato"],["Lunch plan","🍱 Packed lunch","🍔 Drive-thru","🥗 Salad bar"],["On the side","🍟 Fries","🥔 Chips","🍎 Apple slices"],["Wrap it up","🌯 Burrito","🌮 Taco","🥙 Pita"]]},
   {id:"dinner",label:"Dinner",t:[["Soup night","🍲 Chili","🍗 Chicken & dumplings","🥣 Clam chowder"],["Grill out","🍔 Burgers","🌭 Hot dogs","🍢 Kebabs"],["Favorite meal","🥞 Breakfast","🥪 Lunch","🍝 Dinner"],["Pasta night","🍝 Spaghetti","🧀 Mac & cheese","🍲 Lasagna"],["Main dish","🥩 Steak","🍗 Chicken","🐟 Salmon"],["Pizza topping","🍕 Pepperoni","🍄 Mushrooms","🍍 Pineapple"],["Comfort food","🍗 Fried chicken","🥧 Pot pie","🍖 Meatloaf"],["Dessert","🍰 Cake","🥧 Pie","🍨 Ice cream"],["Potatoes","🥔 Hashbrowns","🍟 Fries","🥣 Mashed potatoes"]]},
-  {id:"snacks",label:"Snacks",t:[["Popcorn","🧀 Cheddar","🧈 Butter","🍯 Kettle"],["Dip","🍅 Salsa","🧀 Queso","🥑 Guac"],["Crunchy snack","🥔 Chips","🥨 Pretzels","🍿 Popcorn"],["Cheesy crunch","🧀 Cheetos","🌽 Fritos","🔺 Doritos"],["Chip flavor","🥔 Plain","🌶️ Spicy","🧅 Sour cream & onion"],["Sweet snack","🍪 Cookies","🍫 Chocolate","🍬 Candy"],["Ice cream","🍫 Chocolate","🍦 Vanilla","🍓 Strawberry"],["Sip","🍓 Yogurt parfait","🍹 Fruit smoothie","🍫 Chocolate milkshake"]]},
+  {id:"snacks",label:"Snacks",t:[["Popcorn","🧀 Cheddar","🧈 Butter","🍯 Kettle"],["Dip","🍅 Salsa","🧀 Queso","🥑 Guac"],["Crunchy snack","🥔 Chips","🥨 Pretzels","🍿 Popcorn"],["Cheesy crunch","🧀 Cheetos","🌽 Fritos","🔺 Doritos"],["Chip flavor","🥔 Plain","🌶️ Spicy","🧅 Sour cream & onion"],["Sweet snack","🍪 Cookies","🍫 Chocolate","🍬 Candy"],["Ice cream","🍫 Chocolate","🍦 Vanilla","🍓 Strawberry"],["Snack-time sip","🧃 Juice box","🍋 Lemonade","🥤 Slushie"]]},
   {id:"desserts",label:"Desserts",t:[["Cake flavor","🍫 Chocolate","🍰 Vanilla","❤️ Red velvet"],["Pie flavor","🍎 Apple","🎃 Pumpkin","🍒 Cherry"],["Cookie kind","🍪 Chocolate chip","🥜 Peanut butter","🍬 Sugar cookie"],["Ice cream treat","🍨 Sundae","🍦 Cone","🥪 Ice cream sandwich"],["Fancy dessert","🍮 Crème brûlée","🍓 Strawberry shortcake","☕ Tiramisu"],["Donut style","🍩 Glazed","🍫 Chocolate frosted","🌈 Sprinkles"],["Bar dessert","🟫 Brownie","🍋 Lemon bar","🍯 Blondie"],["Dessert topping","🍫 Hot fudge","🍮 Caramel","🍓 Strawberry sauce"],["Birthday treat","🎂 Cake","🧁 Cupcakes","🍦 Ice cream cake"],["Cheesecake flavor","🍓 Strawberry","🍫 Chocolate","🗽 New York"],["Pudding flavor","🍫 Chocolate","🍌 Banana","🍮 Vanilla"],["Cozy dessert","🍎 Apple crisp","🍑 Peach cobbler","🍞 Bread pudding"]]},
   {id:"candy",label:"Candy",t:[["Candy shop pick","🍭 Lollipop","🫧 Bubble gum","🌬️ Mints"],["Jelly bean flavor","🍒 Cherry","🍋 Lemon","🍉 Watermelon"],["Chocolate bar","🍫 Hershey’s","🌌 Milky Way","🥢 Twix"],["Gummy candy","🐻 Gummy bears","🪱 Gummy worms","🍑 Peach rings"],["Sour candy","👦 Sour Patch Kids","🌈 Skittles","⚡ Warheads"],["Chewy candy","🍓 Starburst","😜 Laffy Taffy","🔴 Twizzlers"],["Halloween candy","🎃 Candy corn","🍫 Mini chocolate bars","🍭 Tootsie Pops"]]},
   {id:"drinks",label:"Drinks",t:[["Juice","🍊 Orange juice","🍎 Apple juice","🍅 Tomato juice"],["Smoothie flavor","🍓 Strawberry banana","🥭 Mango","🫐 Mixed berry"],["Milk","🥛 Whole milk","🍫 Chocolate milk","🌰 Almond milk"],["Tea","🍵 Green tea","🧋 Bubble tea","🧊 Sweet iced tea"],["Lemonade","🍋 Classic","🍓 Strawberry","🌸 Pink"],["Hot drink","☕ Coffee","🍫 Hot chocolate","🍎 Hot apple cider"],["Glass of water","💧 Plain","🫧 Sparkling","🍋 With lemon"]]},
-  {id:"sauces",label:"Seasonings & sauces",t:[["Condiment","🍅 Ketchup","🌭 Mustard","🥚 Mayo"],["Hot sauce level","🫑 Mild","🌶️ Medium","🔥 Extra hot"],["Dipping sauce","🥗 Ranch","🍖 BBQ sauce","🍯 Honey mustard"],["Seasoning","🧄 Garlic","🧂 Seasoned salt","🌿 Italian herbs"],["Sweet spice","🍂 Cinnamon","🎃 Pumpkin spice","🌰 Nutmeg"],["Pasta sauce","🍅 Marinara","🧀 Alfredo","🌱 Pesto"],["Wing flavor","🔥 Buffalo","🍯 Honey BBQ","🍋 Lemon pepper"]]},
+  {id:"sauces",label:"Seasonings & sauces",t:[["Condiment","🍅 Ketchup","🌭 Mustard","🥚 Mayo"],["Hot sauce level","🫑 Mild","🌶️ Medium","🔥 Extra hot"],["Dipping sauce","🥗 Ranch","🍖 BBQ sauce","🔥 Buffalo sauce"],["Seasoning","🧄 Garlic","🧂 Seasoned salt","🌿 Italian herbs"],["Sweet spice","🍂 Cinnamon","🎃 Pumpkin spice","🌰 Nutmeg"],["Pasta sauce","🍅 Marinara","🧀 Alfredo","🌱 Pesto"],["Wing flavor","🔥 Buffalo","🍯 Honey BBQ","🍋 Lemon pepper"]]},
   {id:"restaurants",label:"Restaurants",t:[["Takeout","🥡 Chinese","🌮 Mexican","🍝 Italian"],["Fast food","🍔 Burgers","🍕 Pizza","🍗 Chicken"],["Sit-down","🥩 Steakhouse","🍣 Sushi bar","🥞 Diner"],["Fast food restaurant","🍔 Wendy’s","🍟 McDonald’s","👑 Burger King"],["Chicken spot","🐔 Chick-fil-A","🍗 KFC","🌶️ Popeyes"],["Pizza chain","🍕 Domino’s","🛖 Pizza Hut","👨‍🍳 Papa John’s"],["Restaurant seat","🛋️ Booth","🍽️ Table","🌳 Patio"],["Treat stop","🍦 Ice cream","🍩 Donuts","🧋 Bubble tea"]]},
   {id:"brands",label:"Brands",t:[["Favorite soda","🥤 Coke","🧊 Pepsi","🍋 Sprite"],["Candy bar","🍫 Snickers","🥜 Reese’s","🧇 KitKat"],["Cereal box","🐯 Frosted Flakes","🥣 Cheerios","🌈 Lucky Charms"],["Coffee run","☕ Starbucks","🍩 Dunkin’","🍁 Tim Hortons"]]},
   {id:"countries",label:"Countries",t:[["Cuisine","🇮🇹 Italian","🇲🇽 Mexican","🇯🇵 Japanese"],["Spice trip","🇮🇳 Indian","🇹🇭 Thai","🇰🇷 Korean"],["Bread","🥖 Baguette","🫓 Naan","🥨 Pretzel"],["Street food","🌮 Tacos","🥟 Dumplings","🥙 Gyro"],["Sweet treat","🍮 Flan","🧇 Belgian waffle","🍡 Mochi"]]}]},
@@ -992,7 +1016,7 @@ function buildScreen(key){
 function wordmark(tag){
   return h("div",{class:"hero"},h("div",{class:"wordmark"},h("h1",{"aria-label":"TRIO"},"TRIO".split("").map(c=>h("span",{"aria-hidden":"true"},c))),
     h("div",{class:"dots","aria-hidden":"true"},h("span",{style:"background:var(--pink)"}),h("span",{style:"background:var(--blue)"}),h("span",{style:"background:var(--green)"}))),
-    fishRow(78),
+    fishRow(78,"idle",true),
     tag===true?[h("p",{class:"tag1"},"Do you really know your friends and family? ",h("b",null,"Let’s find out!")),h("p",{class:"tag2"},"One game. Three times the fun!")]
       : tag?h("p",{class:"tag1"},tag):null);
 }
@@ -1011,8 +1035,12 @@ function homeScreen(offline){
     myPhotoIn.value=""; });
   function needName(){ const n=nameIn.value.trim(); if(!n){ err.textContent="Add your name first."; nameIn.focus(); return null; } S.myName=n; store.set("trio-name",n); return n; }
   let busy=false;
-  const startBtn=h("button",{class:"btn big pink",onclick:async()=>{ const n=needName(); if(!n||busy) return; busy=true; startBtn.disabled=true; await createGame(n); busy=false; startBtn.disabled=false; }},"Start a new game");
-  const joinBtn=h("button",{class:"btn ghost",onclick:async()=>{ const n=needName(); if(!n||busy) return; busy=true; joinBtn.disabled=true; await joinGame(codeIn.value,n); busy=false; joinBtn.disabled=false; }},"Join game");
+  const startBtn=h("button",{class:"btn big pink",onclick:async()=>{ const n=needName(); if(!n||busy) return; busy=true; startBtn.disabled=true; startBtn.textContent="Starting…";
+    try { await createGame(n); } catch(e){ err.textContent="Couldn’t reach the game server. Check your internet and try again. If the site was asleep, give it a minute."; }
+    finally { busy=false; startBtn.disabled=false; startBtn.textContent="Start a new game"; } }},"Start a new game");
+  const joinBtn=h("button",{class:"btn ghost",onclick:async()=>{ const n=needName(); if(!n||busy) return; busy=true; joinBtn.disabled=true; joinBtn.textContent="Joining…";
+    try { await joinGame(codeIn.value,n); } catch(e){ err.textContent="Couldn’t reach the game server. Check your internet and try again. If the site was asleep, give it a minute."; }
+    finally { busy=false; joinBtn.disabled=false; joinBtn.textContent="Join game"; } }},"Join game");
   codeIn.addEventListener("keydown",e=>{ if(e.key==="Enter") joinBtn.click(); });
   const passCard=h("div",{class:"card stack"},
     h("h3",null,"Pass & play"),
@@ -2543,37 +2571,70 @@ function localBoard(scored, cont){
     extra:h("div",{class:"stage-row"},h("button",{class:"stagebtn go",type:"button",onclick:cont},"Next"),endBtn)}));
 }
 
-/* ---------------- Fish mascots (original TRIO characters) ---------------- */
+/* ---------------- Fish mascots: Jenny, Denny, and Remy (original TRIO characters) ---------------- */
 function fishColors(){ return {
-  pink:{body:"#FF5FB0",fin:"#E0368E",eye:"#FF5FB0"},
-  green:{body:"#4BE871",fin:"#22B34A",eye:"#36B3FF"},
-  blue:{body:"#36B3FF",fin:"#1677D6",eye:"#4BE871"} }; }
+  pink:{name:"Jenny",body:"#FF5FB0",fin:"#E0368E",eye:"#FF2F95"},
+  green:{name:"Denny",body:"#4BE871",fin:"#22B34A",eye:"#16A34A"},
+  blue:{name:"Remy",body:"#8FD8FF",fin:"#4FB8F0",eye:"#2BA8E8"} }; }
 function fishSVG(color, mood){
-  const c=fishColors()[color]||fishColors().pink, ol="#0E2A6B";
-  const mouth = mood==="happy" ? `<path d="M15 56 Q24 69 34 56 Z" fill="#ff7aa8" stroke="${ol}" stroke-width="3" stroke-linejoin="round"/>`
-    : mood==="shy" ? `<path d="M15 60 q4.5 -4 9 0 q4.5 4 9 0" fill="none" stroke="${ol}" stroke-width="3" stroke-linecap="round"/>`
-    : `<path d="M16 57 Q24 64 32 57" fill="none" stroke="${ol}" stroke-width="3" stroke-linecap="round"/>`;
-  const blush = `<ellipse class="blush" cx="21" cy="51" rx="6.5" ry="3.6" fill="#ff4f8b" opacity="${mood==="shy"?0.9:0.45}"/><ellipse class="blush" cx="47" cy="55" rx="5" ry="3" fill="#ff4f8b" opacity="${mood==="shy"?0.8:0.35}"/>`;
-  const eye = mood==="shy"
-    ? `<ellipse cx="36" cy="38" rx="12" ry="13.5" fill="#fff" stroke="${ol}" stroke-width="2.5"/><ellipse cx="35" cy="42.5" rx="8.5" ry="9" fill="${c.eye}"/><ellipse cx="35" cy="44" rx="5" ry="5.6" fill="#1a1440"/><circle cx="32" cy="41" r="2.6" fill="#fff"/><path d="M23.5 33 Q36 27 48.5 33 L48.5 27 Q36 20 23.5 27 Z" fill="${c.body}" stroke="${ol}" stroke-width="2.5" stroke-linejoin="round"/>`
-    : `<ellipse cx="36" cy="38" rx="12.5" ry="14.5" fill="#fff" stroke="${ol}" stroke-width="2.5"/><ellipse cx="37" cy="40" rx="9" ry="11" fill="${c.eye}"/><ellipse cx="37" cy="41" rx="5.2" ry="6.8" fill="#1a1440"/><circle cx="33" cy="35.5" r="3.4" fill="#fff"/><circle cx="40.5" cy="45.5" r="1.8" fill="#fff"/><path d="M26 26 l-4 -4 M30.5 24 l-2 -5 M35.5 23.5 l0 -5" stroke="${ol}" stroke-width="2.5" stroke-linecap="round"/>`;
-  const extra = mood==="happy"
-    ? `<g class="spark" fill="#FFD93B" stroke="${ol}" stroke-width="1.5" stroke-linejoin="round"><path d="M8 14 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M106 6 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>`
-    : mood==="shy" ? `<path d="M9 20 q-6 9 0 13 q6 -4 0 -13z" fill="#9fdcff" stroke="${ol}" stroke-width="2"/>` : "";
-  return `<svg viewBox="-4 -4 130 98" aria-hidden="true">
+  const c=fishColors()[color]||fishColors().pink, ol="#0E2A6B", who=c.name;
+  const shy=mood==="shy", happy=mood==="happy";
+  const lookX = shy ? 2.5 : 0, lookY = shy ? 2 : 0;
+  const baseEye=(rx,ry,irx,iry)=>`<ellipse cx="36" cy="39" rx="${rx}" ry="${ry}" fill="#fff" stroke="${ol}" stroke-width="2.5"/>
+    <ellipse cx="${37+lookX}" cy="${41+lookY}" rx="${irx}" ry="${iry}" fill="${c.eye}"/>
+    <ellipse cx="${37+lookX}" cy="${42+lookY}" rx="${irx*0.56}" ry="${iry*0.6}" fill="#1a1440"/>
+    <circle cx="${33+lookX}" cy="${36+lookY}" r="3.4" fill="#fff"/><circle cx="${40.5+lookX}" cy="${46.5+lookY}" r="1.7" fill="#fff"/>`;
+  let eye="", mouth="", hat="", extra="";
+  if (who==="Jenny"){
+    // Sassy: half-lidded eye, long lashes, a bow, and a smirk
+    eye = baseEye(12.5,14.5,8.8,10.5) +
+      `<path d="M23.5 33 Q36 24 48.5 31 L48.5 25 Q36 18 23.5 26 Z" fill="${c.body}" stroke="${ol}" stroke-width="2.5" stroke-linejoin="round"/>
+       <path d="M24 31 l-6 -5 M27 28.5 l-4.5 -6.5 M31 27 l-2.5 -7" stroke="${ol}" stroke-width="2.6" stroke-linecap="round"/>`;
+    hat = `<g transform="translate(44 12) scale(1.45) translate(-44 -15)"><g stroke="${ol}" stroke-width="2" stroke-linejoin="round"><path d="M44 15 q-13 -11 -15 2 q2 11 15 -2z" fill="#FF2E8B"/><path d="M44 15 q13 -11 15 2 q-2 11 -15 -2z" fill="#FF2E8B"/><circle cx="44" cy="15" r="3.6" fill="#FFD93B"/></g>
+      <circle cx="35" cy="12" r="1.4" fill="#fff"/><circle cx="53" cy="12" r="1.4" fill="#fff"/></g>`;
+    mouth = shy ? `<path d="M15 60 q4.5 -4 9 0 q4.5 4 9 0" fill="none" stroke="${ol}" stroke-width="3" stroke-linecap="round"/>`
+      : happy ? `<path d="M15 55 Q25 68 35 53 Q26 59 15 55Z" fill="#ff3f86" stroke="${ol}" stroke-width="2.6" stroke-linejoin="round"/>`
+      : `<path d="M16 57 Q25 61 33 53" fill="none" stroke="${ol}" stroke-width="3" stroke-linecap="round"/>`;
+    extra = `<circle cx="45" cy="61" r="1.6" fill="${ol}"/>`;
+  } else if (who==="Denny"){
+    // Laid back: sunglasses up top, relaxed half-closed eye, easy grin
+    eye = baseEye(12,13.5,8.5,9.8) +
+      `<path d="M24 38 Q36 31 48 36 L48 26 Q36 19 24 27 Z" fill="${c.body}" stroke="${ol}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    hat = `<g stroke="${ol}" stroke-width="2.2" stroke-linejoin="round"><rect x="27" y="11" width="16" height="10" rx="4.5" fill="#1a1440"/><rect x="46" y="11" width="16" height="10" rx="4.5" fill="#1a1440"/><path d="M43 15 h3" fill="none"/></g>
+      <path d="M30 13.5 l5 0 M49 13.5 l5 0" stroke="#7fe0ff" stroke-width="2" stroke-linecap="round"/>`;
+    mouth = shy ? `<path d="M16 59 q8 3 16 -2" fill="none" stroke="${ol}" stroke-width="3" stroke-linecap="round"/>`
+      : happy ? `<path d="M15 55 Q25 66 35 55 Z" fill="#fff" stroke="${ol}" stroke-width="2.6" stroke-linejoin="round"/><path d="M18 57.5 H32" stroke="${ol}" stroke-width="1.5"/>`
+      : `<path d="M16 58 Q24 62 33 56" fill="none" stroke="${ol}" stroke-width="3" stroke-linecap="round"/>`;
+  } else {
+    // Happy-go-lucky: huge sparkly eyes and a big open smile
+    eye = baseEye(13.5,15.5,10,12) + `<path d="M${41+lookX} ${36+lookY} l1.2 2.6 2.6 1.2 -2.6 1.2 -1.2 2.6 -1.2 -2.6 -2.6 -1.2 2.6 -1.2z" fill="#fff"/>`;
+    mouth = shy ? `<path d="M18 58 Q28 66 38 58" fill="none" stroke="${ol}" stroke-width="3" stroke-linecap="round"/>`
+      : `<path d="M18 57 Q28 74 39 57 Z" fill="#ff6b8b" stroke="${ol}" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="28.5" cy="65" rx="5.5" ry="3.5" fill="#ff9fb3"/>`;
+    extra = `<path d="M15 30 q-3 -6 2 -9 M11 34 q-6 -3 -4 -9" stroke="${ol}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".5"/>`;
+  }
+  const blush = `<ellipse class="blush" cx="21" cy="52" rx="6.5" ry="3.6" fill="#ff4f8b" opacity="${shy?0.9:0.45}"/><ellipse class="blush" cx="48" cy="56" rx="5" ry="3" fill="#ff4f8b" opacity="${shy?0.8:0.35}"/>`;
+  const mood2 = happy ? `<g class="spark" fill="#FFD93B" stroke="${ol}" stroke-width="1.5" stroke-linejoin="round"><path d="M6 14 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M108 4 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>`
+    : shy ? `<path d="M8 22 q-6 9 0 13 q6 -4 0 -13z" fill="#9fdcff" stroke="${ol}" stroke-width="2"/>` : "";
+  const finUp = who==="Remy" && !shy;
+  return `<svg viewBox="-6 -6 134 100" aria-hidden="true">
     <path d="M94 47 Q106 31 121 22 Q113 47 121 72 Q106 63 94 47Z" fill="${c.fin}" stroke="${ol}" stroke-width="3" stroke-linejoin="round"/>
     <path d="M42 19 Q58 0 79 14 Q67 17 61 25Z" fill="${c.fin}" stroke="${ol}" stroke-width="3" stroke-linejoin="round"/>
     <ellipse cx="54" cy="48" rx="44" ry="32" fill="${c.body}" stroke="${ol}" stroke-width="3"/>
-    <ellipse cx="50" cy="62" rx="28" ry="11" fill="#fff" opacity=".28"/>
+    <ellipse cx="50" cy="62" rx="28" ry="11" fill="#fff" opacity=".3"/>
     <path d="M71 35 q7 7 0 14 M81 34 q7 8 0 16" stroke="${ol}" stroke-width="2.5" fill="none" opacity=".35" stroke-linecap="round"/>
-    <path d="M61 57 q12 6 6 18 q-10 -5 -6 -18z" fill="${c.fin}" stroke="${ol}" stroke-width="2.5" stroke-linejoin="round"/>
-    ${blush}${eye}${mouth}${extra}</svg>`;
+    ${finUp ? `<path class="wave" d="M62 54 q4 -16 16 -14 q-2 10 -16 14z" fill="${c.fin}" stroke="${ol}" stroke-width="2.5" stroke-linejoin="round"/>`
+            : `<path d="M61 57 q12 6 6 18 q-10 -5 -6 -18z" fill="${c.fin}" stroke="${ol}" stroke-width="2.5" stroke-linejoin="round"/>`}
+    ${blush}${eye}${mouth}${hat}${extra}${mood2}</svg>`;
 }
 function fishEl(color, mood, size, cls){
-  const el=h("span",{class:"fish "+(mood||"idle")+(cls?" "+cls:""),style:`width:${size}px;height:${Math.round(size*0.76)}px`,"aria-hidden":"true"});
+  const el=h("span",{class:"fish "+(mood||"idle")+(cls?" "+cls:""),style:`width:${size}px;height:${Math.round(size*0.75)}px`,"aria-hidden":"true"});
   el.innerHTML=fishSVG(color,mood); return el;
 }
-function fishRow(size, mood){ return h("div",{class:"fish-row","aria-hidden":"true"}, fishEl("pink",mood,size), fishEl("green",mood,size,"d2"), fishEl("blue",mood,size,"d3")); }
+function fishRow(size, mood, named){
+  const one=(c,cls)=>{ const f=fishEl(c,mood,size,cls); if(!named) return f; const n=fishColors()[c];
+    return h("div",{class:"fish-pal"},f,h("div",{class:"fish-name",style:`color:${n.body}`},n.name)); };
+  return h("div",{class:"fish-row"},one("pink"),one("green","d2"),one("blue","d3"));
+}
 let fishTurn=0;
 function cornerFish(mood){ const color=["pink","green","blue"][(fishTurn++)%3]; return h("div",{class:"fish-corner","aria-hidden":"true"},fishEl(color,mood,Math.round(lU()*17))); }
 /* Laptop play: 1, 2, 3 (or the arrow keys) pick the left, middle, and right option. */
@@ -2583,6 +2644,30 @@ document.addEventListener("keydown",e=>{
   const cols=[...app.querySelectorAll(".stage .cols > .col")]; if (cols.length!==3) return;
   const b=cols[map[e.key]]; if (b && !b.disabled){ e.preventDefault(); b.click(); }
 });
+
+/* ---------------- Bubble transitions between screens ---------------- */
+(function(){
+  const layer=h("div",{class:"bubbles","aria-hidden":"true"}); document.body.append(layer);
+  const tints=["rgba(75,232,113,","rgba(54,179,255,","rgba(255,95,120,"];
+  let last=0;
+  function burst(){
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const now=Date.now(); if (now-last<600) return; last=now;
+    const W=window.innerWidth, n=Math.min(22, Math.max(12, Math.round(W/60)));
+    for (let i=0;i<n;i++){
+      const s=18+Math.random()*58, tint=tints[i%3], b=document.createElement("span");
+      b.className="bubble";
+      b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${1.3+Math.random()*1.1}s;animation-delay:${Math.random()*0.35}s;`+
+        `background:radial-gradient(circle at 32% 30%, rgba(255,255,255,.95) 0 9%, ${tint}.20) 10% 55%, ${tint}.48) 72%, ${tint}.12) 100%);`+
+        `box-shadow:inset 0 0 ${s*0.18}px rgba(255,255,255,.55), 0 0 ${s*0.25}px ${tint}.35);--dx:${(Math.random()*60-30).toFixed(0)}px`;
+      if (Math.random()<0.5){ const sp=document.createElement("i"); sp.className="bub-spark"; b.append(sp); }
+      b.addEventListener("animationend",()=>b.remove());
+      layer.append(b);
+    }
+  }
+  let pend=false;
+  new MutationObserver(()=>{ if(pend) return; pend=true; requestAnimationFrame(()=>{ pend=false; burst(); }); }).observe(app,{childList:true});
+})();
 </script>
 </body>
 </html>
