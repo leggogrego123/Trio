@@ -149,6 +149,9 @@ details.card[open] summary{margin-bottom:14px}
 .stage:not(.sideways) .vote-head{padding-top:calc(var(--u)*1.4 + env(safe-area-inset-top,0px))}
 .vh-text{flex:1;min-width:0}
 .vh-meta{font-size:calc(var(--u)*2.1);font-weight:800;color:#C7D3F5}
+.vh-ins{font-family:var(--slab);font-size:calc(var(--u)*2.7);line-height:1.12;color:#fff;margin-bottom:2px}
+.vh-ins .hl{color:var(--sun);background:rgba(255,95,176,.28);border-radius:8px;padding:0 6px}
+.vh-ins .hide{font-family:Nunito,system-ui,sans-serif;font-weight:900;font-size:.72em;color:#C7D3F5}
 .vh-q{font-family:var(--slab);font-size:calc(var(--u)*4.4);line-height:1.02}
 .vh-sub{font-size:calc(var(--u)*2.3);font-weight:900;color:var(--sun)}
 .vote-head .avatar{box-shadow:0 0 0 4px var(--sun)}
@@ -591,7 +594,7 @@ Object.assign(PIC_KEYS, {"orangejuice": "orangejuice", "applejuice": "applejuice
 function picKey(t){ return String(t||"").toLowerCase().replace(/[^a-z]/g,""); }
 function picFor(text, custom){ if (custom) return "/_blob/"+custom; const k=PIC_KEYS[picKey(text)]; return k?PICS[k]:null; }
 /* ---------------- Constants & state ---------------- */
-const TARGET = 5, LENGTHS=[[3,"Lightning"],[5,"Normal"],[7,"Long"]], PICK_MS = 10000, GUESS_MS = 10000, SPOT_MS = 5000, INTRO_MS = 5000, RESULT_MS = 4200, SKIP_MS = 2800, GRACE = 1100;
+const TARGET = 5, LENGTHS=[[3,"Lightning"],[5,"Normal"],[7,"Long"]], PICK_MS = 10000, GUESS_MS = 12000, SPOT_MS = 5000, INTRO_MS = 5000, RESULT_MS = 4200, SKIP_MS = 2800, GRACE = 1100;
 const BOARD_MS = 4500;
 const DUR = {frintro:INTRO_MS, frwrite:60000+GRACE, frguess:GUESS_MS+GRACE, frresult:RESULT_MS, frskip:SKIP_MS, intro:INTRO_MS, pick:PICK_MS+GRACE, spot:SPOT_MS, guess:GUESS_MS+GRACE, result:RESULT_MS, board:BOARD_MS, skip:SKIP_MS};
 const S = { db:null, user:null, me:null, myName:"", code:null, game:null, players:{}, trios:[], profiles:{},
@@ -840,7 +843,7 @@ function makeRound(g,n){
   if (asks.length && (n%2===0 || !pool.length)){ const t=asks[Math.floor(Math.random()*asks.length)]; set=[t]; fixed=t.about; }
   else { const p=pickSet(pool,used,1,g.lastCat,trioCount%3===0); if(!p) return null; set=p.set; resetUsed=p.resetUsed; lastCat=p.cat; }
   const ps=set.map(trioPayload);
-  return { round:{n, set:ps, k:0, trio:ps[0], fixed, phase:"intro", startedAt:Date.now(), subject:null, queue:[], qks:[], qi:0, answer:null, correct:[], winner:null},
+  return { round:{n, set:ps, k:0, trio:ps[0], fixed, phase:"pick", startedAt:Date.now(), subject:null, queue:[], qks:[], qi:0, answer:null, correct:[], winner:null},
     used:(resetUsed?[]:used).concat(set.map(t=>t.id)), lastCat, trioCount };
 }
 async function startGame(){
@@ -879,7 +882,7 @@ async function hostAdvanceInner(){
     const pickers=ids.filter(u=>(!r.fixed || u===r.fixed) && vote(u,pk)!==undefined);
     const assign=buildAssign(ids, pickers, r.fixed);
     if (ids.length<2 || !assign.length){ r.phase="skip"; r.startedAt=Date.now(); return await writeGame({round:r, rounds}); }
-    r.assign=assign; r.queue=assign.map((_,i)=>i); r.qks=assign.map(()=>0); r.qi=0; r.subject=null; r.trio=r.set[0]; r.phase="spot"; r.startedAt=Date.now();
+    r.assign=assign; r.queue=assign.map((_,i)=>i); r.qks=assign.map(()=>0); r.qi=0; r.subject=null; r.trio=r.set[0]; r.phase="guess"; r.startedAt=Date.now();
     return await writeGame({round:r, rounds});
   } else if (r.phase==="spot"){
     r.phase="guess"; r.startedAt=Date.now(); return await writeGame({round:r});
@@ -901,7 +904,7 @@ async function hostAdvanceInner(){
   } else if (r.phase==="board" || r.phase==="skip"){
     const queue=r.queue||[];
     if (r.phase==="board" && (r.qi||0)+1 < queue.length){
-      r.qi=(r.qi||0)+1; r.phase="spot"; r.res=null; r.correct=[]; r.guessers=[]; r.startedAt=Date.now();
+      r.qi=(r.qi||0)+1; r.phase="guess"; r.res=null; r.correct=[]; r.guessers=[]; r.startedAt=Date.now();
       return await writeGame({round:r});
     }
     return await nextQuestion(g, r.n+1);
@@ -997,7 +1000,7 @@ function homeScreen(offline){
       joinBtn, err), passCard],
     h("div",{class:"foot-links"},h("button",{class:"about-link",type:"button",onclick:openAbout},"ℹ️ About TRIO")),
     h("div",{class:"card stack small muted"},h("h3",null,"How to play"),
-      h("p",null,"A quick 5-second screen tells you what’s next. Everyone gets 10 seconds to pick their own favorite. Then, one by one, each player who picked pops up, and everyone else has 10 seconds to guess their pick. Right away you’ll see green for a right guess (+1 point) or red for a miss."),
+      h("p",null,"Everyone gets 10 seconds to pick their own favorite. Then everyone gets 12 seconds to guess a different person’s pick, at the same time. Right away you’ll see green for a right guess (+1 point) or red for a miss."),
       h("p",null,"No favorite? No problem! Just skip it. Nobody gets a question about you that round, and you can still guess everyone else’s picks."),
       h("p",null,"Every question comes from a new topic. Everyone picks, then everyone guesses a different person’s pick at the same time, up to 3 times, and a scoreboard shows after every guess. Every 5th question is a free response (1 minute to write), and questions 7, 14, and 21 are photo rounds (30 seconds to pick a photo), in games of 3 or more. Games last 3, 5, or 7 minutes, and the most points when time runs out wins. Up to 25 players.")),
     installCard
@@ -1276,6 +1279,8 @@ function waitLayer(cols, what, verb){
   function hide(){ bg.hidden=true; card.hidden=true; cols.classList.remove("waiting"); }
   return {show,hide};
 }
+function insPick(extra){ return ["PICK ",h("span",{class:"hl"},"YOUR FAVORITE")," OF THE FOLLOWING 3! ",h("span",{class:"hide"},extra||"🙈 Hide your screen!")]; }
+function insGuess(name){ return ["PICK WHAT YOU THINK ",h("span",{class:"hl"},String(name).toUpperCase()+"’S FAVORITE")," IS!"]; }
 function colorWords(text){ return text.split(" ").map((w,i)=>[h("span",{class:"w"+(i%3)},w)," "]); }
 function introEl(o){
   sizeStage();
@@ -1322,7 +1327,7 @@ function voteScreen(o){
   const vEl = stageEl("vote",
     h("div",{class:"vote-head"},
       o.subjectEl ? o.subjectEl(Math.round(u*9)) : o.subject?avatar(o.subject,Math.round(u*9)):null,
-      h("div",{class:"vh-text"},h("div",{class:"vh-meta"},o.meta),h("div",{class:"vh-q"},o.title),o.sub?h("div",{class:"vh-sub"},o.sub):null, o.local?null:hostStaleLink()),
+      h("div",{class:"vh-text"},o.ins?h("div",{class:"vh-ins"},o.ins):null,h("div",{class:"vh-meta"},o.meta),h("div",{class:"vh-q"},o.title),o.sub?h("div",{class:"vh-sub"},o.sub):null, o.local?null:hostStaleLink()),
       o.extra||null,
       t),
     cols);
@@ -1356,8 +1361,9 @@ function roundScreen(){
     const answering = inGame && (!isAsk || r.fixed===me);
     let sub;
     if (isAsk) sub = r.fixed===me ? `A question about you from ${r.trio.by?nameOf(r.trio.by):"the group"}. Pick your honest answer.` : `${nameOf(r.fixed)} is answering. Get ready to guess.`;
-    else sub = answering ? "Pick your favorite! No favorite? Skip it — nobody gets a question about you this time." : "Players are picking.";
-    root.append(voteScreen({meta:metaTxt,title:r.trio.q,sub,opts:r.trio.opts,imgs:r.trio.imgs,kind:answering?"p":null,disabled:!answering,ms:PICK_MS}));
+    else sub = answering ? "No favorite? Skip it, and no one gets quizzed on yours this time." : "Players are picking.";
+    const ins = !answering ? (isAsk?[h("span",{class:"hl"},nameOf(r.fixed).toUpperCase())," IS ANSWERING. GET READY TO GUESS!"]:null) : isAsk ? ["A QUESTION ABOUT YOU! PICK ",h("span",{class:"hl"},"YOUR ANSWER"),"! ",h("span",{class:"hide"},"🙈 Hide your screen!")] : insPick();
+    root.append(voteScreen({meta:metaTxt,title:r.trio.q,sub,ins,opts:r.trio.opts,imgs:r.trio.imgs,kind:answering?"p":null,disabled:!answering,ms:PICK_MS}));
   }
   else if (r.phase==="board"){
     const gained = g.sd ? (r.correct||[]).filter(u=>g.sd.includes(u)) : (r.correct||[]);
@@ -1378,7 +1384,9 @@ function roundScreen(){
   }
   else if (r.phase==="guess"){
     const a=(r.assign||[])[r.qi||0]||{}, t=a[me];
-    if (t && inGame) root.append(voteScreen({meta:metaTxt,title:r.trio.q,sub:`What did ${nameOf(t)} pick?`,opts:r.trio.opts,imgs:r.trio.imgs,kind:"g",subject:t,ms:GUESS_MS}));
+    const aboutMe=Object.keys(a).filter(u=>a[u]===me), nG=(r.assign||[]).length;
+    const sub2=[aboutMe.length?(aboutMe.length===1?`${nameOf(aboutMe[0])} is guessing yours!`:`${aboutMe.length} people are guessing yours!`):null].filter(Boolean).join(" ");
+    if (t && inGame) root.append(voteScreen({meta:metaTxt,title:r.trio.q,ins:insGuess(nameOf(t)),sub:sub2||null,opts:r.trio.opts,imgs:r.trio.imgs,kind:"g",subject:t,ms:GUESS_MS}));
     else root.append(voteScreen({meta:metaTxt,title:r.trio.q,sub:"Everyone else is guessing. Sit tight!",opts:r.trio.opts,imgs:r.trio.imgs,disabled:true,highlight:myVote("p"),label:"Your pick",ms:GUESS_MS}));
   }
   else if (r.phase==="result"){
@@ -1549,7 +1557,7 @@ function localSetup(){ P.inGame=false; setPaused(false);
       h("button",{class:"btn gear",type:"button",onclick:()=>sheet.open()},"⚙️ Topics, length & custom trios")),
     h("div",{class:"card stack small muted"},h("h3",null,"How it works"),
       h("p",null,"Pass the phone so each player secretly picks their favorites in 10 seconds each. No favorite? Skip it. Nobody gets quizzed about you on that one."),
-      h("p",null,"Then each player who picked gets the spotlight, and everyone else has 10 seconds to guess their pick. Green means right (+1 point), red means a miss. Up to 3 players get the spotlight per question, and every 5 questions everyone writes a free response for the others to guess.")),
+      h("p",null,"Then each player who picked gets the spotlight, and everyone else has 12 seconds to guess their pick. Green means right (+1 point), red means a miss. Up to 3 players get the spotlight per question, and every 5 questions everyone writes a free response for the others to guess.")),
     h("div",{class:"sticky-foot card stack"},startBtn),
     h("div",{class:"foot-links"},h("button",{class:"link",type:"button",onclick:exitLocal},"Back to start")),
     sheet
@@ -1570,9 +1578,7 @@ function localNextRound(){
   const ids=lIds(), k=(P.n-1)%ids.length;
   P.round={set:p.set, order:ids.slice(k).concat(ids.slice(0,k)), picks:p.set.map(()=>({})), subjects:[], si:0};
   P.pickIdx=0;
-  let went=false; const go=()=>{ if(went) return; went=true; localPickTurn(); };
-  const n3=p.set.length;
-  lShow(introEl({key:"l"+(++P.tick),meta:`Round ${P.n}: ${n3>1?n3+" questions about ":""}${catLabel(p.set[0])}`,line:"Pick your favorite of the following 3!",subtitle:"🙈 Hide your screen!",onDone:go}));
+  localPickTurn();
 }
 function lMeta(t){ return `Round ${P.n}, ${catLabel(t||P.round.set[0])}`; }
 function handoff(o){
@@ -1602,7 +1608,7 @@ function localPickVote(pid,k){
   const next=()=>{ if (k+1<r.set.length) localPickVote(pid,k+1); else { P.pickIdx++; localPickTurn(); } };
   const finish=delay=>{ if(done) return; done=true; setTimeout(next,delay||0); };
   const skipBtn=h("button",{class:"stagebtn ghost",type:"button",onclick:()=>{ delete r.picks[k][pid]; finish(); }},"No favorite? Skip");
-  lShow(voteScreen({local:true,key:"l"+(++P.tick),meta:lMeta(t)+(r.set.length>1?`, question ${k+1} of ${r.set.length}`:""),title:t.q,sub:`${lName(pid)}, pick your favorite!`,opts:t.opts,imgs:null,
+  lShow(voteScreen({local:true,key:"l"+(++P.tick),meta:lMeta(t)+(r.set.length>1?`, question ${k+1} of ${r.set.length}`:""),title:t.q,ins:insPick(),sub:`${lName(pid)}, your turn!`,opts:t.opts,imgs:null,
     onPick:i=>{ r.picks[k][pid]=i; finish(700); }, onTimeUp:()=>finish(0), ms:PICK_MS, subjectEl:sz=>lAvatar(pid,sz), extra:skipBtn}));
 }
 function localAfterPicks(){
@@ -1624,12 +1630,7 @@ function localSpotlight(){
   if ((lp(sid)||{}).out){ if (r.si+1<r.subjects.length){ r.si++; return localSpotlight(); } return localAfterRound(); }
   r.ks=r.set.map((_,k)=>k).filter(k=>r.picks[k][sid]!==undefined); r.kj=0;
   r.guesses=r.set.map(()=>({}));
-  sizeStage();
-  lShow(stageEl("spotlight",h("div",{class:"tri","aria-hidden":"true"},h("i"),h("i"),h("i")),
-    h("div",{class:"who","aria-live":"polite"},lAvatar(sid,180),h("div",{class:"nm"},lName(sid))),
-    h("div",{class:"q"},["Pick what you think ",h("span",{class:"nmx"},lName(sid)+"’s")," favorite is!"],
-      h("small",null,[r.subjects.length>1?`Player ${r.si+1} of ${r.subjects.length}`:null, r.ks.length>1?`${r.ks.length} questions`:null].filter(Boolean).join(", ")||null))));
-  pwait(SPOT_MS, ()=>{ if(P.mode==="quick") localQuickGuess(); else { P.guessIdx=0; localGuessTurn(); } });
+  if (P.mode==="quick") localQuickGuess(); else { P.guessIdx=0; localGuessTurn(); }
 }
 function guessersOf(sid){ return P.round.order.filter(u=>u!==sid && !(lp(u)||{}).out); }
 function localGuessTurn(){
@@ -1645,7 +1646,7 @@ function localGuessVote(gid,sid,j){
   const next=()=>{ if (j+1<r.ks.length) localGuessVote(gid,sid,j+1); else { P.guessIdx++; localGuessTurn(); } };
   const finish=delay=>{ if(done) return; done=true; setTimeout(next,delay||0); };
   lShow(voteScreen({local:true,key:"l"+(++P.tick),meta:lMeta(t)+(r.ks.length>1?`, guess ${j+1} of ${r.ks.length}`:""),
-    title:t.q,sub:`${lName(gid)}, what did ${lName(sid)} pick?`,opts:t.opts,imgs:null,
+    title:t.q,ins:insGuess(lName(sid)),sub:`${lName(gid)}, your guess!`,opts:t.opts,imgs:null,
     onPick:i=>{ r.guesses[k][gid]=i; finish(650); }, onTimeUp:()=>finish(0), ms:GUESS_MS, subjectEl:sz=>lAvatar(sid,sz)}));
 }
 function localQuickGuess(){
@@ -1653,7 +1654,7 @@ function localQuickGuess(){
   let done=false; const go=()=>{ if(done) return; done=true; localQuickMark(); };
   const now=h("button",{class:"stagebtn ghost",type:"button",onclick:go},"Reveal now");
   lShow(voteScreen({local:true,key:"l"+(++P.tick),meta:lMeta(t)+(r.ks.length>1?`, ${r.kj+1} of ${r.ks.length}`:""),title:t.q,
-    sub:`Everyone but ${lName(sid)}: point at your guess!`,opts:t.opts,imgs:null,disabled:true,
+    ins:insGuess(lName(sid)), sub:`Everyone but ${lName(sid)}: point at your guess!`,opts:t.opts,imgs:null,disabled:true,
     onTimeUp:()=>setTimeout(go,400), ms:GUESS_MS, subjectEl:sz=>lAvatar(sid,sz), extra:now}));
 }
 function localQuickMark(){
