@@ -309,6 +309,7 @@ details.card[open] summary{margin-bottom:14px}
 .ctl-bar.in-game .ctl-items{display:none}
 .ctl-bar.in-game.open .ctl-items{display:flex}
 .ctl-btn.menu{width:40px;height:40px;font-size:18px;opacity:.85}
+.music-hint{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:56;border:2px solid var(--sun);background:rgba(14,42,107,.92);color:#fff;font-weight:900;border-radius:999px;padding:8px 16px;font-size:14px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 .ctl-btn.pill{width:auto;border-radius:999px;padding:0 14px;font-size:14px;font-weight:900}
 .ctl-btn.end{border-color:var(--bad)} .ctl-btn.end.armed{width:auto;padding:0 12px;border-radius:999px;background:var(--bad);font-weight:900;font-size:15px}
 .pause-ov{position:fixed;inset:0;z-index:52;display:grid;place-items:center;padding:20px;background:rgba(8,20,52,.88);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
@@ -592,7 +593,7 @@ function picFor(text, custom){ if (custom) return "/_blob/"+custom; const k=PIC_
 /* ---------------- Constants & state ---------------- */
 const TARGET = 5, LENGTHS=[[3,"Lightning"],[5,"Normal"],[7,"Long"]], PICK_MS = 10000, GUESS_MS = 10000, SPOT_MS = 5000, INTRO_MS = 5000, RESULT_MS = 4200, SKIP_MS = 2800, GRACE = 1100;
 const BOARD_MS = 4500;
-const DUR = {frintro:INTRO_MS, frwrite:30000+GRACE, frguess:GUESS_MS+GRACE, frresult:RESULT_MS, frskip:SKIP_MS, intro:INTRO_MS, pick:PICK_MS+GRACE, spot:SPOT_MS, guess:GUESS_MS+GRACE, result:RESULT_MS, board:BOARD_MS, skip:SKIP_MS};
+const DUR = {frintro:INTRO_MS, frwrite:60000+GRACE, frguess:GUESS_MS+GRACE, frresult:RESULT_MS, frskip:SKIP_MS, intro:INTRO_MS, pick:PICK_MS+GRACE, spot:SPOT_MS, guess:GUESS_MS+GRACE, result:RESULT_MS, board:BOARD_MS, skip:SKIP_MS};
 const S = { db:null, user:null, me:null, myName:"", code:null, game:null, players:{}, trios:[], profiles:{},
   unsub:[], screenKey:null, refreshers:[], localStart:{}, localPause:{}, loading:true, offline:false, readOnly:false, lastAdvanced:null, error:"" };
 const app = document.getElementById("app");
@@ -768,10 +769,18 @@ async function leave(silent){
 
 /* ---------------- Host engine ---------------- */
 let hostTimer=null;
+function endByTime(){
+  const g=S.game; if(!g || g.status!=="playing" || g.hostId!==S.me || g.paused || !g.endAt) return;
+  if (Date.now() < g.endAt-50) return hostSchedule();
+  const sc=g.scores||{}, top=timeTop(playerIds(),sc), max=Math.max(0,...playerIds().map(u=>sc[u]||0));
+  writeGame({status:"over", winner: top.length===1&&max>0 ? top[0] : null, paused:null});
+}
 function hostSchedule(){
   clearTimeout(hostTimer);
   const g=S.game; if(!g || g.hostId!==S.me || g.status!=="playing" || !g.round) return;
+  clearTimeout(S.endTimer);
   if (g.paused){ if(!S.pauseSeen) S.pauseSeen=Date.now(); return; }
+  if (g.endAt && !S.pauseSeen) S.endTimer=setTimeout(endByTime, Math.max(0, g.endAt-Date.now()));
   if (S.pauseSeen){ const d=Date.now()-S.pauseSeen; S.pauseSeen=null; const r2=Object.assign({},g.round,{extra:(g.round.extra||0)+d}); writeGame({round:r2, endAt:(g.endAt||Date.now())+d}); return; }
   const r=g.round; let wait=Math.max(0, r.startedAt + phaseDur(r) + (r.extra||0) - Date.now());
   if (allIn(g,r)) wait=Math.min(wait,700);
@@ -798,6 +807,7 @@ function buildAssign(ids, pickers, fixed){
 /* Everyone who should vote has voted? Then the host moves on right away. */
 function allIn(g,r){
   const vote=(u,k)=>{ const p=S.players[u]; return p&&p.votes?p.votes[k]:undefined; }, ids=playerIds();
+  if (r.kind==="fr" && r.type==="photo" && r.phase==="frwrite"){ const k=`${g.session}-fr${r.c}`; return ids.length>0 && ids.every(u=>{ const p=S.players[u], ph=p&&p.ph?p.ph[k]:null; return typeof ph==="string" && ph.startsWith("data:image/"); }); }
   if (r.kind==="fr"){ if(r.phase!=="frguess") return false; const k=`${g.session}-f${r.c}g${r.fk||0}`, exp=ids.filter(u=>u!==r.frAuthor); return exp.length>0 && exp.every(u=>vote(u,k)!==undefined); }
   if (r.phase==="pick"){ const k=`${g.session}-${r.n}p${r.k||0}`, exp=r.fixed?[r.fixed]:ids; return exp.length>0 && exp.every(u=>vote(u,k)!==undefined); }
   if (r.phase==="guess"){ const k=`${g.session}-${r.n}g${r.qi||0}`, exp=Object.keys((r.assign||[])[r.qi||0]||{}).filter(u=>ids.includes(u)); return exp.length>0 && exp.every(u=>vote(u,k)!==undefined); }
@@ -852,8 +862,7 @@ async function hostAdvanceInner(){
   if (ids.length<2){ const top=timeTop(Object.keys(g.scores||{}),g.scores||{}); return await writeGame({status:"over",winner:top.length===1?top[0]:null}); }
   if ((r.phase==="board"||r.phase==="skip"||r.phase==="frskip") && g.endAt && Date.now()>=g.endAt){
     const top=timeTop(ids,g.scores||{});
-    if (top.length===1) return await writeGame({status:"over",winner:top[0]});
-    if (!g.sd){ S.game.sd=top; g.sd=top; }
+    return await writeGame({status:"over",winner:top.length===1?top[0]:null,paused:null});
   }
   if (r.kind==="fr"){ const voteF=(uid,k)=>{ const p=S.players[uid]; return p&&p.votes?p.votes[k]:undefined; }; return await hostFR(g,r,ids,voteF); }
   if (!Array.isArray(r.set)) r.set=[r.trio];
@@ -990,7 +999,7 @@ function homeScreen(offline){
     h("div",{class:"card stack small muted"},h("h3",null,"How to play"),
       h("p",null,"A quick 5-second screen tells you what’s next. Everyone gets 10 seconds to pick their own favorite. Then, one by one, each player who picked pops up, and everyone else has 10 seconds to guess their pick. Right away you’ll see green for a right guess (+1 point) or red for a miss."),
       h("p",null,"No favorite? No problem! Just skip it. Nobody gets a question about you that round, and you can still guess everyone else’s picks."),
-      h("p",null,"Every question comes from a new topic. Everyone picks, then everyone guesses a different person’s pick at the same time, up to 3 times, and a scoreboard shows after every guess. Every 3rd question is a free response, and every 5th is a photo round. Games last 3, 5, or 7 minutes, and the most points when time runs out wins. Up to 25 players.")),
+      h("p",null,"Every question comes from a new topic. Everyone picks, then everyone guesses a different person’s pick at the same time, up to 3 times, and a scoreboard shows after every guess. Every 5th question is a free response (1 minute to write), and questions 7, 14, and 21 are photo rounds (30 seconds to pick a photo), in games of 3 or more. Games last 3, 5, or 7 minutes, and the most points when time runs out wins. Up to 25 players.")),
     installCard
   );
 }
@@ -1413,7 +1422,7 @@ function overScreen(){
   const ids=playerIds().sort((a,b)=>((g.scores||{})[b]||0)-((g.scores||{})[a]||0));
   return h("div",{class:"stack"},
     w ? h("div",{class:"card winner"},avatar(w,140),h("h2",null,w===S.me?"You win!":`${nameOf(w)} wins!`),h("p",{class:"muted"},w===S.me?"You know this group best.":`${nameOf(w)} knows this group best.`))
-      : h("div",{class:"card winner"},h("h2",null,"Game over!"),h("p",{class:"muted"},"It’s a tie at the top. Great game, everyone!")),
+      : h("div",{class:"card winner"},h("h2",null,"Time’s up!"),h("p",{class:"muted"},(()=>{ const sc=g.scores||{}, top=timeTop(playerIds(),sc); return top.length>1 ? `It’s a tie between ${top.map(nameOf).join(" and ")}! Great game, everyone!` : "Great game, everyone!"; })())),
     buildSummary(statsData()),
     pdfCard(statsData()),
     h("div",{class:"card stack"},isHost()?h("button",{class:"btn big go",onclick:playAgain},"Play again"):h("p",{class:"muted",style:"text-align:center"},`${nameOf(g.hostId)} can start a new game.`),
@@ -1549,7 +1558,7 @@ function localSetup(){ P.inGame=false; setPaused(false);
   drawPlayers(); drawTopics(); drawSeg(); drawCustoms(); drawLen();
 }
 
-function localNewGame(){ P.trioCount=0; P.players.forEach(p=>p.out=false); P.winnerId=null; P.inGame=true; setPaused(false); setClock(P.target*60000); P.spot={}; P.frCount=0; P.frUsed=[]; P.frFeatured=[]; P.frLog=[]; P.lastCat=null; P.rounds=[]; P.turns=[]; P.scores={}; P.players.forEach(p=>P.scores[p.id]=0); P.used=[]; P.sd=null; P.n=0; localNextRound(); }
+function localNewGame(){ P.ending=false; P.trioCount=0; P.players.forEach(p=>p.out=false); P.winnerId=null; P.inGame=true; setPaused(false); setClock(P.target*60000); P.spot={}; P.frCount=0; P.frUsed=[]; P.frFeatured=[]; P.frLog=[]; P.lastCat=null; P.rounds=[]; P.turns=[]; P.scores={}; P.players.forEach(p=>P.scores[p.id]=0); P.used=[]; P.sd=null; P.n=0; localNextRound(); }
 function localNextRound(){
   const pool=BUILT_LIST.filter(t=>P.cats.has(t.sub)).concat(P.customs);
   P.trioCount=(P.trioCount||0)+1;
@@ -1830,6 +1839,7 @@ function clockEl(){ return h("div",{class:"game-clock",role:"timer","aria-label"
 setInterval(()=>{
   const left=clockLeft(), txt=fmtClock(left);
   document.querySelectorAll(".game-clock").forEach(c=>{ const sp=c.querySelector("span"); if(sp && sp.textContent!==txt) sp.textContent=txt; c.classList.toggle("low",left<=30000); c.classList.toggle("done",left<=0); });
+  if (S.local && P.inGame && !PZ.on && left<=0 && !P.ending){ P.ending=true; localOverview(true); }
 }, 250);
 
 const MUSIC_TRACKS = [
@@ -1838,21 +1848,50 @@ const MUSIC_TRACKS = [
   {title:"Never Far From Wonderland", src:MUSIC_SRCS[2]}
 ];
 const Music=(function(){
-  let audio=null, idx=0, master=false, urls=[];
-  let on=(()=>{ try { return localStorage.getItem("trio-music")!=="off"; } catch(e){ return true; } })();
-  function srcFor(i){
-    const s=MUSIC_TRACKS[i].src; if (!s.startsWith("data:")) return s;
-    if (!urls[i]){ const b64=s.slice(s.indexOf(",")+1), bin=atob(b64), arr=new Uint8Array(bin.length); for(let j=0;j<bin.length;j++) arr[j]=bin.charCodeAt(j); urls[i]=URL.createObjectURL(new Blob([arr],{type:"audio/mp4"})); }
-    return urls[i];
+  let audio=null, idx=0, master=false, urls=[], mode="html", playing=false;
+  let on=(()=>{ try { return localStorage.getItem("trio-music2")!=="off"; } catch(e){ return true; } })();
+  const WA={ctx:null,gain:null,src:null,buf:null,idx:0,startAt:0,offset:0,playing:false,busy:false};
+  function bytes(i){ const s=MUSIC_TRACKS[i].src, b64=s.slice(s.indexOf(",")+1), bin=atob(b64), arr=new Uint8Array(bin.length); for(let j=0;j<bin.length;j++) arr[j]=bin.charCodeAt(j); return arr; }
+  function srcFor(i){ const s=MUSIC_TRACKS[i].src; if (!s.startsWith("data:")) return s; if (!urls[i]) urls[i]=URL.createObjectURL(new Blob([bytes(i)],{type:"audio/mp4"})); return urls[i]; }
+  function waEnsure(){ if (WA.ctx) return; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; WA.ctx=new AC(); WA.gain=WA.ctx.createGain(); WA.gain.gain.value=0.75; WA.gain.connect(WA.ctx.destination); }
+  async function waDecode(i){ const s=MUSIC_TRACKS[i].src; const ab = s.startsWith("data:") ? bytes(i).buffer : await (await fetch(s)).arrayBuffer(); return await new Promise((res,rej)=>{ const pr=WA.ctx.decodeAudioData(ab,res,rej); if (pr && pr.catch) pr.catch(rej); }); }
+  async function waPlay(){
+    waEnsure(); if(!WA.ctx || WA.playing || WA.busy) return;
+    WA.busy=true;
+    try {
+      if (WA.ctx.state==="suspended") await WA.ctx.resume();
+      if (!WA.buf) WA.buf=await waDecode(WA.idx);
+      if (!want()) return;
+      const src=WA.ctx.createBufferSource(); src.buffer=WA.buf; src.connect(WA.gain);
+      src.onended=()=>{ if (WA.src!==src || !WA.playing) return; WA.playing=false; WA.offset=0; WA.idx=(WA.idx+1)%MUSIC_TRACKS.length; WA.buf=null; waPlay(); };
+      src.start(0, WA.offset); WA.src=src; WA.startAt=WA.ctx.currentTime-WA.offset; WA.playing=true;
+    } catch(e){} finally { WA.busy=false; }
   }
+  function waPause(){ if(!WA.playing) return; WA.offset=(WA.ctx.currentTime-WA.startAt)%(WA.buf?WA.buf.duration:1); WA.playing=false; try{ WA.src.stop(); }catch(e){} WA.src=null; }
+  function useBackup(){ if (mode==="wa") return; mode="wa"; try{ audio.pause(); }catch(e){} WA.idx=idx; if (want()) waPlay(); }
   function load(i){ idx=i%MUSIC_TRACKS.length; audio.src=srcFor(idx); }
-  function ensure(){ if (audio) return; audio=new Audio(); audio.preload="auto"; audio.setAttribute("playsinline",""); audio.addEventListener("ended",()=>{ load(idx+1); sync(); }); load(0); }
+  function ensure(){ if (audio) return; audio=new Audio(); audio.preload="auto"; audio.setAttribute("playsinline",""); audio.autoplay=false;
+    audio.addEventListener("ended",()=>{ load(idx+1); sync(); });
+    audio.addEventListener("playing",()=>{ playing=true; });
+    audio.addEventListener("error",()=>useBackup());
+    load(0); }
   function want(){ return on && !master; }
-  function sync(){ ensure(); if (want()){ if (audio.paused){ const pr=audio.play(); if (pr && pr.catch) pr.catch(()=>{}); } } else if (!audio.paused) audio.pause(); }
-  function toggle(){ on=!on; try{ localStorage.setItem("trio-music",on?"on":"off"); }catch(e){} sync(); return on; }
+  function sync(){
+    ensure();
+    // Unlock the backup player inside the same tap, just in case.
+    try { waEnsure(); if (WA.ctx && WA.ctx.state==="suspended") WA.ctx.resume(); } catch(e){}
+    if (mode==="wa"){ if (want()) waPlay(); else waPause(); return; }
+    if (want()){ if (audio.paused){ const pr=audio.play(); if (pr && pr.then) pr.then(()=>{ playing=true; }).catch(e=>{ if (e && e.name!=="NotAllowedError" && e.name!=="AbortError") useBackup(); }); } }
+    else if (!audio.paused) audio.pause();
+  }
+  function isPlaying(){ return mode==="wa" ? WA.playing : (!!audio && !audio.paused && playing); }
+  function toggle(){ on=!on; try{ localStorage.setItem("trio-music2",on?"on":"off"); }catch(e){} sync(); return on; }
   function setMaster(v){ v=!!v; if (v===master) return; master=v; if (audio) sync(); }
-  return {start:sync,toggle,setMaster,isOn:()=>on,isMaster:()=>master,setMode(){}};
+  return {start:sync,toggle,setMaster,isOn:()=>on,isMaster:()=>master,isPlaying,want,setMode(){}};
 })();
+/* If the browser holds the music until a tap, show a gentle hint. */
+const musicHint=h("button",{class:"music-hint",type:"button",hidden:true},"🎵 Tap anywhere to start the music");
+setInterval(()=>{ musicHint.hidden = !(Music.want() && !Music.isPlaying()); },700);
 
 function lIds(){ return P.players.filter(p=>!p.out).map(p=>p.id); }
 function lAll(){ return P.players.map(p=>p.id); }
@@ -1952,9 +1991,10 @@ function updateControls(force){
   drawMusicBtn();
   ctlItems.append(pauseBtn,endBtn,masterBtn); ctlBar.append(musicBtn,menuBtn,ctlItems);
   document.body.append(ctlBar,panel);
-  const kick=()=>Music.start();
-  ["click","touchend","keydown"].forEach(ev=>document.addEventListener(ev,kick,true));
-  setTimeout(()=>Music.start(),400);
+  document.body.append(musicHint);
+  const kick=()=>{ if (!Music.isPlaying()) Music.start(); };
+  ["click","touchend","keydown","pointerup"].forEach(ev=>document.addEventListener(ev,kick,true));
+  Music.start(); setTimeout(()=>Music.start(),600);
   setInterval(()=>updateControls(false),500); updateControls(true);
 })();
 /* Stats while paused and at the end */
@@ -2080,17 +2120,14 @@ function syncGameState(){
 function timeTop(ids, scores){ const max=Math.max(0,...ids.map(u=>scores[u]||0)); return ids.filter(u=>(scores[u]||0)===max); }
 function localTimeUp(){
   if (!P.inGame || clockLeft()>0) return false;
-  const top=timeTop(P.players.map(p=>p.id),P.scores);
-  if (top.length===1){ localOver(top[0]); return true; }
-  if (!P.sd){ P.sd=top; toast("Time’s up and it’s a tie! Sudden death!"); }
-  return false;
+  localOverview(true); return true;
 }
 /* About page */
 function openAbout(){
   const yt="https://www.youtube.com/watch?v=dK_wWU-T4cE&list=PLUYZhPs18DN8";
   const sheet=settingsSheet("About TRIO",
     h("div",{class:"card stack"},h("h3",null,"What is TRIO?"),
-      h("p",null,"TRIO is a party game for friends and family. Pick your favorite of three, then guess everyone else’s picks. Every question comes from a new topic, and every few questions you’ll write a free response for everyone to guess."),
+      h("p",null,"TRIO is a party game for friends and family. Pick your favorite of three, then guess everyone else’s picks. Every question comes from a new topic, and every 5th question you’ll write a free response, and a few times a game you’ll share a mystery photo for everyone to guess."),
       h("p",{class:"small muted"},"Play online with a game code, or pass one phone around with pass & play. Lightning games last 3 minutes, Normal 5, and Long 7. Most points when time runs out wins!")),
     h("div",{class:"card stack"},h("h3",null,"Music"),
       h("p",null,"The songs in TRIO play in this order, over and over:"),
@@ -2110,10 +2147,13 @@ const FR_PROMPTS = [
   "Your perfect day, from start to finish",
   "One person you admire, and why"
 ];
-const PHOTO_PROMPT = "Upload a picture from your camera roll that you don’t think anyone would guess was in there!";
-const FR_MS = 30000, PHOTO_MS = 45000;
+const PHOTO_PROMPT = "Upload a photo that no one would guess is in your camera roll!", PHOTO_PROMPT_AGAIN = "Upload ANOTHER photo that no one would guess is in your camera roll!";
+const PHOTO_QS = [7,14,21];
+function photoPrompt(n){ return n===PHOTO_QS[0] ? PHOTO_PROMPT : PHOTO_PROMPT_AGAIN; }
+const FR_MS = 60000, PHOTO_MS = 30000;
 /* Every 5th question is a photo round, every 3rd a free response. */
-function special(n){ return n%5===0 ? "photo" : n%3===0 ? "fr" : null; }
+/* Photo rounds on questions 7, 14 and 21; a free response every 5th question until all 5 prompts are used. Everything else is a trio. */
+function special(n, frUsedCount){ if (PHOTO_QS.includes(n)) return "photo"; if (n%5===0 && (frUsedCount||0)<FR_PROMPTS.length) return "fr"; return null; }
 function phaseDur(r){ return (r.type==="photo" && r.phase==="frwrite") ? PHOTO_MS+GRACE : DUR[r.phase]; }
 function frPromptPick(usedArr){
   let used=(usedArr||[]).slice(); if (used.length>=FR_PROMPTS.length) used=[];
@@ -2165,7 +2205,7 @@ function photoPickEl(o){
   const pick=h("button",{class:"btn gear big",type:"button",onclick:()=>inp.click()},o.current?"📸 Choose a different photo":"📸 Choose a photo");
   inp.addEventListener("change",async()=>{ const f=inp.files&&inp.files[0]; inp.value=""; if(!f||finished) return;
     status.textContent="Getting your photo ready…";
-    try { const url=await shrinkPhoto(f); prev.replaceChildren(h("img",{src:url,alt:"Your photo"})); await o.onSave(url); status.textContent="Photo saved ✓"; pick.textContent="📸 Choose a different photo"; }
+    try { const url=await shrinkPhoto(f); prev.replaceChildren(h("img",{src:url,alt:"Your photo"})); await o.onSave(url); status.textContent=o.onDone?"Photo saved ✓":"Photo sent ✓ Waiting for everyone else…"; pick.textContent="📸 Choose a different photo"; if (o.onDone) finish(); else { done.disabled=true; done.textContent="Sent! ✓"; } }
     catch(e){ status.textContent="That photo didn’t work. Try another one."; } });
   const finish=()=>{ if(finished) return; finished=true; pick.disabled=true; done.disabled=true; done.textContent="Sent! ✓"; if(o.onDone) setTimeout(o.onDone,500); };
   const done=h("button",{class:"btn go big",type:"button",onclick:finish},"Done");
@@ -2232,15 +2272,15 @@ function frScore(g, ids, correct){
   return {scores,sd,winner};
 }
 async function nextQuestion(g, n){
-  const sp=special(n);
-  if (sp && playerIds().length>=2) return await startFR(g,{n},sp);
+  const sp=special(n,(g.frUsed||[]).length);
+  if (sp && playerIds().length>=3) return await startFR(g,{n},sp);
   const nr=makeRound(g,n); if(!nr) return await writeGame({status:"lobby",round:null});
   return await writeGame({round:nr.round,used:nr.used,lastCat:nr.lastCat,trioCount:nr.trioCount});
 }
 async function startFR(g, r, type){
   const c=(g.frCount||0)+1;
   if (type==="photo"){
-    return await writeGame({round:{kind:"fr", type:"photo", n:r.n, c, prompt:PHOTO_PROMPT, phase:"frintro", startedAt:Date.now()}, frCount:c});
+    return await writeGame({round:{kind:"fr", type:"photo", n:r.n, c, prompt:photoPrompt(r.n), phase:"frintro", startedAt:Date.now()}, frCount:c});
   }
   const pp=frPromptPick(g.frUsed);
   return await writeGame({round:{kind:"fr", type:"fr", n:r.n, c, prompt:FR_PROMPTS[pp.idx], phase:"frintro", startedAt:Date.now()}, frCount:c, frUsed:pp.used});
@@ -2286,7 +2326,7 @@ function frScreen(g, r){
   const me=S.me, inGame=!!S.players[me], isPhoto=r.type==="photo";
   const root=h("div",{class:"stack"},scoreStrip());
   if (r.phase==="frintro"){
-    root.append(introEl({meta: isPhoto?`Question ${r.n}: photo round! Everyone picks a photo.`:`Question ${r.n}: free response! Everyone writes for 30 seconds.`, line:r.prompt,
+    root.append(introEl({meta: isPhoto?`Question ${r.n}: photo round! You have 30 seconds.`:`Question ${r.n}: free response! Everyone writes for 1 minute.`, line:r.prompt,
       subtitle: isPhoto?"📸 Pick one from your camera roll! 🙈 Hide your screen!":"✍️ Describe it in as much detail as you can! 🙈 Hide your screen!"}));
   } else if (r.phase==="frwrite"){
     if (inGame){
@@ -2327,19 +2367,19 @@ function frScreen(g, r){
 function localNextQuestion(){
   if (localTimeUp()) return;
   if (lIds().length<2) return localOverview(true);
-  const n=P.n+1, sp=special(n);
-  if (sp){ P.n=n; return localFR(sp); }
+  const n=P.n+1, sp=special(n,(P.frUsed||[]).length);
+  if (sp && lIds().length>=3){ P.n=n; return localFR(sp); }
   localNextRound();
 }
 function localAfterRound(){ localNextQuestion(); }
 function localFR(type){
   const isPhoto=type==="photo";
-  let prompt=PHOTO_PROMPT;
+  let prompt=photoPrompt(P.n);
   if (!isPhoto){ const pp=frPromptPick(P.frUsed); P.frUsed=pp.used; prompt=FR_PROMPTS[pp.idx]; }
   P.frCount=(P.frCount||0)+1;
   P.fr={c:P.frCount, type, prompt, answers:{}, idx:0, order:lIds()};
   let went=false; const go=()=>{ if(went) return; went=true; localFRTurn(); };
-  lShow(introEl({key:"l"+(++P.tick), meta:isPhoto?`Question ${P.n}: photo round! Everyone picks a photo.`:`Question ${P.n}: free response! Everyone writes for 30 seconds.`, line:prompt,
+  lShow(introEl({key:"l"+(++P.tick), meta:isPhoto?`Question ${P.n}: photo round! You have 30 seconds.`:`Question ${P.n}: free response! Everyone writes for 1 minute.`, line:prompt,
     subtitle:isPhoto?"📸 Pick one from your camera roll! 🙈 Hide your screen!":"✍️ Describe it in as much detail as you can! 🙈 Hide your screen!", onDone:go}));
 }
 function localFRTurn(){
