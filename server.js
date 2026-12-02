@@ -6,6 +6,7 @@ const express = require("express");
 const http = require("http");
 const path = require("path");
 const { WebSocketServer } = require("ws");
+const compression = require("compression");
 
 const PORT = process.env.PORT || 3000;
 const MAX_DOC_BYTES = 2 * 1024 * 1024;
@@ -15,6 +16,7 @@ const SEG = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
 
 const app = express();
 app.disable("x-powered-by");
+app.use(compression());
 const PAGE = path.join(__dirname, "index.html");
 app.get(["/", "/index.html"], (_req, res) => { res.set("Cache-Control", "no-cache"); res.sendFile(PAGE); });
 const APP_FILES = {

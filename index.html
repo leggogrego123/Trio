@@ -498,6 +498,8 @@ details.card[open] summary{margin-bottom:14px}
 <noscript><div style="max-width:520px;margin:40px auto;padding:20px;font:600 18px/1.5 system-ui,sans-serif;color:#fff;background:#16398C;border-radius:18px;text-align:center">TRIO needs JavaScript turned on. Please turn it on in your browser settings, then reload this page.</div></noscript>
 <script>
 window.__trioBoot=false;
+if (window.Element && !Element.prototype.replaceChildren) { Element.prototype.replaceChildren=function(){ while(this.firstChild) this.removeChild(this.firstChild); this.append.apply(this,arguments); }; }
+if (window.DocumentFragment && !DocumentFragment.prototype.replaceChildren) { DocumentFragment.prototype.replaceChildren=Element.prototype.replaceChildren; }
 setTimeout(function(){ if(!window.__trioBoot){ var a=document.getElementById("app"); if(a){ a.innerHTML='<div style="max-width:520px;margin:40px auto;padding:20px;font:600 18px/1.5 system-ui,sans-serif;color:#fff;background:#16398C;border-radius:18px;text-align:center">TRIO needs a newer browser. Please update Chrome, Safari, Edge, or Firefox, then open this page again.</div>'; } } },5000);
 </script>
 <script>
@@ -517,7 +519,7 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window
   },1000);
 })();
 (function(){
-  let ws=null, open=false, rid=0, sid=0, backoff=500, mode="ws", everOpen=false, httpOk=false, polling=false;
+  let ws=null, open=false, rid=0, sid=0, backoff=500, mode="ws", everOpen=false, httpOk=false, polling=false, fails=0, openedAt=0;
   const pending=new Map(), queue=[], live=new Map(), outbox=[];
   const cid="c"+Math.random().toString(36).slice(2,12)+Date.now().toString(36);
   function handle(m){
@@ -530,10 +532,11 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window
   function connect(){
     if (mode!=="ws") return;
     try { ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws"); } catch(e){ return startHttp(); }
-    ws.onopen=()=>{ if (mode!=="ws"){ try{ws.close();}catch(e){} return; } open=true; everOpen=true; backoff=500; resubscribe(); while(queue.length) ws.send(queue.shift()); };
+    ws.onopen=()=>{ if (mode!=="ws"){ try{ws.close();}catch(e){} return; } open=true; everOpen=true; backoff=500; openedAt=Date.now(); resubscribe(); while(queue.length) ws.send(queue.shift()); };
     ws.onmessage=e=>{ let m; try{ m=JSON.parse(e.data); }catch(_){ return; } handle(m); };
     ws.onclose=()=>{ if (mode!=="ws") return; open=false; for (const [,p] of pending) p.rej(Object.assign(new Error("Connection lost"),{code:"unavailable"})); pending.clear();
-      if (!everOpen && backoff>=2000) return startHttp();
+      if (Date.now()-openedAt>30000) fails=0; fails++;
+      if ((!everOpen && backoff>=2000) || fails>=3) return startHttp();
       setTimeout(connect, backoff); backoff=Math.min(backoff*2,8000); };
   }
   /* Plain-web backup for networks that block live connections (common on school Wi-Fi) */
@@ -594,6 +597,7 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window
   const user={ async me(){ return {id:myId(),name:"",avatarUrl:""}; }, async profiles(ids){ return Object.fromEntries(ids.map(i=>[i,{name:"",avatarUrl:""}])); } };
   connect();
   setTimeout(()=>{ if (!everOpen) startHttp(); }, 4000);
+  setInterval(()=>{ if (mode==="ws" && open) req({op:"ping"}).catch(()=>{ if (mode==="ws"){ try{ ws.close(); }catch(e){} } }); }, 15000);
   if (/[?&]http=1/.test(location.search)) startHttp();
   window.claude={ use: async name => name==="db"?db : name==="user"?user : null };
 })();
@@ -668,7 +672,7 @@ const TAX = [
   {id:"magicfolk",label:"Magical people",t:[["Magical lady","🧚‍♀️ Fairy","🧜‍♀️ Mermaid","🎶 Siren"],["Magical guy","🐴 Centaur","🧞‍♂️ Genie","🧙‍♂️ Wizard"],["Magic power","🔮 Seeing the future","🧪 Potion making","🪄 Spell casting"]]}]},
  {id:"famous",label:"Famous people",subs:[
   {id:"athletes",label:"Athletes",t:[["Basketball legend","🐐 Michael Jordan","👑 LeBron James","🐍 Kobe Bryant"],["Football star","🏈 Tom Brady","🏹 Patrick Mahomes","💪 Travis Kelce"],["Soccer star","⚽ Lionel Messi","🦵 Cristiano Ronaldo","🇧🇷 Neymar"],["Tennis champ","🎾 Serena Williams","🏆 Roger Federer","🔥 Rafael Nadal"],["Olympic legend","🏊 Michael Phelps","🤸 Simone Biles","⚡ Usain Bolt"],["Baseball star","⚾ Babe Ruth","🌟 Shohei Ohtani","🗽 Derek Jeter"],["Women’s sports star","🏀 Caitlin Clark","🥅 Alex Morgan","🏃‍♀️ Allyson Felix"]]},
-  {id:"celebs",label:"Celebrities",t:[["TV host","🛋️ Oprah Winfrey","🎤 Jimmy Fallon","💃 Ellen DeGeneres"],["Famous chef","🔥 Gordon Ramsay","🍝 Rachael Ray","🏡 Martha Stewart"],["Inventor","💡 Thomas Edison","⚡ Nikola Tesla","✈️ The Wright brothers"],["Space hero","🚀 Neil Armstrong","👩‍🚀 Sally Ride","🛰️ John Glenn"],["Kids’ TV favorite","🧶 Mister Rogers","🔬 Bill Nye","🎨 Bob Ross"],["Internet star","💸 MrBeast","🎮 Markiplier","🎯 Dude Perfect"]]},
+  {id:"celebs",label:"Celebrities",t:[["TV host","🛋️ Oprah Winfrey","🎤 Jimmy Fallon","💃 Ellen DeGeneres"],["Famous chef","🔥 Gordon Ramsay","🍝 Rachael Ray","🧈 Paula Deen"],["Inventor","💡 Thomas Edison","⚡ Nikola Tesla","✈️ The Wright brothers"],["Space hero","🚀 Neil Armstrong","👩‍🚀 Sally Ride","🛰️ John Glenn"],["Kids’ TV favorite","🧶 Mister Rogers","🔬 Bill Nye","🎨 Bob Ross"],["Internet star","💸 MrBeast","🎮 Markiplier","🎯 Dude Perfect"]]},
   {id:"singers",label:"Singers",t:[["Pop star","🎤 Taylor Swift","🐝 Beyoncé","💜 Olivia Rodrigo"],["Male singer","🎵 Ed Sheeran","🕺 Bruno Mars","🎹 Justin Bieber"],["King or queen of music","🧤 Michael Jackson","🕶️ Elvis Presley","👗 Madonna"],["Country singer","🤠 Garth Brooks","🦋 Dolly Parton","🎸 Carrie Underwood"],["Rapper","🎙️ Drake","🔥 Eminem","🏙️ Jay-Z"],["Christian artist","🙌 Lauren Daigle","🎶 TobyMac","⛪ Chris Tomlin"],["Legendary voice","🎤 Whitney Houston","🎹 Adele","🎷 Frank Sinatra"]]},
   {id:"bands",label:"Bands",t:[["Classic band","🪲 The Beatles","👅 The Rolling Stones","👑 Queen"],["Boy band","🎤 *NSYNC","💙 Backstreet Boys","🇬🇧 One Direction"],["K-pop group","💜 BTS","🖤 BLACKPINK","🌟 TWICE"],["Rock band","🔊 AC/DC","🌌 Coldplay","🦖 Imagine Dragons"],["Country group","🎻 Rascal Flatts","🌙 Lady A","🛻 Florida Georgia Line"],["Pop group","💃 ABBA","🌶️ Spice Girls","🎙️ Maroon 5"]]}]},
  {id:"vehicles",label:"Cars & vehicles",subs:[
@@ -955,7 +959,7 @@ function hostSchedule(){
   hostTimer=setTimeout(hostAdvance, wait);
 }
 function writeGame(changes){ const next=Object.assign({}, JSON.parse(JSON.stringify(S.game)), changes);
-  const LIM = window.TRIO_STANDALONE ? 1500000 : 230000;
+  const LIM = window.TRIO_STANDALONE ? 250000 : 230000;
   for (let i=0; i<20 && JSON.stringify(next).length>LIM && ((next.turns||[]).length || (next.rounds||[]).length); i++){
     if ((next.turns||[]).length) next.turns=next.turns.slice(Math.ceil(next.turns.length/4));
     if ((next.rounds||[]).length>4) next.rounds=next.rounds.slice(Math.ceil(next.rounds.length/4));
@@ -1080,6 +1084,28 @@ async function hostAdvanceInner(){
     return await nextQuestion(g, r.n+1);
   }
 }
+function trioTick(){
+  if (S.local) return; const g=S.game;
+  if (!g || g.status!=="playing" || !g.round || g.paused || S.readOnly || !S.players[S.me]) return;
+  const r=g.round, now=Date.now(), due=r.startedAt+phaseDur(r)+(r.extra||0);
+  if (g.hostId===S.me){
+    if (g.endAt && now>=g.endAt) return endByTime();
+    if (now>=due || allIn(g,r)) hostAdvance();
+    return;
+  }
+  const hostGone = !S.players[g.hostId] || S.players[g.hostId].out;
+  if (hostGone || now>due+10000){
+    const next=playerIds().filter(u=>u!==g.hostId)[0], key=phaseKey()+"|"+g.hostId;
+    if (next===S.me && S.lastAuto!==key){ S.lastAuto=key; takeOver(); }
+  }
+}
+(function(){
+  setInterval(trioTick, 1000);
+  try {
+    const w=new Worker(URL.createObjectURL(new Blob(["setInterval(function(){postMessage(0)},500)"],{type:"text/javascript"})));
+    w.onmessage=()=>trioTick(); w.onerror=()=>{};
+  } catch(e){}
+})();
 async function takeOver(){
   if (!S.game) return;
   const changes={hostId:S.me};

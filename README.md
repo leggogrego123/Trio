@@ -30,7 +30,8 @@ minutes before you play.
 
 ## Good to know
 
-- Works on phones and computers together, up to 25 players.
+- Works on phones, laptops, and Chromebooks together, up to 25 players.
+- If the host's computer sleeps or closes, another player takes over automatically and the game keeps going.
 - If a school network blocks live connections, TRIO switches to a plain-web backup by itself.
 - Games are cleared after 24 hours, or when the server restarts or naps.
 - Anyone with your link can start or join a game.
