@@ -1,7 +1,7 @@
 {
   "name": "TRIO",
   "short_name": "TRIO",
-  "description": "Pick your favorite of three, then guess your friends’ picks. First to 5 wins!",
+  "description": "Pick your favorite of three, then guess your friends’ picks. Most points wins!",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -1,19 +1,22 @@
 // TRIO game server: serves the game page and keeps live game data in memory.
-// Anyone with the link can play. Games are cleared after 24 hours.
+// Anyone with the link can play, on phones or computers. Games are cleared after 24 hours.
+// Live updates use WebSockets, with an automatic plain-web fallback for networks
+// (like many school networks) that block WebSockets.
 const express = require("express");
 const http = require("http");
 const path = require("path");
 const { WebSocketServer } = require("ws");
 
 const PORT = process.env.PORT || 3000;
-const MAX_DOC_BYTES = 256 * 1024;
+const MAX_DOC_BYTES = 2 * 1024 * 1024;
 const MAX_DOCS = 50000;
 const GAME_TTL_MS = 24 * 60 * 60 * 1000;
 const SEG = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
 
 const app = express();
+app.disable("x-powered-by");
 const PAGE = path.join(__dirname, "index.html");
-app.get(["/", "/index.html"], (_req, res) => res.sendFile(PAGE, { maxAge: "5m" }));
+app.get(["/", "/index.html"], (_req, res) => { res.set("Cache-Control", "no-cache"); res.sendFile(PAGE); });
 const APP_FILES = {
   "/manifest.webmanifest": "application/manifest+json",
   "/sw.js": "text/javascript",
@@ -35,10 +38,10 @@ for (const [route, type] of Object.entries(APP_FILES)) {
 app.get("/healthz", (_req, res) => res.send("ok"));
 app.get("/robots.txt", (_req, res) => res.type("text/plain").send("User-agent: *\nAllow: /\n"));
 const server = http.createServer(app);
-const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 400 * 1024 });
+const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 3 * 1024 * 1024, perMessageDeflate: { threshold: 2048 } });
 
 const docs = new Map();      // doc path -> { data, version, at }
-const subs = new Map();      // "d:path" | "c:path" -> Map(ws -> Set(sid))
+const subs = new Map();      // "d:path" | "c:path" -> Map(client -> Set(sid))
 
 function segs(p) { return typeof p === "string" ? p.split("/") : []; }
 function validPath(p, kind) {
@@ -67,21 +70,22 @@ function collSnap(c) {
   }
   return out;
 }
-function send(ws, msg) { if (ws.readyState === 1) ws.send(JSON.stringify(msg)); }
+function send(client, msg) { if (client.readyState === 1) client.send(JSON.stringify(msg)); }
 function notify(p) {
   const d = subs.get("d:" + p);
-  if (d) { const snap = docSnap(p); for (const [ws, sids] of d) for (const sid of sids) send(ws, { t: "snap", sid, doc: snap }); }
+  if (d) { const snap = docSnap(p); for (const [cl, sids] of d) for (const sid of sids) send(cl, { t: "snap", sid, doc: snap }); }
+  // Collection listeners only get the one document that changed, not the whole list.
   const c = subs.get("c:" + parentOf(p));
-  if (c) { const list = collSnap(parentOf(p)); for (const [ws, sids] of c) for (const sid of sids) send(ws, { t: "snap", sid, docs: list }); }
+  if (c) { const snap = docSnap(p); for (const [cl, sids] of c) for (const sid of sids) send(cl, { t: "snap", sid, delta: snap }); }
 }
-function addSub(key, ws, sid) {
+function addSub(key, cl, sid) {
   if (!subs.has(key)) subs.set(key, new Map());
-  const m = subs.get(key); if (!m.has(ws)) m.set(ws, new Set()); m.get(ws).add(sid);
+  const m = subs.get(key); if (!m.has(cl)) m.set(cl, new Set()); m.get(cl).add(sid);
 }
-function dropSub(ws, sid) {
+function dropSub(cl, sid) {
   for (const [key, m] of subs) {
-    const set = m.get(ws); if (!set) continue;
-    if (sid == null) m.delete(ws); else { set.delete(sid); if (!set.size) m.delete(ws); }
+    const set = m.get(cl); if (!set) continue;
+    if (sid == null) m.delete(cl); else { set.delete(sid); if (!set.size) m.delete(cl); }
     if (!m.size) subs.delete(key);
   }
 }
@@ -101,48 +105,80 @@ function write(p, data, mode) {
   notify(p);
   return docs.get(p).version;
 }
+function handle(cl, m) {
+  if (!m || typeof m !== "object") return;
+  const reply = (ok, extra) => send(cl, Object.assign({ t: "res", rid: m.rid, ok }, extra));
+  try {
+    switch (m.op) {
+      case "get":
+        if (!validPath(m.path, "doc")) throw { code: "invalid_argument", message: "Bad path." };
+        return reply(true, { doc: docSnap(m.path) });
+      case "set": case "update":
+        if (!validPath(m.path, "doc") || !isPlainObject(m.data)) throw { code: "invalid_argument", message: "Bad write." };
+        return reply(true, { version: write(m.path, m.data, m.op) });
+      case "delete":
+        if (!validPath(m.path, "doc")) throw { code: "invalid_argument", message: "Bad path." };
+        docs.delete(m.path); notify(m.path); return reply(true, {});
+      case "add": {
+        if (!validPath(m.path, "collection") || !isPlainObject(m.data)) throw { code: "invalid_argument", message: "Bad write." };
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        write(m.path + "/" + id, m.data, "set"); return reply(true, { id });
+      }
+      case "sub": {
+        const kind = m.kind === "collection" ? "collection" : "doc";
+        if (!validPath(m.path, kind)) throw { code: "invalid_argument", message: "Bad path." };
+        addSub((kind === "doc" ? "d:" : "c:") + m.path, cl, m.sid);
+        return send(cl, kind === "doc" ? { t: "snap", sid: m.sid, doc: docSnap(m.path) } : { t: "snap", sid: m.sid, docs: collSnap(m.path) });
+      }
+      case "unsub": return dropSub(cl, m.sid);
+      case "ping": return reply(true, {});
+      default: throw { code: "invalid_argument", message: "Unknown request." };
+    }
+  } catch (e) {
+    reply(false, { error: { code: e.code || "internal", message: e.message || "Something went wrong." } });
+  }
+}
 
+/* Live (WebSocket) players */
 wss.on("connection", ws => {
   ws.isAlive = true;
   ws.on("pong", () => { ws.isAlive = true; });
-  ws.on("message", raw => {
-    let m; try { m = JSON.parse(raw); } catch { return; }
-    const reply = (ok, extra) => send(ws, Object.assign({ t: "res", rid: m.rid, ok }, extra));
-    try {
-      switch (m.op) {
-        case "get":
-          if (!validPath(m.path, "doc")) throw { code: "invalid_argument", message: "Bad path." };
-          return reply(true, { doc: docSnap(m.path) });
-        case "set": case "update":
-          if (!validPath(m.path, "doc") || !isPlainObject(m.data)) throw { code: "invalid_argument", message: "Bad write." };
-          return reply(true, { version: write(m.path, m.data, m.op) });
-        case "delete":
-          if (!validPath(m.path, "doc")) throw { code: "invalid_argument", message: "Bad path." };
-          docs.delete(m.path); notify(m.path); return reply(true, {});
-        case "add": {
-          if (!validPath(m.path, "collection") || !isPlainObject(m.data)) throw { code: "invalid_argument", message: "Bad write." };
-          const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-          const p = m.path + "/" + id; write(p, m.data, "set"); return reply(true, { id });
-        }
-        case "sub": {
-          const kind = m.kind === "collection" ? "collection" : "doc";
-          if (!validPath(m.path, kind)) throw { code: "invalid_argument", message: "Bad path." };
-          addSub((kind === "doc" ? "d:" : "c:") + m.path, ws, m.sid);
-          return send(ws, kind === "doc" ? { t: "snap", sid: m.sid, doc: docSnap(m.path) } : { t: "snap", sid: m.sid, docs: collSnap(m.path) });
-        }
-        case "unsub": return dropSub(ws, m.sid);
-        default: throw { code: "invalid_argument", message: "Unknown request." };
-      }
-    } catch (e) {
-      reply(false, { error: { code: e.code || "internal", message: e.message || "Something went wrong." } });
-    }
-  });
+  ws.on("message", raw => { let m; try { m = JSON.parse(raw); } catch { return; } handle(ws, m); });
   ws.on("close", () => dropSub(ws, null));
 });
 
-// Keep connections healthy and clear out old games.
+/* Plain-web players (backup when WebSockets are blocked) */
+class HttpClient {
+  constructor(cid) { this.cid = cid; this.queue = []; this.waiter = null; this.readyState = 1; this.seen = Date.now(); }
+  send(str) { this.queue.push(str); if (this.queue.length > 2000) this.queue.splice(0, this.queue.length - 2000); this.flush(); }
+  flush() { if (this.waiter && this.queue.length) { const res = this.waiter; this.waiter = null; clearTimeout(this.timer); res.type("application/json").send("[" + this.queue.splice(0).join(",") + "]"); } }
+}
+const httpClients = new Map();
+function httpClient(cid) {
+  if (typeof cid !== "string" || !/^[A-Za-z0-9_-]{6,64}$/.test(cid)) return null;
+  let c = httpClients.get(cid); if (!c) { c = new HttpClient(cid); httpClients.set(cid, c); }
+  c.seen = Date.now(); return c;
+}
+app.post("/api", express.json({ limit: "3mb" }), (req, res) => {
+  const c = httpClient(req.body && req.body.cid); if (!c) return res.status(400).json({ ok: false });
+  const msgs = Array.isArray(req.body.msgs) ? req.body.msgs : [];
+  msgs.forEach(m => handle(c, m));
+  res.json({ ok: true });
+});
+app.get("/poll", (req, res) => {
+  const c = httpClient(req.query.cid); if (!c) return res.status(400).json([]);
+  res.set("Cache-Control", "no-store");
+  if (c.waiter) { try { c.waiter.type("application/json").send("[]"); } catch {} clearTimeout(c.timer); }
+  c.waiter = res;
+  c.timer = setTimeout(() => { if (c.waiter === res) { c.waiter = null; res.type("application/json").send("[]"); } }, 25000);
+  c.flush();
+});
+
+// Keep connections healthy and clear out old games and idle plain-web players.
 setInterval(() => {
   for (const ws of wss.clients) { if (!ws.isAlive) { ws.terminate(); continue; } ws.isAlive = false; ws.ping(); }
+  const idle = Date.now() - 60000;
+  for (const [cid, c] of httpClients) if (c.seen < idle && !c.waiter) { c.readyState = 3; dropSub(c, null); httpClients.delete(cid); }
 }, 30000);
 setInterval(() => {
   const cutoff = Date.now() - GAME_TTL_MS, stale = new Set();
