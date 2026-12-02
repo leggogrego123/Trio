@@ -498,6 +498,7 @@ body:has(.music-hint:not([hidden])) .stage.vote:not(.sideways) .vote-head{paddin
 .stage.vote .vote-head .who-badge .wb-name{font-size:calc(var(--u)*2.8)}
 .stage.vote .vote-head .stagebtn{padding:calc(var(--u)*.6) calc(var(--u)*1.6);font-size:calc(var(--u)*2)}
 body:has(.stage.vote:not(.sideways)) .music-hint{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:auto;right:12px;transform:none;padding:6px 12px;font-size:13px}
+.stage.frvote .ins-banner{min-height:0;padding-top:calc(var(--u)*.9);padding-bottom:calc(var(--u)*.9)}
 .about-sum{font-weight:900;font-size:calc(var(--u)*2.6)}
 .about-sum .rv-list{justify-content:center;margin-top:6px}
 
@@ -702,7 +703,7 @@ const TAX = [
   {id:"creatures",label:"Mythical creatures",t:[["Mythical creature","🐉 Dragon","🦄 Unicorn","🔥 Phoenix"],["Sky creature","🦅 Griffin","🪽 Pegasus","🗿 Gargoyle"],["Sea creature","🧜‍♀️ Mermaid","🦑 Kraken","🐍 Sea serpent"],["Spooky creature","🧛 Vampire","🐺 Werewolf","👻 Ghost"],["Little creature","🍄 Gnome","🧝 Elf","🧌 Troll"]]},
   {id:"magicfolk",label:"Magical people",t:[["Magical lady","🧚‍♀️ Fairy","🧜‍♀️ Mermaid","🎶 Siren"],["Magical guy","🐴 Centaur","🧞‍♂️ Genie","🧙‍♂️ Wizard"],["Magic power","🔮 Seeing the future","🧪 Potion making","🪄 Spell casting"]]}]},
  {id:"famous",label:"Famous people",subs:[
-  {id:"athletes",label:"Athletes",t:[["Basketball legend","🐐 Michael Jordan","👑 LeBron James","🐍 Kobe Bryant"],["Football star","🏈 Tom Brady","🏹 Patrick Mahomes","💪 Travis Kelce"],["Soccer star","⚽ Lionel Messi","🦵 Cristiano Ronaldo","🇧🇷 Neymar"],["Tennis champ","🎾 Serena Williams","🏆 Roger Federer","🔥 Rafael Nadal"],["Olympic legend","🏊 Michael Phelps","🤸 Simone Biles","⚡ Usain Bolt"],["Baseball star","⚾ Babe Ruth","🌟 Shohei Ohtani","🗽 Derek Jeter"],["Women’s sports star","🏀 Caitlin Clark","🥅 Alex Morgan","🏃‍♀️ Allyson Felix"]]},
+  {id:"athletes",label:"Athletes",t:[["Basketball legend","🐐 Michael Jordan","👑 LeBron James","🐍 Kobe Bryant"],["Football star","🏈 Tom Brady","🏹 Patrick Mahomes","💪 Travis Kelce"],["Soccer star","⚽ Lionel Messi","🦵 Cristiano Ronaldo","🇧🇷 Neymar"],["Tennis champ","🎾 Serena Williams","🏆 Roger Federer","🔥 Rafael Nadal"],["Olympic legend","🏊 Michael Phelps","🤸 Simone Biles","⚡ Usain Bolt"],["Baseball star","⚾ Babe Ruth","🌟 Shohei Ohtani","🗽 Derek Jeter"],["Women’s sports star","🏀 Caitlin Clark","🥅 Alex Morgan","🏃‍♀️ Allyson Felix"],["Hockey legend","🏒 Wayne Gretzky","🍁 Sidney Crosby","🥅 Alex Ovechkin"],["Golf great","🐯 Tiger Woods","🐻 Jack Nicklaus","⛳ Scottie Scheffler"],["Boxing champ","🦋 Muhammad Ali","🥊 Mike Tyson","💰 Floyd Mayweather"],["Tennis today","🇷🇸 Novak Djokovic","🇪🇸 Carlos Alcaraz","🇮🇹 Jannik Sinner"],["Women’s tennis star","🎾 Venus Williams","🇯🇵 Naomi Osaka","🇺🇸 Coco Gauff"],["Basketball today","🎯 Stephen Curry","🦌 Giannis Antetokounmpo","🃏 Nikola Jokić"],["WNBA star","🏀 A’ja Wilson","⭐ Breanna Stewart","🔥 Diana Taurasi"],["Football legend","🙌 Jerry Rice","🏃 Walter Payton","📣 Peyton Manning"],["Quarterback today","🦬 Josh Allen","🐦 Lamar Jackson","🐯 Joe Burrow"],["Soccer today","🇫🇷 Kylian Mbappé","🇳🇴 Erling Haaland","🇪🇬 Mohamed Salah"],["Women’s soccer star","⚽ Mia Hamm","💜 Megan Rapinoe","🌟 Trinity Rodman"],["Baseball today","⚾ Aaron Judge","🇩🇴 Juan Soto","🎣 Mike Trout"],["Swimmer","🏊‍♀️ Katie Ledecky","🇫🇷 Léon Marchand","🌊 Missy Franklin"],["Track star","💨 Sha’Carri Richardson","🦅 Noah Lyles","🚧 Sydney McLaughlin-Levrone"],["Gymnast","🤸‍♀️ Suni Lee","🥇 Gabby Douglas","💯 Nadia Comăneci"],["Racing driver","🏎️ Lewis Hamilton","🇳🇱 Max Verstappen","🏁 Dale Earnhardt Jr."],["Figure skater","⛸️ Michelle Kwan","🌀 Ilia Malinin","🇯🇵 Yuzuru Hanyu"],["Snow sports star","🏂 Shaun White","⛷️ Mikaela Shiffrin","❄️ Chloe Kim"],["Skateboarder","🛹 Tony Hawk","🔥 Nyjah Huston","🌈 Sky Brown"],["Volleyball star","🏐 Karch Kiraly","🏖️ Kerri Walsh Jennings","☀️ Misty May-Treanor"]]},
   {id:"celebs",label:"Celebrities",t:[["TV host","🛋️ Oprah Winfrey","🎤 Jimmy Fallon","💃 Ellen DeGeneres"],["Famous chef","🔥 Gordon Ramsay","🍝 Rachael Ray","🏡 Martha Stewart"],["Inventor","💡 Thomas Edison","⚡ Nikola Tesla","✈️ The Wright brothers"],["Space hero","🚀 Neil Armstrong","👩‍🚀 Sally Ride","🛰️ John Glenn"],["Kids’ TV favorite","🧶 Mister Rogers","🔬 Bill Nye","🎨 Bob Ross"],["Internet star","💸 MrBeast","🎮 Markiplier","🎯 Dude Perfect"]]},
   {id:"singers",label:"Singers",t:[["Pop star","🎤 Taylor Swift","🐝 Beyoncé","💜 Olivia Rodrigo"],["Male singer","🎵 Ed Sheeran","🕺 Bruno Mars","🎹 Justin Bieber"],["King or queen of music","🧤 Michael Jackson","🕶️ Elvis Presley","👗 Madonna"],["Country singer","🤠 Garth Brooks","🦋 Dolly Parton","🎸 Carrie Underwood"],["Rapper","🎙️ Drake","🔥 Eminem","🏙️ Jay-Z"],["Christian artist","🙌 Lauren Daigle","🎶 TobyMac","⛪ Chris Tomlin"],["Legendary voice","🎤 Whitney Houston","🎹 Adele","🎷 Frank Sinatra"]]},
   {id:"bands",label:"Bands",t:[["Classic band","🪲 The Beatles","👅 The Rolling Stones","👑 Queen"],["Boy band","🎤 *NSYNC","💙 Backstreet Boys","🇬🇧 One Direction"],["K-pop group","💜 BTS","🖤 BLACKPINK","🌟 TWICE"],["Rock band","🔊 AC/DC","🌌 Coldplay","🦖 Imagine Dragons"],["Country group","🎻 Rascal Flatts","🌙 Lady A","🛻 Florida Georgia Line"],["Pop group","💃 ABBA","🌶️ Spice Girls","🎙️ Maroon 5"]]}]},
@@ -1232,7 +1233,7 @@ function homeScreen(offline){
     h("div",{class:"card stack small muted"},h("h3",null,"How to play"),
       h("p",null,"Everyone gets 12 seconds (or less, once everyone’s answered) to pick their own favorite. Then everyone gets 12 seconds to guess the SAME person’s pick, at the same time. Right away you’ll see green for a right guess (+1 point) or red for a miss."),
       h("p",null,"No favorite? No problem! Just skip it. Nobody gets a question about you that round, and you can still guess everyone else’s picks."),
-      h("p",null,"Every question comes from a new topic. Everyone picks, then everyone guesses the SAME person’s pick at the same time, and a scoreboard shows after every guess. Every 5th question is a free response (1 minute to write), and questions 7, 14, and 21 are photo rounds (30 seconds to pick a photo), in games of 3 or more. Games last 3, 5, or 7 minutes, and the most points when time runs out wins. Up to 25 players."))
+      h("p",null,"Every question comes from a new topic. Everyone picks, then everyone guesses the SAME person’s pick at the same time, and a scoreboard shows after every guess. Every 5th question is a free response (45 seconds to write), and questions 7, 14, and 21 are photo rounds (30 seconds to pick a photo), in games of 3 or more. After each one, everyone guesses who wrote 3 of the answers (or whose 3 photos they are). Games last 3, 5, or 7 minutes, and the most points when time runs out wins. Up to 25 players."))
   );
 }
 
@@ -1528,7 +1529,7 @@ function waitLayer(cols, what, verb){
 }
 function fitBanner(root){
   const b=root.querySelector(".ins-text"); if(!b) return;
-  let sz=Math.round(lU()*7.6); const min=Math.round(lU()*3.2);
+  let sz=Math.round(lU()*(root.classList&&root.classList.contains("frvote")?5.4:7.6)); const min=Math.round(lU()*3.2);
   const fits=()=>b.scrollWidth<=b.clientWidth+1 && b.scrollHeight<=sz*1.08*2+sz*0.62+8;
   b.style.fontSize=sz+"px"; while(sz>min && !fits()){ sz--; b.style.fontSize=sz+"px"; }
 }
@@ -2453,12 +2454,12 @@ const FR_PROMPTS = [
 const PHOTO_PROMPT = "Upload a photo that no one would guess is in your camera roll!", PHOTO_PROMPT_AGAIN = "Upload ANOTHER photo that no one would guess is in your camera roll!";
 const PHOTO_QS = [7,14,21];
 function photoPrompt(n){ return n===PHOTO_QS[0] ? PHOTO_PROMPT : PHOTO_PROMPT_AGAIN; }
-const FR_MS = 60000, PHOTO_MS = 30000;
+const FR_MS = 45000, PHOTO_MS = 30000;
 /* Every 5th question is a photo round, every 3rd a free response. */
 /* Photo rounds on questions 7, 14 and 21; a free response every 5th question until all 5 prompts are used. Everything else is a trio. */
 const IS_COMPUTER = (()=>{ try { return !(navigator.maxTouchPoints>0) && !(window.matchMedia && matchMedia("(pointer:coarse)").matches); } catch(e){ return false; } })();
 function allComputers(){ if (S.local) return IS_COMPUTER; const ids=playerIds(); return ids.length>0 && ids.every(u=>S.players[u] && S.players[u].device==="computer"); }
-function special(n, frUsedCount){ if (PHOTO_QS.includes(n)) return allComputers() ? null : "photo"; if (n%5===0 && (frUsedCount||0)<FR_PROMPTS.length) return "fr"; return null; }
+function special(n, frUsedCount){ if (PHOTO_QS.includes(n)) return "photo"; if (n%5===0 && (frUsedCount||0)<FR_PROMPTS.length) return "fr"; return null; }
 function phaseDur(r){ return (r.type==="photo" && r.phase==="frwrite") ? PHOTO_MS+GRACE : DUR[r.phase]; }
 function frPromptPick(usedArr){
   let used=(usedArr||[]).slice(); if (used.length>=FR_PROMPTS.length) used=[];
@@ -2550,9 +2551,10 @@ function frVoteEl(o){
     : h("div",{class:"fr-quote"},h("div",{class:"fr-text"},"“"+o.text+"”"));
   const el=stageEl("vote frvote",
     h("div",{class:"vote-head"},h("div",{class:"vh-text"},h("div",{class:"vh-meta"},o.meta),h("div",{class:"vh-sub"},o.sub)),o.extra||null,t),
+    h("div",{class:"ins-banner"},h("div",{class:"ins-text"},o.image!==undefined?["WHOSE ",h("span",{class:"hl"},"PHOTO")," IS THIS?"]:["WHO ",h("span",{class:"hl"},"WROTE")," THIS?"])),
     middle, wrap);
-  requestAnimationFrame(()=>{ if(o.image===undefined) fitQuote(el); fitLabels(el); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(o.image===undefined) fitQuote(el); fitLabels(el); });
+  requestAnimationFrame(()=>{ fitBanner(el); if(o.image===undefined) fitQuote(el); fitLabels(el); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ fitBanner(el); if(o.image===undefined) fitQuote(el); fitLabels(el); });
   return el;
 }
 function frRevealEl(o){
@@ -2603,7 +2605,7 @@ async function hostFR(g, r, ids, vote){
       else { const tx=p.fr?p.fr[fkey]:""; if(tx&&String(tx).trim()) got[u]=String(tx).trim().slice(0,400); } });
     const authors=Object.keys(got);
     if (ids.length<2 || !authors.length){ r.phase="frskip"; r.startedAt=Date.now(); return await writeGame({round:r}); }
-    r.frQueue=frPickAuthors(authors,g.frFeatured,ids.length>2?2:1); r.frTexts={}; if(!isPhoto) r.frQueue.forEach(a=>r.frTexts[a]=got[a]);
+    r.frQueue=frPickAuthors(authors,g.frFeatured,3); r.frTexts={}; if(!isPhoto) r.frQueue.forEach(a=>r.frTexts[a]=got[a]);
     r.frKey=fkey; r.fk=0; setReveal();
     return await writeGame({round:r});
   }
@@ -2714,7 +2716,7 @@ function localFRAfter(){
       h("button",{class:"stagebtn",type:"button",onclick:localNextQuestion},"Next question")));
     return;
   }
-  fr.queue=frPickAuthors(authors,P.frFeatured,ids.length>2?2:1); fr.fk=0;
+  fr.queue=frPickAuthors(authors,P.frFeatured,3); fr.fk=0;
   localFRGuessStart();
 }
 function frShowArgs(fr){ return fr.type==="photo" ? {image:fr.answers[fr.author], text:""} : {text:fr.answers[fr.author]}; }
@@ -2774,6 +2776,8 @@ function fishColors(){ return {
   blue:{name:"Remy",body:"#B5E6FF",fin:"#8FD3F7",eye:"#6EC3F2",hi:"#F2FBFF",deep:"#4FA6DA",eyeHi:"#DDF3FF"} }; }
 function fishSVG(color, mood){
   const c=fishColors()[color]||fishColors().pink, ol="#0E2A6B", who=c.name, id="fz"+(window.__fishUid=(window.__fishUid||0)+1);
+  if (who==="Denny") return turtleSVG(c, mood, id);
+  if (who==="Remy") return sharkSVG(c, mood, id);
   const shy=mood==="shy", happy=mood==="happy";
   const lookX = shy ? 2.5 : 0, lookY = shy ? 2 : 0;
   const baseEye=(rx,ry,irx,iry)=>`<ellipse cx="36" cy="39" rx="${rx}" ry="${ry}" fill="url(#${id}w)" stroke="${ol}" stroke-width="2.5"/>
@@ -2841,6 +2845,78 @@ function fishSVG(color, mood){
             : `<path d="M61 57 q12 6 6 18 q-10 -5 -6 -18z" fill="url(#${id}f)" stroke="${ol}" stroke-width="2.5" stroke-linejoin="round"/>`}
     ${blush}${eye}${mouth}${hat}${extra}${mood2}</svg>`;
 }
+/* Remy is a happy-go-lucky baby blue shark. Same box and moods as the fish. */
+function sharkSVG(c, mood, id){
+  const ol="#0E2A6B", shy=mood==="shy", happy=mood==="happy";
+  const eye = happy
+    ? `<path d="M22 37 Q30 27 38 37" fill="none" stroke="${ol}" stroke-width="3.4" stroke-linecap="round"/>`
+    : `<circle cx="30" cy="35" r="9.5" fill="#fff" stroke="${ol}" stroke-width="2.6"/>
+       <circle cx="${shy?27:31}" cy="${shy?37:36}" r="6.2" fill="${ol}"/><circle cx="${shy?28.5:32.5}" cy="${shy?37.8:36.8}" r="3.4" fill="#2A6FD6"/>
+       <circle cx="${shy?25.5:29.5}" cy="${shy?34.5:33.5}" r="2.4" fill="#fff"/><circle cx="${shy?29.5:33.5}" cy="${shy?39.5:38.5}" r="1.1" fill="#fff"/>
+       ${shy?`<path d="M21 26 Q28 23 35 27" fill="none" stroke="${ol}" stroke-width="2.4" stroke-linecap="round"/>`:""}`;
+  const teeth=(y,x0,x1)=>{ let d=""; for(let x=x0;x<x1;x+=4.5) d+=`M${x} ${y} l2.25 3.6 l2.25 -3.6 `; return `<path d="${d}" fill="#fff" stroke="${ol}" stroke-width="1.1" stroke-linejoin="round"/>`; };
+  const mouth = shy ? `<path d="M10 52 q3 -3 6 0 q3 3 6 0 q3 -3 6 0" fill="none" stroke="${ol}" stroke-width="2.6" stroke-linecap="round"/>`
+    : happy ? `<path d="M7 47 Q21 66 37 47 Z" fill="#FF6F9F" stroke="${ol}" stroke-width="2.6" stroke-linejoin="round"/><path d="M15 56 Q22 61 29 56 Q22 53 15 56Z" fill="#FF9DBF"/>${teeth(47.6,9.5,34)}`
+    : `<path d="M8 49 Q21 60 35 49 Q21 54 8 49 Z" fill="#fff" stroke="${ol}" stroke-width="2.4" stroke-linejoin="round"/>${teeth(49.6,11,31)}`;
+  const blush=`<ellipse class="blush" cx="42" cy="46" rx="5.5" ry="3.2" fill="url(#${id}bl)" opacity="${shy?0.95:0.55}"/>`;
+  const mood2 = happy ? `<g class="spark" fill="#FFD93B" stroke="${ol}" stroke-width="1.5" stroke-linejoin="round"><path d="M2 8 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M88 2 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>`
+    : shy ? `<path d="M46 20 q-6 9 0 13 q6 -4 0 -13z" fill="#bfe8ff" stroke="${ol}" stroke-width="2"/><circle cx="45" cy="28" r="1.4" fill="#fff"/>` : "";
+  return `<svg viewBox="-6 -6 134 100" aria-hidden="true">
+    <defs>
+      <radialGradient id="${id}b" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="${c.hi}"/><stop offset=".45" stop-color="${c.body}"/><stop offset="1" stop-color="${c.deep}"/></radialGradient>
+      <linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.fin}"/><stop offset="1" stop-color="${c.deep}"/></linearGradient>
+      <linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E3F4FF"/></linearGradient>
+      <radialGradient id="${id}bl"><stop offset="0" stop-color="#ff4f8b"/><stop offset="1" stop-color="#ff4f8b" stop-opacity="0"/></radialGradient>
+    </defs>
+    <path d="M94 42 Q106 30 118 6 Q114 30 108 44 Q114 58 120 78 Q104 64 94 50 Z" fill="url(#${id}f)" stroke="${ol}" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M44 20 Q52 -4 70 -4 Q62 6 66 20 Z" fill="url(#${id}f)" stroke="${ol}" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M3 44 Q6 20 44 17 Q80 15 102 42 Q84 68 44 69 Q8 69 3 44 Z" fill="url(#${id}b)" stroke="${ol}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M5 49 Q12 67 44 68 Q78 67 99 46 Q72 58 42 57 Q18 56 5 49 Z" fill="url(#${id}w)"/>
+    <path d="M3 44 Q6 20 44 17 Q80 15 102 42 Q84 68 44 69 Q8 69 3 44 Z" fill="none" stroke="${ol}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M52 64 Q46 82 62 86 Q60 74 66 66 Z" fill="url(#${id}f)" stroke="${ol}" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M56 31 q4 8 0 16 M62 30 q4 8 0 16 M68 30 q4 8 0 16" fill="none" stroke="${c.deep}" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="38" cy="23" rx="15" ry="4" fill="#fff" opacity=".6" transform="rotate(-8 38 23)"/>
+    <circle cx="70" cy="22" r="2.2" fill="#fff" opacity=".85"/>
+    <circle cx="8" cy="38" r="1.3" fill="${ol}" opacity=".5"/>
+    ${blush}${mouth}${eye}${mood2}</svg>`;
+}
+/* Denny is a cool green turtle with sunglasses. Same box and moods as the fish. */
+function turtleSVG(c, mood, id){
+  const ol="#0E2A6B", shy=mood==="shy", happy=mood==="happy";
+  const blush=`<ellipse class="blush" cx="11" cy="53" rx="5.5" ry="3.2" fill="url(#${id}bl)" opacity="${shy?0.95:0.5}"/><ellipse class="blush" cx="35" cy="54" rx="5" ry="3" fill="url(#${id}bl)" opacity="${shy?0.85:0.45}"/>`;
+  const mouth = shy ? `<path d="M13 56 q3 -3 6 0 q3 3 6 0 q3 -3 6 0" fill="none" stroke="${ol}" stroke-width="2.6" stroke-linecap="round"/>`
+    : happy ? `<path d="M11 52 Q22 66 34 52 Z" fill="#fff" stroke="${ol}" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 55 H31" stroke="${ol}" stroke-width="1.4"/>`
+    : `<path d="M13 55 Q22 59 32 52" fill="none" stroke="${ol}" stroke-width="2.8" stroke-linecap="round"/>`;
+  const glasses = `<g transform="${shy?"translate(0 3) rotate(-7 22 40)":""}">
+      <g stroke="${ol}" stroke-width="2.2" stroke-linejoin="round"><rect x="5" y="34" width="15" height="10" rx="4.5" fill="url(#${id}sh)"/><rect x="24" y="34" width="15" height="10" rx="4.5" fill="url(#${id}sh)"/><path d="M20 38 h4 M39 38 l5 -2" fill="none"/></g>
+      <path d="M7.5 36.5 l6 0 M26.5 36.5 l6 0" stroke="#7fe0ff" stroke-width="2" stroke-linecap="round"/><path d="M9 41 l3 0 M28 41 l3 0" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".5"/></g>`;
+  const mood2 = happy ? `<g class="spark" fill="#FFD93B" stroke="${ol}" stroke-width="1.5" stroke-linejoin="round"><path d="M2 12 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M110 2 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>`
+    : shy ? `<path d="M44 18 q-6 9 0 13 q6 -4 0 -13z" fill="#bfe8ff" stroke="${ol}" stroke-width="2"/><circle cx="43" cy="26" r="1.4" fill="#fff"/>` : "";
+  const leg=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="9" ry="6.5" transform="rotate(${r} ${x} ${y})" fill="url(#${id}s)" stroke="${ol}" stroke-width="2.6"/>`;
+  return `<svg viewBox="-6 -6 134 100" aria-hidden="true">
+    <defs>
+      <radialGradient id="${id}b" cx="40%" cy="25%" r="85%"><stop offset="0" stop-color="${c.body}"/><stop offset=".6" stop-color="${c.fin}"/><stop offset="1" stop-color="${c.deep}"/></radialGradient>
+      <radialGradient id="${id}s" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${c.hi}"/><stop offset=".55" stop-color="#8CF0A6"/><stop offset="1" stop-color="${c.fin}"/></radialGradient>
+      <radialGradient id="${id}p" cx="45%" cy="35%" r="75%"><stop offset="0" stop-color="#9DF7B5"/><stop offset="1" stop-color="${c.body}"/></radialGradient>
+      <radialGradient id="${id}bl"><stop offset="0" stop-color="#ff4f8b"/><stop offset="1" stop-color="#ff4f8b" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${id}sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3170"/><stop offset="1" stop-color="#0D0A26"/></linearGradient>
+      <linearGradient id="${id}y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3A8"/><stop offset="1" stop-color="#F2C94C"/></linearGradient>
+    </defs>
+    <path d="M104 58 L118 62 L104 66 Z" fill="url(#${id}s)" stroke="${ol}" stroke-width="2.6" stroke-linejoin="round"/>
+    ${leg(94,72,20)}${leg(46,74,-20)}
+    <ellipse cx="40" cy="54" rx="12" ry="9" fill="url(#${id}s)" stroke="${ol}" stroke-width="2.6"/>
+    <path d="M28 62 Q28 14 68 12 Q106 14 106 62 Z" fill="url(#${id}b)" stroke="${ol}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M58 25 L78 25 L86 37 L78 49 L58 49 L50 37 Z" fill="url(#${id}p)" stroke="${c.deep}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M58 25 L52 15 M78 25 L84 15 M86 37 L103 40 M78 49 L86 60 M58 49 L50 60 M50 37 L31 40" stroke="${c.deep}" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    <ellipse cx="58" cy="20" rx="13" ry="4" fill="#fff" opacity=".55" transform="rotate(-8 58 20)"/>
+    <circle cx="76" cy="18" r="2.2" fill="#fff" opacity=".85"/>
+    <path d="M25 59 Q67 72 109 59 L107 66 Q67 80 27 66 Z" fill="url(#${id}y)" stroke="${ol}" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M45 66 l1 7 M67 70 l0 7 M89 66 l-1 7" stroke="${ol}" stroke-width="1.6" opacity=".35" stroke-linecap="round"/>
+    <circle cx="22" cy="44" r="19" fill="url(#${id}s)" stroke="${ol}" stroke-width="3"/>
+    <ellipse cx="17" cy="31" rx="7" ry="3" fill="#fff" opacity=".6" transform="rotate(-20 17 31)"/>
+    <circle cx="9" cy="47" r="1.3" fill="${ol}" opacity=".6"/>
+    ${blush}${mouth}${glasses}${mood2}</svg>`;
+}
 function fishEl(color, mood, size, cls){
   const el=h("span",{class:"fish "+(mood||"idle")+(cls?" "+cls:""),style:`width:${size}px;height:${Math.round(size*0.75)}px`,"aria-hidden":"true"});
   el.innerHTML=fishSVG(color,mood); return el;
@@ -2890,7 +2966,7 @@ document.addEventListener("keydown",e=>{
 /* ---------------- Talking fish: Jenny, Denny, and Remy comment out loud ---------------- */
 const FISH_LINES={
   pink:{happy:["Not bad, chérie!","Ooh là là! Magnifique!","Très bien, darling!","Bravo, chérie! You know them!"],
-        shy:["Nice try, darling!","Oh non! Not quite, darling.","Mon dieu! So close!","Pfff. Next time, chérie."],
+        shy:["Nice try, darling!","Oh non! Not quite, darling.","Oh là là, so close!","Pfff. Next time, chérie."],
         lead:n=>[`Bravo, ${n}! You are on top!`,`Ooh là là, ${n} is winning!`],
         tie:["Ooh, a tie at the top! Très dramatique!"]},
   green:{happy:["Not bad. Not bad at all.","Nice. Real nice.","Boom. Nailed it.","That's how it's done."],
