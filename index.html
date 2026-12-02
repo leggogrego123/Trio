@@ -329,7 +329,10 @@ details.card[open] summary{margin-bottom:14px}
 .pause-card{width:min(420px,100%);background:var(--surface);border:2px solid var(--sun);border-radius:24px;padding:22px;text-align:center}
 .pause-title{font-family:var(--slab);font-size:44px;color:var(--sun)}
 .game-clock{position:absolute;top:calc(var(--u)*1.2);left:calc(var(--u)*1.6);z-index:5;font-family:var(--slab);font-size:calc(var(--u)*2.8);line-height:1;color:#fff;background:rgba(8,20,52,.7);border:2px solid var(--green);border-radius:999px;padding:calc(var(--u)*.6) calc(var(--u)*1.4)}
-.game-clock.low{border-color:var(--pink);color:var(--pink)}
+.game-clock{transition:font-size .5s cubic-bezier(.3,1.4,.6,1),padding .5s}
+.game-clock.min1{font-size:calc(var(--u)*4.2);border-color:var(--sun);color:var(--sun);border-width:3px}
+.game-clock.low{font-size:calc(var(--u)*5.6);border-color:var(--pink);color:var(--pink);border-width:4px;box-shadow:0 0 calc(var(--u)*2) rgba(255,95,176,.6);animation:clockthrob 1s ease-in-out infinite}
+@keyframes clockthrob{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .game-clock.done{border-color:var(--sun);color:var(--sun)}
 .stage.has-clock .vote-head{padding-left:calc(var(--u)*14)}
 .stage:not(.sideways).has-clock .game-clock{top:calc(var(--u)*1.2 + env(safe-area-inset-top,0px))}
@@ -445,11 +448,11 @@ details.card[open] summary{margin-bottom:14px}
 
 /* Full-width instruction banner + big countdown */
 .ins-banner{flex:none;position:relative;z-index:2;width:100%;display:flex;align-items:center;justify-content:center;
-  padding:calc(var(--u)*.8) calc(var(--u)*12) calc(var(--u)*.8);text-align:center;overflow:hidden;
+  padding:calc(var(--u)*1.5) calc(var(--u)*12) calc(var(--u)*1.5);min-height:calc(var(--u)*13);text-align:center;overflow:hidden;
   background:linear-gradient(90deg,rgba(255,95,176,.15),rgba(255,95,176,.6) 22%,rgba(255,217,59,.55) 50%,rgba(54,179,255,.6) 78%,rgba(54,179,255,.15));
-  box-shadow:0 0 calc(var(--u)*3) rgba(255,217,59,.45);padding-bottom:calc(var(--u)*.8 + env(safe-area-inset-bottom,0px));animation:bannerin .7s ease-out both, bannerglow 1.4s ease-in-out .7s infinite alternate}
+  box-shadow:0 0 calc(var(--u)*3) rgba(255,217,59,.45);padding-bottom:calc(var(--u)*1.5 + env(safe-area-inset-bottom,0px));animation:bannerin .7s ease-out both, bannerglow 1.4s ease-in-out .7s infinite alternate}
 .ins-banner::before{content:"";position:absolute;inset:-40% -10%;background:radial-gradient(ellipse at center,rgba(255,255,255,.35),rgba(255,255,255,0) 60%);animation:bannersweep 2.6s ease-in-out infinite;pointer-events:none}
-.ins-text{position:relative;width:100%;transform-origin:center;font-family:var(--slab);font-size:calc(var(--u)*5.6);line-height:1.08;text-transform:uppercase;color:#fff;
+.ins-text{position:relative;width:100%;transform-origin:center;font-family:var(--slab);font-size:calc(var(--u)*7.6);line-height:1.08;text-transform:uppercase;color:#fff;
   text-shadow:0 0 calc(var(--u)*1.6) rgba(255,217,59,.85),0 calc(var(--u)*.45) 0 rgba(14,42,107,.55);animation:pop .55s cubic-bezier(.3,1.5,.6,1) .1s both, inspulse 2.4s ease-in-out .7s infinite}
 @keyframes inspulse{0%,100%{transform:scale(.94)}50%{transform:scale(1.04)}}
 .ins-text .line{white-space:normal}
@@ -466,10 +469,38 @@ details.card[open] summary{margin-bottom:14px}
 .bigcount.tick{animation:bigtick 1s ease-out both}
 .bigcount.low{color:var(--pink);text-shadow:0 0 calc(var(--u)*5) rgba(255,95,176,.95)}
 @keyframes bigtick{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}25%{opacity:.62;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
-.stage.has-clock .vote-head{padding-left:calc(var(--u)*2.2)}
+.stage.has-clock .vote-head{padding-left:calc(var(--u)*14)}
+.stage.has-clock.clk1 .vote-head{padding-left:calc(var(--u)*19);padding-right:calc(var(--u)*6)}
+.stage.has-clock.clk2 .vote-head{padding-left:calc(var(--u)*24);padding-right:calc(var(--u)*6)}
 .stage.has-clock .ins-banner{padding-left:calc(var(--u)*12)}
 
 @media (prefers-reduced-motion: reduce){ .ins-banner,.ins-banner::before,.ins-text{animation:none} .bigcount.tick{animation:none;opacity:.5} }
+/* v11: big instructions on top, compact question line on the bottom */
+.bigcount:empty{display:none}
+.stage.vote .ins-banner{order:-1;padding-top:calc(var(--u)*1.3);padding-bottom:calc(var(--u)*1.3);padding-left:calc(var(--u)*13);padding-right:calc(var(--u)*13)}
+.stage.vote:not(.sideways) .ins-banner{padding-top:calc(var(--u)*1.3 + env(safe-area-inset-top,0px))}
+.stage.vote.has-clock.clk1 .ins-banner{padding-left:calc(var(--u)*18)}
+.stage.vote.has-clock.clk2 .ins-banner{padding-left:calc(var(--u)*23)}
+.stage.vote .vote-head,.stage.vote.has-clock .vote-head,.stage.vote.has-clock.clk1 .vote-head,.stage.vote.has-clock.clk2 .vote-head{order:2;min-height:0;gap:calc(var(--u)*1.4);justify-content:center;
+  padding:calc(var(--u)*.7) 112px calc(var(--u)*.7 + env(safe-area-inset-bottom,0px));background:rgba(8,20,52,.6)}
+.stage.vote.sideways .vote-head{padding-bottom:calc(var(--u)*.7)}
+body:has(.music-hint:not([hidden])) .stage.vote:not(.sideways) .vote-head{padding-right:270px}
+.stage.vote .vh-text{flex:0 1 auto;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:calc(var(--u)*1.6);row-gap:2px;text-align:center}
+.stage.vote .vote-head .vh-q,.stage.vote:has(.ins-banner) .vote-head .vh-q{font-size:calc(var(--u)*3.1)}
+.stage.vote .vh-meta{font-size:calc(var(--u)*2)}
+.stage.vote .vh-sub{font-size:calc(var(--u)*2.2)}
+.stage.vote .kbd-hint{font-size:calc(var(--u)*1.7)}
+@media (hover:hover) and (pointer:fine){ .stage.vote .kbd-hint{display:inline} }
+.stage.vote .vote-head > .count{position:absolute;top:calc(var(--u)*1.4);right:calc(var(--u)*1.6);z-index:5;width:calc(var(--u)*9.5);height:calc(var(--u)*9.5);background:rgba(8,20,52,.7);border-radius:50%}
+.stage.vote:not(.sideways) .vote-head > .count{top:calc(var(--u)*1.4 + env(safe-area-inset-top,0px))}
+.stage.vote .vote-head > .count .num{font-size:calc(var(--u)*4.6)}
+.stage.vote .vote-head .who-badge{flex-direction:row;max-width:none;gap:calc(var(--u)*1)}
+.stage.vote .vote-head .who-badge .wb-name{font-size:calc(var(--u)*2.8)}
+.stage.vote .vote-head .stagebtn{padding:calc(var(--u)*.6) calc(var(--u)*1.6);font-size:calc(var(--u)*2)}
+body:has(.stage.vote:not(.sideways)) .music-hint{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:auto;right:12px;transform:none;padding:6px 12px;font-size:13px}
+.about-sum{font-weight:900;font-size:calc(var(--u)*2.6)}
+.about-sum .rv-list{justify-content:center;margin-top:6px}
+
 
 /* Settings sheet */
 .settings{position:fixed;inset:0;z-index:40;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
@@ -672,7 +703,7 @@ const TAX = [
   {id:"magicfolk",label:"Magical people",t:[["Magical lady","🧚‍♀️ Fairy","🧜‍♀️ Mermaid","🎶 Siren"],["Magical guy","🐴 Centaur","🧞‍♂️ Genie","🧙‍♂️ Wizard"],["Magic power","🔮 Seeing the future","🧪 Potion making","🪄 Spell casting"]]}]},
  {id:"famous",label:"Famous people",subs:[
   {id:"athletes",label:"Athletes",t:[["Basketball legend","🐐 Michael Jordan","👑 LeBron James","🐍 Kobe Bryant"],["Football star","🏈 Tom Brady","🏹 Patrick Mahomes","💪 Travis Kelce"],["Soccer star","⚽ Lionel Messi","🦵 Cristiano Ronaldo","🇧🇷 Neymar"],["Tennis champ","🎾 Serena Williams","🏆 Roger Federer","🔥 Rafael Nadal"],["Olympic legend","🏊 Michael Phelps","🤸 Simone Biles","⚡ Usain Bolt"],["Baseball star","⚾ Babe Ruth","🌟 Shohei Ohtani","🗽 Derek Jeter"],["Women’s sports star","🏀 Caitlin Clark","🥅 Alex Morgan","🏃‍♀️ Allyson Felix"]]},
-  {id:"celebs",label:"Celebrities",t:[["TV host","🛋️ Oprah Winfrey","🎤 Jimmy Fallon","💃 Ellen DeGeneres"],["Famous chef","🔥 Gordon Ramsay","🍝 Rachael Ray","🧈 Paula Deen"],["Inventor","💡 Thomas Edison","⚡ Nikola Tesla","✈️ The Wright brothers"],["Space hero","🚀 Neil Armstrong","👩‍🚀 Sally Ride","🛰️ John Glenn"],["Kids’ TV favorite","🧶 Mister Rogers","🔬 Bill Nye","🎨 Bob Ross"],["Internet star","💸 MrBeast","🎮 Markiplier","🎯 Dude Perfect"]]},
+  {id:"celebs",label:"Celebrities",t:[["TV host","🛋️ Oprah Winfrey","🎤 Jimmy Fallon","💃 Ellen DeGeneres"],["Famous chef","🔥 Gordon Ramsay","🍝 Rachael Ray","🏡 Martha Stewart"],["Inventor","💡 Thomas Edison","⚡ Nikola Tesla","✈️ The Wright brothers"],["Space hero","🚀 Neil Armstrong","👩‍🚀 Sally Ride","🛰️ John Glenn"],["Kids’ TV favorite","🧶 Mister Rogers","🔬 Bill Nye","🎨 Bob Ross"],["Internet star","💸 MrBeast","🎮 Markiplier","🎯 Dude Perfect"]]},
   {id:"singers",label:"Singers",t:[["Pop star","🎤 Taylor Swift","🐝 Beyoncé","💜 Olivia Rodrigo"],["Male singer","🎵 Ed Sheeran","🕺 Bruno Mars","🎹 Justin Bieber"],["King or queen of music","🧤 Michael Jackson","🕶️ Elvis Presley","👗 Madonna"],["Country singer","🤠 Garth Brooks","🦋 Dolly Parton","🎸 Carrie Underwood"],["Rapper","🎙️ Drake","🔥 Eminem","🏙️ Jay-Z"],["Christian artist","🙌 Lauren Daigle","🎶 TobyMac","⛪ Chris Tomlin"],["Legendary voice","🎤 Whitney Houston","🎹 Adele","🎷 Frank Sinatra"]]},
   {id:"bands",label:"Bands",t:[["Classic band","🪲 The Beatles","👅 The Rolling Stones","👑 Queen"],["Boy band","🎤 *NSYNC","💙 Backstreet Boys","🇬🇧 One Direction"],["K-pop group","💜 BTS","🖤 BLACKPINK","🌟 TWICE"],["Rock band","🔊 AC/DC","🌌 Coldplay","🦖 Imagine Dragons"],["Country group","🎻 Rascal Flatts","🌙 Lady A","🛻 Florida Georgia Line"],["Pop group","💃 ABBA","🌶️ Spice Girls","🎙️ Maroon 5"]]}]},
  {id:"vehicles",label:"Cars & vehicles",subs:[
@@ -754,7 +785,7 @@ Object.assign(PICS, {"coke": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDov
 function picKey(t){ return String(t||"").toLowerCase().replace(/[^a-z]/g,""); }
 function picFor(text, custom){ if (custom) return "/_blob/"+custom; const k=PIC_KEYS[picKey(text)]; return k?PICS[k]:null; }
 /* ---------------- Constants & state ---------------- */
-const TARGET = 5, LENGTHS=[[3,"Lightning"],[5,"Normal"],[7,"Long"]], PICK_MS = 25000, GUESS_MS = 12000, SPOT_MS = 5000, INTRO_MS = 5000, RESULT_MS = 4200, SKIP_MS = 2800, GRACE = 1100;
+const TARGET = 5, LENGTHS=[[3,"Lightning"],[5,"Normal"],[7,"Long"]], PICK_MS = 12000, GUESS_MS = 12000, SPOT_MS = 5000, INTRO_MS = 5000, RESULT_MS = 4200, SKIP_MS = 2800, GRACE = 1100;
 const BOARD_MS = 4500;
 const DUR = {frintro:INTRO_MS, frwrite:60000+GRACE, frguess:GUESS_MS+GRACE, frresult:RESULT_MS, frskip:SKIP_MS, intro:INTRO_MS, pick:PICK_MS+GRACE, spot:SPOT_MS, guess:GUESS_MS+GRACE, result:RESULT_MS, board:BOARD_MS, skip:SKIP_MS};
 const S = { db:null, user:null, me:null, myName:"", code:null, game:null, players:{}, trios:[], profiles:{},
@@ -772,7 +803,7 @@ function sizeStage(el){
   r.setProperty("--stageW", d.sw+"px"); r.setProperty("--stageH", d.sh+"px");
   const u=Math.max(5.2, Math.min(d.sw/120, d.sh/62));
   r.setProperty("--u", u.toFixed(2)+"px");
-  const head=u*11+u*2.8+u*7, avail=d.sh-head;
+  const head=u*9+u*19, avail=d.sh-head;
   r.setProperty("--disc", Math.max(70, Math.min(d.sw*0.25, avail*0.58)).toFixed(0)+"px");
   r.setProperty("--lbl", Math.max(15, Math.min(d.sw*0.046, avail*0.11)).toFixed(0)+"px");
   document.querySelectorAll(".stage").forEach(s=>s.classList.toggle("sideways",d.side));
@@ -967,9 +998,15 @@ function writeGame(changes){ const next=Object.assign({}, JSON.parse(JSON.string
 function trioPayload(t){ return {id:t.id,catName:t.catName||null,cat:t.kind==="ask"?"ask":t.cat,q:t.q,opts:t.opts.slice(0,3),about:t.about||null,by:t.by||null,sub:t.sub||null,imgs:Array.isArray(t.imgs)?t.imgs.slice(0,3):null}; }
 function groupKey(t){ return t.sub || ("custom/"+(t.catName||t.cat||"misc")); }
 /* Three trios from one subtopic, preferring ones not played yet. */
-/* Each guess round, every player guesses a different person's pick, so nobody waits. */
-function buildAssign(ids, pickers, fixed){
-  if (fixed){ const a={}; ids.forEach(u=>{ if(u!==fixed) a[u]=fixed; }); return Object.keys(a).length?[a]:[]; }
+/* One guess round per question: everyone guesses the SAME person's pick. */
+function buildAssign(ids, pickers, fixed, turns){
+  let subj=fixed||null;
+  if (!subj){ const cand=pickers.filter(u=>ids.includes(u)); if(!cand.length || ids.length<2) return [];
+    const cnt={}; (turns||[]).forEach(t=>{ cnt[t.subject]=(cnt[t.subject]||0)+1; });
+    const last=(turns||[]).length?turns[turns.length-1].subject:null;
+    let pool=cand.length>1?cand.filter(u=>u!==last):cand; const min=Math.min(...pool.map(u=>cnt[u]||0)); pool=pool.filter(u=>(cnt[u]||0)===min);
+    subj=pool[Math.floor(Math.random()*pool.length)]; }
+  const a={}; ids.forEach(u=>{ if(u!==subj) a[u]=subj; }); return Object.keys(a).length?[a]:[];
   const R=Math.min(3, ids.length-1), rounds=[], had={};
   for (let q=0;q<R;q++){
     const a={}, load={}; let any=false;
@@ -1054,7 +1091,7 @@ async function hostAdvanceInner(){
     const rounds=(g.rounds||[]).concat(Object.keys(picks).length?[{n:r.n*10+k, label:`Question ${r.n}`, trio:r.set[k], picks}]:[]);
     if (k+1<r.set.length){ r.k=k+1; r.trio=r.set[r.k]; r.startedAt=Date.now(); return await writeGame({round:r, rounds}); }
     const pickers=ids.filter(u=>(!r.fixed || u===r.fixed) && vote(u,pk)!==undefined);
-    const assign=buildAssign(ids, pickers, r.fixed);
+    const assign=buildAssign(ids, pickers, r.fixed, g.turns);
     if (ids.length<2 || !assign.length){ r.phase="skip"; r.startedAt=Date.now(); return await writeGame({round:r, rounds}); }
     r.assign=assign; r.queue=assign.map((_,i)=>i); r.qks=assign.map(()=>0); r.qi=0; r.subject=null; r.trio=r.set[0]; r.phase="guess"; r.startedAt=Date.now();
     return await writeGame({round:r, rounds});
@@ -1193,9 +1230,9 @@ function homeScreen(offline){
         h("p",null, isiOS ? "On iPhone or iPad: tap the Share button in Safari, then Add to Home Screen." : "Add TRIO to your home screen or computer so it opens like an app, with its own icon."),
         installBtn, !isiOS ? h("p",null,"No button? Open your browser menu and choose Install app or Add to Home screen.") : null); })(),
     h("div",{class:"card stack small muted"},h("h3",null,"How to play"),
-      h("p",null,"Everyone gets 25 seconds to pick their own favorite. Then everyone gets 12 seconds to guess a different person’s pick, at the same time. Right away you’ll see green for a right guess (+1 point) or red for a miss."),
+      h("p",null,"Everyone gets 12 seconds (or less, once everyone’s answered) to pick their own favorite. Then everyone gets 12 seconds to guess the SAME person’s pick, at the same time. Right away you’ll see green for a right guess (+1 point) or red for a miss."),
       h("p",null,"No favorite? No problem! Just skip it. Nobody gets a question about you that round, and you can still guess everyone else’s picks."),
-      h("p",null,"Every question comes from a new topic. Everyone picks, then everyone guesses a different person’s pick at the same time, up to 3 times, and a scoreboard shows after every guess. Every 5th question is a free response (1 minute to write), and questions 7, 14, and 21 are photo rounds (30 seconds to pick a photo), in games of 3 or more. Games last 3, 5, or 7 minutes, and the most points when time runs out wins. Up to 25 players."))
+      h("p",null,"Every question comes from a new topic. Everyone picks, then everyone guesses the SAME person’s pick at the same time, and a scoreboard shows after every guess. Every 5th question is a free response (1 minute to write), and questions 7, 14, and 21 are photo rounds (30 seconds to pick a photo), in games of 3 or more. Games last 3, 5, or 7 minutes, and the most points when time runs out wins. Up to 25 players."))
   );
 }
 
@@ -1432,7 +1469,7 @@ function timerEl(ms,keyOverride){
     const left=Math.max(0, ms-(Date.now()-start-(pausedTotal()-p0)));
     arc.style.strokeDashoffset=String(283*(1-left/ms));
     const sec=Math.ceil(left/1000); num.textContent=sec;
-    if (sec!==lastSec && sec>0){ lastSec=sec; big.textContent=sec; big.classList.toggle("low",sec<=3); big.classList.remove("tick"); void big.offsetWidth; big.classList.add("tick"); }
+    if (sec!==lastSec && sec>0 && sec<=3){ lastSec=sec; big.textContent=sec; big.classList.toggle("low",sec<=3); big.classList.remove("tick"); void big.offsetWidth; big.classList.add("tick"); }
     el.classList.toggle("low", left<=3000 && left>0);
     if (left<=0){ el.dispatchEvent(new CustomEvent("timeup")); return; }
     requestAnimationFrame(tick);
@@ -1491,8 +1528,8 @@ function waitLayer(cols, what, verb){
 }
 function fitBanner(root){
   const b=root.querySelector(".ins-text"); if(!b) return;
-  let sz=Math.round(lU()*5.6); const min=Math.round(lU()*2.6);
-  const fits=()=>b.scrollWidth<=b.clientWidth+1 && b.scrollHeight<=sz*1.08+sz*0.62+8;
+  let sz=Math.round(lU()*7.6); const min=Math.round(lU()*3.2);
+  const fits=()=>b.scrollWidth<=b.clientWidth+1 && b.scrollHeight<=sz*1.08*2+sz*0.62+8;
   b.style.fontSize=sz+"px"; while(sz>min && !fits()){ sz--; b.style.fontSize=sz+"px"; }
 }
 function insPick(extra){ return [h("span",{class:"line"},"PICK ",h("span",{class:"hl"},"YOUR FAVORITE")," OF THE FOLLOWING 3!"),h("span",{class:"hide"},extra||"🙈 Hide your screen!")]; }
@@ -1551,7 +1588,7 @@ function voteScreen(o){
   const banner = o.ins ? h("div",{class:"ins-banner"},h("div",{class:"ins-text"},o.ins)) : null;
   const vEl = stageEl("vote",
     h("div",{class:"vote-head"},
-      o.subjectEl ? whoBadge(o.subjectEl(Math.round(u*11)), o.subjectName) : o.subject?whoBadge(avatar(o.subject,Math.round(u*11)), o.subjectName||nameOf(o.subject)):null,
+      o.subjectEl ? whoBadge(o.subjectEl(Math.round(u*6)), o.subjectName) : o.subject?whoBadge(avatar(o.subject,Math.round(u*6)), o.subjectName||nameOf(o.subject)):null,
       h("div",{class:"vh-text"},h("div",{class:"vh-meta"},o.meta),h("div",{class:"vh-q"},o.title),o.sub?h("div",{class:"vh-sub"},o.sub):null, (!o.disabled && (o.kind||o.onPick))?h("div",{class:"kbd-hint"},"⌨️ On a computer, press 1, 2, or 3"):null, o.local?null:hostStaleLink()),
       o.extra||null,
       t),
@@ -1611,9 +1648,9 @@ function roundScreen(){
   else if (r.phase==="guess"){
     const a=(r.assign||[])[r.qi||0]||{}, t=a[me];
     const aboutMe=Object.keys(a).filter(u=>a[u]===me), nG=(r.assign||[]).length;
-    const sub2=[aboutMe.length?(aboutMe.length===1?`${nameOf(aboutMe[0])} is guessing yours!`:`${aboutMe.length} people are guessing yours!`):null].filter(Boolean).join(" ");
+    const sub2=[aboutMe.length?(aboutMe.length===1?`${nameOf(aboutMe[0])} is guessing yours!`:`Everyone is guessing YOUR favorite!`):null].filter(Boolean).join(" ");
     if (t && inGame) root.append(voteScreen({meta:metaTxt,title:r.trio.q,ins:insGuess(nameOf(t)),sub:sub2||null,opts:r.trio.opts,imgs:r.trio.imgs,kind:"g",subject:t,ms:GUESS_MS}));
-    else root.append(voteScreen({meta:metaTxt,title:r.trio.q,sub:"Everyone else is guessing. Sit tight!",opts:r.trio.opts,imgs:r.trio.imgs,disabled:true,highlight:myVote("p"),label:"Your pick",ms:GUESS_MS}));
+    else root.append(voteScreen({meta:metaTxt,title:r.trio.q,ins:aboutMe.length?["EVERYONE IS GUESSING ",h("span",{class:"hl"},"YOUR FAVORITE"),"!"]:null,sub:aboutMe.length?"Sit tight and see who knows you best!":"Everyone else is guessing. Sit tight!",opts:r.trio.opts,imgs:r.trio.imgs,disabled:true,highlight:myVote("p"),label:"Your pick",ms:GUESS_MS}));
   }
   else if (r.phase==="result"){
     const res=r.res||{}, mine=res[me], aboutMe=Object.keys(res).filter(u=>res[u].t===me), txt=i=>i!=null?splitOpt(r.trio.opts[i]).text:null;
@@ -1633,7 +1670,8 @@ function roundScreen(){
     root.append(stageEl("result "+cls,
       mine ? cornerFish(cls==="good"?"happy":"shy") : null,
       pic, h("div",{class:"big small"},big), scored?h("div",{class:"plus"},"+1 point"):null, line?h("div",{class:"ans"},line):null,
-      about.length?h("div",{class:"about-me"},h("div",{class:"ans",style:"font-weight:900"},"Guesses about you:"),h("div",{class:"rv-list"},about)):null,
+      about.length>4 ? h("div",{class:"about-me about-sum"},(()=>{ const ok=aboutMe.filter(u=>res[u].ok); return [h("div",{class:"ans",style:"font-weight:900"},`${ok.length} of ${aboutMe.length} guessed your favorite right!`), ok.length?h("div",{class:"rv-list"},ok.slice(0,12).map(u=>h("div",{class:"rv ok"},avatar(u,28),nameOf(u))).concat(ok.length>12?[h("div",{class:"rv ok"},`+${ok.length-12} more`)]:[])):null]; })())
+      : about.length?h("div",{class:"about-me"},h("div",{class:"ans",style:"font-weight:900"},"Guesses about you:"),h("div",{class:"rv-list"},about)):null,
       r.winner?h("div",{class:"ans",style:"font-weight:800;margin-top:6px"},`${r.winner===me?"You win":nameOf(r.winner)+" wins"}!`):
       g.sd?h("div",{class:"ans",style:"font-weight:800;margin-top:6px"},"Sudden death continues"):null));
   }
@@ -1842,7 +1880,7 @@ function localPickVote(pid,k){
 function localAfterPicks(){
   const r=P.round, multi=r.set.length>1;
   r.set.forEach((t,k)=>{ if (Object.keys(r.picks[k]).length) P.rounds.push({n:P.n*10+k, label:`Question ${P.n}`, trio:{q:t.q,opts:t.opts,cat:t.cat,sub:t.sub}, picks:Object.assign({},r.picks[k])}); });
-  r.subjects=fairSubjects(r.order.filter(u=>r.set.some((_,k)=>r.picks[k][u]!==undefined)), P.spot, 3); r.si=0;
+  r.subjects=fairSubjects(r.order.filter(u=>r.set.some((_,k)=>r.picks[k][u]!==undefined)), P.spot, 1); r.si=0;
   r.subjects.forEach(u=>P.spot[u]=(P.spot[u]||0)+1);
   if (!r.subjects.length){
     sizeStage();
@@ -2069,7 +2107,7 @@ function gameActive(){ return S.local ? !!P.inGame : !!(S.game && S.game.status=
 function clockEl(){ return h("div",{class:"game-clock",role:"timer","aria-label":"Game time left"},"⏱ ",h("span",null,fmtClock(clockLeft()))); }
 setInterval(()=>{
   const left=clockLeft(), txt=fmtClock(left);
-  document.querySelectorAll(".game-clock").forEach(c=>{ const sp=c.querySelector("span"); if(sp && sp.textContent!==txt) sp.textContent=txt; c.classList.toggle("low",left<=30000); c.classList.toggle("done",left<=0); });
+  document.querySelectorAll(".game-clock").forEach(c=>{ const sp=c.querySelector("span"); if(sp && sp.textContent!==txt) sp.textContent=txt; c.classList.toggle("min1",left<=60000 && left>30000); c.classList.toggle("low",left<=30000 && left>0); c.classList.toggle("done",left<=0); const st=c.closest(".stage"); if(st){ const was=st.className; st.classList.toggle("clk1",left<=60000 && left>30000); st.classList.toggle("clk2",left<=30000); if(st.className!==was) fitBanner(st); } });
   if (S.local && P.inGame && !PZ.on && left<=0 && !P.ending){ P.ending=true; localOverview(true); }
 }, 250);
 
@@ -2899,7 +2937,7 @@ function fishTalk(holder, color, text, delay){
     if (!holder.isConnected) return;
     const b=h("div",{class:"say say-"+color,role:"status"},text);
     holder.append(b);
-    Voice.say(color, text, ()=>setTimeout(()=>{ b.classList.add("bye"); setTimeout(()=>b.remove(),400); },700));
+    setTimeout(()=>{ b.classList.add("bye"); setTimeout(()=>b.remove(),400); },2800);
   }, delay||0);
 }
 </script>
