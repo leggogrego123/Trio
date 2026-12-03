@@ -527,6 +527,20 @@ body:has(.stage.vote) .music-hint{display:none}
 .cmd-intro .ci-word{text-shadow:var(--insOutline),0 calc(var(--u)*.7) 0 #081A4A}
 .cmd-intro .ci-small{text-shadow:0 2px 0 #081A4A}
 .stage.vote .vote-head .vh-q{text-shadow:calc(var(--u)*0.280) calc(var(--u)*0.000) 0 #081A4A,calc(var(--u)*-0.280) calc(var(--u)*0.000) 0 #081A4A,calc(var(--u)*0.000) calc(var(--u)*0.280) 0 #081A4A,calc(var(--u)*0.000) calc(var(--u)*-0.280) 0 #081A4A,calc(var(--u)*0.202) calc(var(--u)*0.202) 0 #081A4A,calc(var(--u)*-0.202) calc(var(--u)*0.202) 0 #081A4A,calc(var(--u)*0.202) calc(var(--u)*-0.202) 0 #081A4A,calc(var(--u)*-0.202) calc(var(--u)*-0.202) 0 #081A4A,calc(var(--u)*0.112) calc(var(--u)*0.258) 0 #081A4A,calc(var(--u)*-0.112) calc(var(--u)*0.258) 0 #081A4A,calc(var(--u)*0.258) calc(var(--u)*0.112) 0 #081A4A,calc(var(--u)*-0.258) calc(var(--u)*0.112) 0 #081A4A,calc(var(--u)*0.112) calc(var(--u)*-0.258) 0 #081A4A,calc(var(--u)*-0.112) calc(var(--u)*-0.258) 0 #081A4A,calc(var(--u)*0.258) calc(var(--u)*-0.112) 0 #081A4A,calc(var(--u)*-0.258) calc(var(--u)*-0.112) 0 #081A4A,0 calc(var(--u)*.5) 0 #081A4A}
+.game-clock .gc-code{display:block;font-family:Nunito,system-ui,sans-serif;font-size:calc(var(--u)*1.45);font-weight:800;letter-spacing:.05em;text-align:center;line-height:1.15;margin-top:2px;color:#cfe0ff}
+.game-clock .gc-code b{color:#fff;font-weight:900;letter-spacing:.12em}
+.game-clock.min1 .gc-code,.game-clock.low .gc-code{font-size:calc(var(--u)*1.45)}
+.sd-banner{background:var(--pink);color:#fff;font-weight:900}
+.sd-flash{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:20px;
+  background:radial-gradient(ellipse at center,#C2186F 0%,#6B0F57 45%,#0B1E52 100%);color:#fff;animation:sdin .45s cubic-bezier(.3,1.5,.5,1) both;transition:opacity .45s}
+.sd-flash.bye{opacity:0}
+.sd-flash .sd-bolt{font-size:min(22vw,22vh);line-height:1;animation:sdbolt .5s ease-in-out infinite alternate}
+.sd-flash .sd-title{font-family:var(--slab);font-size:min(7vw,8vh);line-height:1.05;text-shadow:var(--insOutline),0 6px 0 #081A4A}
+.sd-flash .sd-title.big{font-size:min(12vw,13vh);color:var(--sun)}
+.sd-flash .sd-names{font-weight:900;font-size:min(5vw,5.5vh);margin-top:6px}
+.sd-flash .sd-rule{font-weight:800;font-size:min(3.6vw,4vh);opacity:.9}
+@keyframes sdin{from{transform:scale(1.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes sdbolt{from{transform:rotate(-8deg) scale(1)}to{transform:rotate(8deg) scale(1.1)}}
 .about-sum{font-weight:900;font-size:calc(var(--u)*2.6)}
 .about-sum .rv-list{justify-content:center;margin-top:6px}
 
@@ -586,6 +600,7 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window
     if (!m) return;
     if (m.t==="res"){ const p=pending.get(m.rid); if(!p) return; pending.delete(m.rid); m.ok?p.res(m):p.rej(Object.assign(new Error(m.error&&m.error.message||"Request failed"),{code:m.error&&m.error.code})); }
     else if (m.t==="snap"){ const s=live.get(m.sid); if(s) s.cb(m); }
+    else if (m.t==="reset"){ if (mode==="http") resubscribe(); }
   }
   function resubscribe(){ for (const [id,s] of live){ if (s.kind==="collection") s.cache=new Map(); send({op:"sub",sid:id,path:s.path,kind:s.kind}); } }
   /* Live connection first */
@@ -613,11 +628,22 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window
       .then(r=>{ httpOk=r.ok; flushing=false; flushOut(); })
       .catch(()=>{ httpOk=false; flushing=false; outbox.unshift(...msgs); setTimeout(flushOut,1500); });
   }
+  let pollAt=0, pollCtl=null;
   function poll(){
-    if (polling) return; polling=true;
-    fetch("/poll?cid="+cid,{cache:"no-store"}).then(r=>r.json()).then(arr=>{ httpOk=true; polling=false; (arr||[]).forEach(handle); poll(); })
+    if (polling) return; polling=true; pollAt=Date.now();
+    pollCtl = window.AbortController ? new AbortController() : null;
+    fetch("/poll?cid="+cid,{cache:"no-store",signal:pollCtl?pollCtl.signal:undefined}).then(r=>r.json()).then(arr=>{ httpOk=true; polling=false; (arr||[]).forEach(handle); poll(); })
       .catch(()=>{ httpOk=false; polling=false; setTimeout(poll,1500); });
   }
+  /* If a request got stuck (laptop slept, Wi-Fi blipped), start fresh instead of waiting forever. */
+  setInterval(()=>{ if (mode==="http" && polling && Date.now()-pollAt>40000 && pollCtl){ try{ pollCtl.abort(); }catch(e){} } }, 5000);
+  function wake(){
+    if (mode==="ws"){ if (open) req({op:"ping"}).catch(()=>{ try{ ws.close(); }catch(e){} }); else if (!ws || ws.readyState>1) connect(); }
+    else { if (polling && Date.now()-pollAt>30000 && pollCtl){ try{ pollCtl.abort(); }catch(e){} } else if (!polling) poll(); flushOut(); }
+  }
+  document.addEventListener("visibilitychange", ()=>{ if (!document.hidden) wake(); });
+  window.addEventListener("online", wake);
+  window.addEventListener("focus", wake);
   function send(obj){
     if (mode==="http"){ outbox.push(obj); flushOut(); return; }
     const s=JSON.stringify(obj); if (open && ws && ws.readyState===1) ws.send(s); else queue.push(s);
@@ -720,21 +746,21 @@ const TAX = [
   {id:"subjects",label:"Subjects",t:[["Subject","➗ Math","🏛️ History","🧪 Science"],["Fun class","🎨 Art","🎵 Music","🏃 P.E."],["Learn next","🗣️ Language","🎸 Instrument","💻 Coding"],["Write with","✏️ Pencil","🖊️ Pen","🖍️ Marker"]]},
   {id:"books",label:"Books & learning",t:[["Book genre","🔍 Mystery","🐉 Fantasy","👤 Biography"],["Learn by","📖 Reading","🎬 Videos","🛠️ Hands-on"],["Read on","📕 Paper","📱 E-reader","🎧 Audiobook"]]}]},
  {id:"entertainment",label:"Books & movies",subs:[
-  {id:"books",label:"Books",t:[["Book series","⚡ Harry Potter","🔥 The Hunger Games","🦁 Narnia"],["Kids’ classic","🐛 The Very Hungry Caterpillar","🎩 The Cat in the Hat","🕸️ Charlotte’s Web"],["Fantasy saga","💍 The Lord of the Rings","🌊 Percy Jackson","🐉 Eragon"],["Classic novel","🐋 Moby-Dick","🌹 Pride and Prejudice","🐦 To Kill a Mockingbird"],["Book format","📕 Hardcover","📖 Paperback","📲 E-book"],["Reading spot","🛋️ Couch","🛏️ Bed","🌳 Outside"]]},
+  {id:"books",label:"Books",t:[["Kids’ classic","🐛 The Very Hungry Caterpillar","🎩 The Cat in the Hat","🕸️ Charlotte’s Web"],["Fantasy saga","💍 The Lord of the Rings","🌊 Percy Jackson","🐉 Eragon"],["Classic novel","🐋 Moby-Dick","🌹 Pride and Prejudice","🐦 To Kill a Mockingbird"],["Book format","📕 Hardcover","📖 Paperback","📲 E-book"],["Reading spot","🛋️ Couch","🛏️ Bed","🌳 Outside"]]},
   {id:"movies",label:"Movies",t:[["Animation studio","🏰 Disney","💡 Pixar","🐉 DreamWorks"],["Pixar movie","🧸 Toy Story","🐠 Finding Nemo","🎈 Up"],["Disney classic","🦁 The Lion King","🌹 Beauty and the Beast","🪔 Aladdin"],["Movie series","🌌 Star Wars","🦖 Jurassic Park","🏎️ Fast & Furious"],["Holiday movie","🏠 Home Alone","🧝 Elf","🚂 The Polar Express"],["Best kind of ending","😭 Tearjerker","😲 Plot twist","🥰 Happily ever after"],["Movie apocalypse","👽 Alien invasion","🧟 Zombie apocalypse","🤖 Robot uprising"]]},
-  {id:"disney",label:"Disney",t:[["Disney movie","🐘 Dumbo","🦌 Bambi","🐶 101 Dalmatians"],["Classic princess","👠 Cinderella","🍎 Snow White","💤 Sleeping Beauty"],["’90s princess","🧜‍♀️ Ariel","📚 Belle","🐯 Jasmine"],["Brave princess","🐉 Mulan","🍃 Pocahontas","🐸 Tiana"],["Disney sidekick","⛄ Olaf","🐒 Abu","🦀 Sebastian"],["Classic Disney character","🐭 Mickey Mouse","🦆 Donald Duck","🐶 Goofy"],["Disney Channel star","🎤 Miley Cyrus","🎬 Zendaya","🌟 Selena Gomez"],["Disney voice actor","🧞 Robin Williams","☃️ Josh Gad","🎶 Idina Menzel"]]},
-  {id:"villains",label:"Villains",t:[["Male villain","🦁 Scar","🔥 Hades","🐍 Jafar"],["Female villain","🐙 Ursula","🍎 The Evil Queen","🐾 Cruella de Vil"],["Witch","🧹 Wicked Witch of the West","🌹 Maleficent","🍬 The Gingerbread House witch"]]},
-  {id:"tv",label:"TV shows",t:[["Sitcom","🏢 The Office","☕ Friends","👮 Brooklyn Nine-Nine"],["Cartoon","🧽 SpongeBob","🐶 Bluey","🔧 Phineas and Ferb"],["Game show","🎡 Wheel of Fortune","❓ Jeopardy!","💰 The Price Is Right"],["Reality show","🍰 Baking contest","🎤 Singing contest","🏝️ Survival contest"],["How you watch","📅 One a week","🍿 Binge it all","🔁 Rewatch favorites"]]},
-  {id:"nick",label:"Nickelodeon",t:[["Nick cartoon","🐶 PAW Patrol","🧚 The Fairly OddParents","🐢 Teenage Mutant Ninja Turtles"],["SpongeBob character","⭐ Patrick","🦑 Squidward","🐿️ Sandy"],["Nick live-action show","🎭 Victorious","🦸 Henry Danger","⚡ The Thundermans"],["Nick classic","🍼 Rugrats","🎒 Hey Arnold!","🐒 The Wild Thornberrys"],["Nick live-action classic","🎸 Drake & Josh","💻 iCarly","🏫 Zoey 101"],["Avatar character","💨 Aang","🔥 Zuko","🪨 Toph"]]},
-  {id:"actors",label:"Actors & actresses",t:[["Leading man","🎬 Tom Hanks","💪 Dwayne Johnson","🕷️ Tom Holland"],["Leading lady","✨ Zendaya","🌸 Margot Robbie","⭐ Gal Gadot"],["Funny actor","😂 Kevin Hart","🎳 Adam Sandler","🎸 Jack Black"],["Movie legend","🎩 Charlie Chaplin","💋 Marilyn Monroe","🌹 Audrey Hepburn"],["Dream movie job","🎥 Director","🎭 Actor","✍️ Screenwriter"]]}]},
+  {id:"disney",label:"Disney",t:[["Disney movie","🐘 Dumbo","🦌 Bambi","🐶 101 Dalmatians"],["Classic princess","👠 Cinderella","🍎 Snow White","💤 Sleeping Beauty"],["’90s princess","🧜‍♀️ Ariel","📚 Belle","🐯 Jasmine"],["Brave princess","🐉 Mulan","🍃 Pocahontas","🐸 Tiana"],["Disney sidekick","⛄ Olaf","🐒 Abu","🦀 Sebastian"],["Classic Disney character","🐭 Mickey Mouse","🦆 Donald Duck","🐶 Goofy"]]},
+  {id:"villains",label:"Villains",t:[["Male villain","🦁 Scar","🔥 Hades","🐍 Jafar"],["Female villain","🐙 Ursula","🍎 The Evil Queen","🐾 Cruella de Vil"]]},
+  {id:"tv",label:"TV shows",t:[["Cartoon","🧽 SpongeBob","🐶 Bluey","🔧 Phineas and Ferb"],["Game show","🎡 Wheel of Fortune","❓ Jeopardy!","💰 The Price Is Right"],["Reality show","🍰 Baking contest","🎤 Singing contest","🏝️ Survival contest"],["How you watch","📅 One a week","🍿 Binge it all","🔁 Rewatch favorites"]]},
+  {id:"nick",label:"Nickelodeon",t:[["Nick cartoon","🐶 PAW Patrol","🧚 The Fairly OddParents","🐢 Teenage Mutant Ninja Turtles"],["SpongeBob character","⭐ Patrick","🦑 Squidward","🐿️ Sandy"],["Nick classic","🍼 Rugrats","🎒 Hey Arnold!","🐒 The Wild Thornberrys"],["Avatar character","💨 Aang","🔥 Zuko","🪨 Toph"]]},
+  {id:"actors",label:"Actors & actresses",t:[["Leading man","🎬 Tom Hanks","💪 Dwayne Johnson","🕷️ Tom Holland"],["Dream movie job","🎥 Director","🎭 Actor","✍️ Screenwriter"]]}]},
  {id:"myths",label:"Myths & magic",subs:[
-  {id:"creatures",label:"Mythical creatures",t:[["Mythical creature","🐉 Dragon","🦄 Unicorn","🔥 Phoenix"],["Sky creature","🦅 Griffin","🪽 Pegasus","🗿 Gargoyle"],["Sea creature","🧜‍♀️ Mermaid","🦑 Kraken","🐍 Sea serpent"],["Spooky creature","🧛 Vampire","🐺 Werewolf","👻 Ghost"],["Little creature","🍄 Gnome","🧝 Elf","🧌 Troll"]]},
-  {id:"magicfolk",label:"Magical people",t:[["Magical lady","🧚‍♀️ Fairy","🧜‍♀️ Mermaid","🎶 Siren"],["Magical guy","🐴 Centaur","🧞‍♂️ Genie","🧙‍♂️ Wizard"],["Magic power","🔮 Seeing the future","🧪 Potion making","🪄 Spell casting"]]}]},
+  {id:"creatures",label:"Mythical creatures",t:[["Mythical creature","🐉 Dragon","🦄 Unicorn","🔥 Phoenix"],["Sky creature","🦅 Griffin","🪽 Pegasus","🗿 Gargoyle"],["Sea creature","🧜‍♀️ Mermaid","🦑 Kraken","🐍 Sea serpent"],["Little creature","🍄 Gnome","🧝 Elf","🧌 Troll"]]},
+  {id:"magicfolk",label:"Magical people",t:[["Magical lady","🧚‍♀️ Fairy","🧜‍♀️ Mermaid","🎶 Siren"],["Magical guy","🐴 Centaur","🧞‍♂️ Genie","🧙‍♂️ Wizard"]]}]},
  {id:"famous",label:"Famous people",subs:[
-  {id:"athletes",label:"Athletes",t:[["Basketball legend","🐐 Michael Jordan","👑 LeBron James","🐍 Kobe Bryant"],["Football star","🏈 Tom Brady","🏹 Patrick Mahomes","💪 Travis Kelce"],["Soccer star","⚽ Lionel Messi","🦵 Cristiano Ronaldo","🇧🇷 Neymar"],["Tennis champ","🎾 Serena Williams","🏆 Roger Federer","🔥 Rafael Nadal"],["Olympic legend","🏊 Michael Phelps","🤸 Simone Biles","⚡ Usain Bolt"],["Baseball star","⚾ Babe Ruth","🌟 Shohei Ohtani","🗽 Derek Jeter"],["Women’s sports star","🏀 Caitlin Clark","🥅 Alex Morgan","🏃‍♀️ Allyson Felix"],["Hockey legend","🏒 Wayne Gretzky","🍁 Sidney Crosby","🥅 Alex Ovechkin"],["Golf great","🐯 Tiger Woods","🐻 Jack Nicklaus","⛳ Scottie Scheffler"],["Boxing champ","🦋 Muhammad Ali","🥊 Mike Tyson","💰 Floyd Mayweather"],["Tennis today","🇷🇸 Novak Djokovic","🇪🇸 Carlos Alcaraz","🇮🇹 Jannik Sinner"],["Women’s tennis star","🎾 Venus Williams","🇯🇵 Naomi Osaka","🇺🇸 Coco Gauff"],["Basketball today","🎯 Stephen Curry","🦌 Giannis Antetokounmpo","🃏 Nikola Jokić"],["WNBA star","🏀 A’ja Wilson","⭐ Breanna Stewart","🔥 Diana Taurasi"],["Football legend","🙌 Jerry Rice","🏃 Walter Payton","📣 Peyton Manning"],["Quarterback today","🦬 Josh Allen","🐦 Lamar Jackson","🐯 Joe Burrow"],["Soccer today","🇫🇷 Kylian Mbappé","🇳🇴 Erling Haaland","🇪🇬 Mohamed Salah"],["Women’s soccer star","⚽ Mia Hamm","💜 Megan Rapinoe","🌟 Trinity Rodman"],["Baseball today","⚾ Aaron Judge","🇩🇴 Juan Soto","🎣 Mike Trout"],["Swimmer","🏊‍♀️ Katie Ledecky","🇫🇷 Léon Marchand","🌊 Missy Franklin"],["Track star","💨 Sha’Carri Richardson","🦅 Noah Lyles","🚧 Sydney McLaughlin-Levrone"],["Gymnast","🤸‍♀️ Suni Lee","🥇 Gabby Douglas","💯 Nadia Comăneci"],["Racing driver","🏎️ Lewis Hamilton","🇳🇱 Max Verstappen","🏁 Dale Earnhardt Jr."],["Figure skater","⛸️ Michelle Kwan","🌀 Ilia Malinin","🇯🇵 Yuzuru Hanyu"],["Snow sports star","🏂 Shaun White","⛷️ Mikaela Shiffrin","❄️ Chloe Kim"],["Skateboarder","🛹 Tony Hawk","🔥 Nyjah Huston","🌈 Sky Brown"],["Volleyball star","🏐 Karch Kiraly","🏖️ Kerri Walsh Jennings","☀️ Misty May-Treanor"]]},
-  {id:"celebs",label:"Celebrities",t:[["TV host","🛋️ Oprah Winfrey","🎤 Jimmy Fallon","💃 Ellen DeGeneres"],["Famous chef","🔥 Gordon Ramsay","🍝 Rachael Ray","🏡 Martha Stewart"],["Inventor","💡 Thomas Edison","⚡ Nikola Tesla","✈️ The Wright brothers"],["Space hero","🚀 Neil Armstrong","👩‍🚀 Sally Ride","🛰️ John Glenn"],["Kids’ TV favorite","🧶 Mister Rogers","🔬 Bill Nye","🎨 Bob Ross"],["Internet star","💸 MrBeast","🎮 Markiplier","🎯 Dude Perfect"]]},
-  {id:"singers",label:"Singers",t:[["Pop star","🎤 Taylor Swift","🐝 Beyoncé","💜 Olivia Rodrigo"],["Male singer","🎵 Ed Sheeran","🕺 Bruno Mars","🎹 Justin Bieber"],["King or queen of music","🧤 Michael Jackson","🕶️ Elvis Presley","👗 Madonna"],["Country singer","🤠 Garth Brooks","🦋 Dolly Parton","🎸 Carrie Underwood"],["Rapper","🎙️ Drake","🔥 Eminem","🏙️ Jay-Z"],["Christian artist","🙌 Lauren Daigle","🎶 TobyMac","⛪ Chris Tomlin"],["Legendary voice","🎤 Whitney Houston","🎹 Adele","🎷 Frank Sinatra"]]},
-  {id:"bands",label:"Bands",t:[["Classic band","🪲 The Beatles","👅 The Rolling Stones","👑 Queen"],["Boy band","🎤 *NSYNC","💙 Backstreet Boys","🇬🇧 One Direction"],["K-pop group","💜 BTS","🖤 BLACKPINK","🌟 TWICE"],["Rock band","🔊 AC/DC","🌌 Coldplay","🦖 Imagine Dragons"],["Country group","🎻 Rascal Flatts","🌙 Lady A","🛻 Florida Georgia Line"],["Pop group","💃 ABBA","🌶️ Spice Girls","🎙️ Maroon 5"]]}]},
+  {id:"athletes",label:"Athletes",t:[["Football star","🏈 Tom Brady","🏹 Patrick Mahomes","💪 Travis Kelce"],["Soccer star","⚽ Lionel Messi","🦵 Cristiano Ronaldo","🇧🇷 Neymar"],["Tennis champ","🎾 Serena Williams","🏆 Roger Federer","🔥 Rafael Nadal"],["Olympic legend","🏊 Michael Phelps","🤸 Simone Biles","⚡ Usain Bolt"],["Baseball star","⚾ Babe Ruth","🌟 Shohei Ohtani","🗽 Derek Jeter"],["Women’s sports star","🏀 Caitlin Clark","🥅 Alex Morgan","🏃‍♀️ Allyson Felix"],["Hockey legend","🏒 Wayne Gretzky","🍁 Sidney Crosby","🥅 Alex Ovechkin"],["Golf great","🐯 Tiger Woods","🐻 Jack Nicklaus","⛳ Scottie Scheffler"],["Tennis today","🇷🇸 Novak Djokovic","🇪🇸 Carlos Alcaraz","🇮🇹 Jannik Sinner"],["Women’s tennis star","🎾 Venus Williams","🇯🇵 Naomi Osaka","🇺🇸 Coco Gauff"],["Basketball today","🎯 Stephen Curry","🦌 Giannis Antetokounmpo","🃏 Nikola Jokić"],["Football legend","🙌 Jerry Rice","🏃 Walter Payton","📣 Peyton Manning"],["Quarterback today","🦬 Josh Allen","🐦 Lamar Jackson","🐯 Joe Burrow"],["Soccer today","🇫🇷 Kylian Mbappé","🇳🇴 Erling Haaland","🇪🇬 Mohamed Salah"],["Baseball today","⚾ Aaron Judge","🇩🇴 Juan Soto","🎣 Mike Trout"],["Swimmer","🏊‍♀️ Katie Ledecky","🇫🇷 Léon Marchand","🌊 Missy Franklin"],["Gymnast","🤸‍♀️ Suni Lee","🥇 Gabby Douglas","💯 Nadia Comăneci"],["Racing driver","🏎️ Lewis Hamilton","🇳🇱 Max Verstappen","🏁 Dale Earnhardt Jr."],["Figure skater","⛸️ Michelle Kwan","🌀 Ilia Malinin","🇯🇵 Yuzuru Hanyu"],["Snow sports star","🏂 Shaun White","⛷️ Mikaela Shiffrin","❄️ Chloe Kim"],["Skateboarder","🛹 Tony Hawk","🔥 Nyjah Huston","🌈 Sky Brown"],["Volleyball star","🏐 Karch Kiraly","🏖️ Kerri Walsh Jennings","☀️ Misty May-Treanor"]]},
+  {id:"celebs",label:"Celebrities",t:[["Famous chef","🔥 Gordon Ramsay","🍝 Rachael Ray","🏡 Martha Stewart"],["Inventor","💡 Thomas Edison","⚡ Nikola Tesla","✈️ The Wright brothers"],["Space hero","🚀 Neil Armstrong","👩‍🚀 Sally Ride","🛰️ John Glenn"],["Kids’ TV favorite","🧶 Mister Rogers","🔬 Bill Nye","🎨 Bob Ross"]]},
+  {id:"singers",label:"Singers",t:[["Male singer","🎵 Ed Sheeran","🕺 Bruno Mars","🎹 Justin Bieber"],["Country singer","🤠 Garth Brooks","🦋 Dolly Parton","🎸 Carrie Underwood"],["Christian artist","🙌 Lauren Daigle","🎶 TobyMac","⛪ Chris Tomlin"],["Legendary voice","🎤 Whitney Houston","🎹 Adele","🎷 Frank Sinatra"]]},
+  {id:"bands",label:"Bands",t:[["Boy band","🎤 *NSYNC","💙 Backstreet Boys","🇬🇧 One Direction"],["K-pop group","💜 BTS","🖤 BLACKPINK","🌟 TWICE"],["Country group","🎻 Rascal Flatts","🌙 Lady A","🛻 Florida Georgia Line"]]}]},
  {id:"vehicles",label:"Cars & vehicles",subs:[
   {id:"types",label:"Types",t:[["Everyday ride","🚗 Sedan","🚙 SUV","🛻 Pickup truck"],["Two wheels","🏍️ Motorcycle","🛵 Scooter","🚲 Bicycle"],["Thrill ride","🏎️ Race car","🚤 Speedboat","🚁 Helicopter"],["Road trip in","🚐 Camper van","😎 Convertible","🚌 Tour bus"],["Runs on","⚡ Electric","⛽ Gas","🔋 Hybrid"]]},
   {id:"makes",label:"Makes & models",t:[["Car brand","🚗 Toyota","🚙 Honda","🛻 Ford"],["Pickup truck","🐂 Ford F-150","🚚 Chevy Silverado","🐏 Ram 1500"],["Muscle car","🐎 Ford Mustang","🏁 Chevy Camaro","💥 Dodge Challenger"],["Fancy ride","⚡ Tesla","🏎️ BMW","⭐ Mercedes-Benz"],["Off-roader","🏔️ Jeep Wrangler","🐴 Ford Bronco","🏕️ Toyota 4Runner"]]},
@@ -747,7 +773,7 @@ const TAX = [
   {id:"emojis",label:"Emojis",t:[["Happy emoji","😂 Laughing","😍 Heart eyes","🥳 Party"],["Not-so-happy emoji","😭 Crying","😡 Angry","🙄 Eye roll"],["Go-to reaction","👍 Thumbs up","❤️ Heart","🔥 Fire"]]},
   {id:"sayings",label:"Fun sayings",t:[["Surprised saying","😲 Jinkies!","🤩 Wowzers!","🎉 Whoopdeedoo!"],["Life motto","🤙 YOLO","🌅 Carpe diem","🦁 Hakuna matata"],["Old-timey exclamation","😮 Golly gee!","😱 Jeepers!","🙀 Holy moly!"],["Hello","🤠 Howdy!","👋 What’s up?","⚓ Ahoy!"],["Goodbye","🐊 See ya later, alligator!","✌️ Peace out!","🥞 Catch you on the flip side!"],["That’s awesome","🛹 Totally rad!","🔥 That’s fire!","🌼 Groovy!"],["Oops","🌸 Whoopsie daisy!","🤦 My bad!","🙊 Oopsie!"],["Celebrating","🥳 Woohoo!","💥 Booyah!","🏄 Cowabunga!"],["Agreeing","👍 You betcha!","👌 Okey dokey!","💯 For sure!"],["That was easy","🍋 Easy peasy lemon squeezy!","🍰 Piece of cake!","😎 No sweat!"],["Calm down","🧊 Chill out!","💊 Take a chill pill!","👑 Keep calm and carry on!"],["No way!","😳 Say what?!","🚪 Get outta here!","🤨 You’re kidding!"],["Silly saying","🫘 Cool beans!","🌯 Neato burrito!","🥬 Okie dokie artichokie!"],["Mind blown","🥑 Holy guacamole!","🧐 Well, I’ll be!","🤯 Mind = blown!"],["Good night","🛏️ Sleep tight!","🌙 Nighty night!","💤 Sweet dreams!"]]},
   {id:"travel",label:"Travel",t:[["Vacation","🏙️ City","🏖️ Beach","🏔️ Mountains"],["Travel by","🚗 Car","🚆 Train","✈️ Plane"],["Stay at","🏨 Hotel","🏕️ Campsite","🏠 Rental"],["Souvenir","🧲 Magnet","👕 T-shirt","📸 Photos"]]},
-  {id:"fun",label:"Fun picks",t:[["Movie genre","😂 Comedy","💥 Action","👻 Horror"],["Holidays","🎁 Giving","🎀 Getting","🎄 Decorating"],["Snow day","⛄ Snowman","🎮 Games","🛌 Sleep in"],["Party theme","🕺 Disco","🤠 Western","🏝️ Luau"],["Gemstone","🔴 Ruby","🔵 Sapphire","🟢 Emerald"],["Best way to celebrate","🎊 Confetti","🎆 Fireworks","💃 Dance party"]]}]}
+  {id:"fun",label:"Fun picks",t:[["Holidays","🎁 Giving","🎀 Getting","🎄 Decorating"],["Snow day","⛄ Snowman","🎮 Games","🛌 Sleep in"],["Party theme","🕺 Disco","🤠 Western","🏝️ Luau"],["Gemstone","🔴 Ruby","🔵 Sapphire","🟢 Emerald"],["Best way to celebrate","🎊 Confetti","🎆 Fireworks","💃 Dance party"]]}]}
 ];
 const CATS = TAX.map(c=>({id:c.id,label:c.label}));
 const CAT_LABEL = Object.fromEntries(CATS.map(c=>[c.id,c.label]));
@@ -962,8 +988,8 @@ function enter(code){
   const t = setTimeout(()=>{ if(!gotGame){ S.error="Can’t reach the game yet. It may be your connection."; render(); } },10000);
   S.unsub.push(S.db.doc("games/"+code).onSnapshot(s=>{
     if (!s.metadata.fromCache){ gotGame=true; clearTimeout(t); }
-    S.game = s.exists ? s.data() : null;
-    syncGameState();
+    S.game = s.exists ? s.data() : null; S.lastSnapAt=Date.now();
+    try { syncGameState(); } catch(e){ console.error(e); }
     if (!s.exists && !s.metadata.fromCache){ leave(true); toast("That game has ended."); return; }
     render(); hostSchedule();
   }, ()=>{ clearTimeout(t); S.error="Lost connection to the game."; render(); }));
@@ -1004,9 +1030,12 @@ let hostTimer=null;
 function endByTime(){
   const g=S.game; if(!g || g.status!=="playing" || g.hostId!==S.me || g.paused || !g.endAt) return;
   if (Date.now() < g.endAt-50) return hostSchedule();
+  if (g.sd) return;
   const sc=g.scores||{}, top=timeTop(playerIds(),sc), max=Math.max(0,...playerIds().map(u=>sc[u]||0));
+  if (top.length>1){ writeGame({sd:top, sdN:0}); return; }
   writeGame({status:"over", winner: top.length===1&&max>0 ? top[0] : null, paused:null});
 }
+const SD_MAX = 5;
 function hostSchedule(){
   clearTimeout(hostTimer);
   const g=S.game; if(!g || g.hostId!==S.me || g.status!=="playing" || !g.round) return;
@@ -1105,7 +1134,11 @@ async function hostAdvanceInner(){
   if (ids.length<2){ const top=timeTop(Object.keys(g.scores||{}),g.scores||{}); return await writeGame({status:"over",winner:top.length===1?top[0]:null}); }
   if ((r.phase==="board"||r.phase==="skip"||r.phase==="frskip") && g.endAt && Date.now()>=g.endAt){
     const top=timeTop(ids,g.scores||{});
-    return await writeGame({status:"over",winner:top.length===1?top[0]:null,paused:null});
+    const moreHere = r.phase==="board" && (r.kind==="fr" ? (r.fk||0)+1<(r.frQueue||[]).length : (r.qi||0)+1<(r.queue||[]).length);
+    if (top.length<=1 || (!moreHere && (g.sdN||0)>=SD_MAX)) return await writeGame({status:"over",winner:top.length===1?top[0]:null,paused:null});
+    /* Tie when time runs out: sudden death. Only the tied players score; the first one alone to guess right wins. */
+    const upd={}; if (!g.sd) upd.sd=top; if (!moreHere) upd.sdN=(g.sdN||0)+1;
+    if (Object.keys(upd).length){ await writeGame(upd); Object.assign(g, upd); }
   }
   if (r.kind==="fr"){ const voteF=(uid,k)=>{ const p=S.players[uid]; return p&&p.votes?p.votes[k]:undefined; }; return await hostFR(g,r,ids,voteF); }
   if (!Array.isArray(r.set)) r.set=[r.trio];
@@ -1150,12 +1183,13 @@ async function hostAdvanceInner(){
     return await nextQuestion(g, r.n+1);
   }
 }
-function trioTick(){
+function trioTick(){ try { trioTickInner(); } catch(e){ console.error("TRIO tick", e); } }
+function trioTickInner(){
   if (S.local) return; const g=S.game;
   if (!g || g.status!=="playing" || !g.round || g.paused || S.readOnly || !S.players[S.me]) return;
   const r=g.round, now=Date.now(), due=r.startedAt+phaseDur(r)+(r.extra||0);
   if (g.hostId===S.me){
-    if (g.endAt && now>=g.endAt) return endByTime();
+    if (g.endAt && now>=g.endAt && !g.sd) return endByTime();
     if (now>=due || allIn(g,r)) hostAdvance();
     return;
   }
@@ -1165,6 +1199,32 @@ function trioTick(){
     if (next===S.me && S.lastAuto!==key){ S.lastAuto=key; takeOver(); }
   }
 }
+/* Keep every screen in sync: recover from errors, sleeping laptops, and dropped connections. */
+(function(){
+  let hiddenAt=0, errAt=0;
+  const resync=(why)=>{ if (S.local || !S.code || S.readOnly) return; S.lastResync=Date.now(); console.log("TRIO resync:", why); try{ enter(S.code); }catch(e){ console.error(e); } };
+  window.addEventListener("error", e=>{ if(Date.now()-errAt<1500) return; errAt=Date.now(); setTimeout(()=>{ if(!S.local) render(); },400); });
+  window.addEventListener("unhandledrejection", e=>{ console.warn("TRIO promise", e.reason); });
+  document.addEventListener("visibilitychange", ()=>{ if (document.hidden){ hiddenAt=Date.now(); return; } if (hiddenAt && Date.now()-hiddenAt>4000) resync("back from background"); hiddenAt=0; keepAwake(); });
+  window.addEventListener("online", ()=>resync("back online"));
+  window.addEventListener("pageshow", e=>{ if (e.persisted) resync("page restored"); });
+  setInterval(()=>{
+    const g=S.game; if (S.local || !S.code || !g || g.status!=="playing" || !g.round || g.paused) return;
+    const r=g.round, due=r.startedAt+phaseDur(r)+(r.extra||0), now=Date.now();
+    if (now>due+6000 && now-(S.lastSnapAt||0)>6000 && now-(S.lastResync||0)>15000) resync("game looked stuck");
+    else if (now-(S.lastSnapAt||0)>45000 && now-(S.lastResync||0)>45000) resync("no news for a while");
+  }, 2000);
+})();
+/* Keep the screen from going to sleep during a game */
+let wakeLock=null;
+async function keepAwake(){
+  try {
+    const want = !document.hidden && gameActive();
+    if (want && !wakeLock && navigator.wakeLock){ wakeLock=await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release",()=>{ wakeLock=null; }); }
+    else if (!want && wakeLock){ const w=wakeLock; wakeLock=null; await w.release(); }
+  } catch(e){ wakeLock=null; }
+}
+setInterval(keepAwake, 5000);
 (function(){
   setInterval(trioTick, 1000);
   try {
@@ -1195,6 +1255,10 @@ function screenKeyNow(){
   return "round-"+phaseKey();
 }
 function render(){
+  try { renderInner(); }
+  catch(e){ console.error("TRIO render", e); S.screenKey=null; clearTimeout(S.rerr); S.rerr=setTimeout(()=>{ try{ renderInner(); }catch(e2){ console.error(e2); } },600); }
+}
+function renderInner(){
   if (S.local) return;
   const key=screenKeyNow();
   if (key!==S.screenKey){
@@ -1202,7 +1266,7 @@ function render(){
     app.replaceChildren(buildScreen(key));
     if (key.startsWith("round-")) window.scrollTo(0,0);
   }
-  S.refreshers.forEach(f=>f());
+  S.refreshers.forEach(f=>{ try{ f(); }catch(e){ console.error("TRIO refresh", e); } });
 }
 function buildScreen(key){
   if (key==="loading") return h("div",{class:"stack"},wordmark("Setting up…"));
@@ -1261,7 +1325,7 @@ function homeScreen(offline){
     h("div",{class:"card stack small muted"},h("h3",null,"How to play"),
       h("p",null,"Everyone gets 12 seconds (or less, once everyone’s answered) to pick their own favorite. Then everyone gets 12 seconds to guess one person’s pick, and then 12 seconds to guess a second person’s pick for the same question. Right away you’ll see green for a right guess (+1 point) or red for a miss."),
       h("p",null,"No favorite? No problem! Just skip it. Nobody gets a question about you that round, and you can still guess everyone else’s picks."),
-      h("p",null,"Every question comes from a new topic. Everyone picks, then everyone makes 2 guesses about 2 different people, and a scoreboard shows after every guess. Every 5th question is a free response (45 seconds to write), and questions 7, 14, and 21 are photo rounds (30 seconds to pick a photo), in games of 3 or more. After each one, everyone guesses who wrote 3 of the answers (or whose 3 photos they are). Games last 3, 5, or 7 minutes, and the most points when time runs out wins. Up to 25 players."))
+      h("p",null,"Every question comes from a new topic. Everyone picks, then everyone makes 2 guesses about 2 different people, and a scoreboard shows after every guess. Every 5th question is a free response (45 seconds to write), and questions 7, 14, and 21 are photo rounds (30 seconds to pick a photo) when everyone is on a phone or tablet, in games of 3 or more. If anyone is on a computer, those become regular questions instead. After each one, everyone guesses who wrote 3 of the answers (or whose 3 photos they are). Games last 3, 5, or 7 minutes, and the most points when time runs out wins. Up to 25 players."))
   );
 }
 
@@ -1631,7 +1695,7 @@ function scoreBoardEl(o){
       const color=["pink","green","blue"][(fishTurn++)%3], wrap=h("div",{class:"fish-corner"},fishEl(color,top>0?"happy":"idle",Math.round(lU()*11),"d2"));
       if (top>0 && !o.quiet){ const L=FISH_LINES[color]; fishTalk(wrap,color,tied?pickLine(L.tie):pickLine(L.lead(o.name(ranked[0]))),700); }
       return wrap; })(),
-    o.sd?h("div",{class:"banner"},`Sudden death: ${o.sd.map(o.name).join(" vs. ")}`):h("div",{class:"hint"},clockLeft()>0?`${fmtClock(clockLeft())} left. Most points when time runs out wins!`:"Time’s up! Finishing up…"),
+    o.sd?h("div",{class:"banner sd-banner"},`⚡ SUDDEN DEATH: ${o.sd.map(o.name).join(" vs. ")}! First to guess right wins!`):h("div",{class:"hint"},clockLeft()>0?`${fmtClock(clockLeft())} left. Most points when time runs out wins!`:"Time’s up! Finishing up…"),
     h("div",{class:"sb-list"+(shown.length>5?" two":"")},rows),
     ranked.length>shown.length?h("div",{class:"hint"},`+${ranked.length-shown.length} more players`):null,
     o.extra||null);
@@ -1688,7 +1752,7 @@ function roundScreen(){
     if (isAsk) sub = r.fixed===me ? `A question about you from ${r.trio.by?nameOf(r.trio.by):"the group"}. Pick your honest answer.` : `${nameOf(r.fixed)} is answering. Get ready to guess.`;
     else sub = answering ? "No favorite? Skip it, and no one gets quizzed on yours this time." : "Players are picking.";
     const ins = !answering ? (isAsk?[h("span",{class:"hl"},nameOf(r.fixed).toUpperCase())," IS ANSWERING. GET READY TO GUESS!"]:null) : isAsk ? ["A QUESTION ABOUT YOU! PICK ",h("span",{class:"hl"},"YOUR ANSWER"),"! ",h("span",{class:"hide"},"🙈 Hide your screen!")] : insPick();
-    root.append(voteScreen({meta:metaTxt,title:r.trio.q,sub,ins,intro:(answering&&!isAsk)?{main:insPick(),small:"🙈 Hide your screen!"}:null,opts:r.trio.opts,imgs:r.trio.imgs,kind:answering?"p":null,disabled:!answering,ms:PICK_MS}));
+    root.append(voteScreen({meta:metaTxt,title:r.trio.q,sub,ins,intro:(answering&&!isAsk)?{word:g.sd?"⚡ SUDDEN DEATH!":null,main:insPick(),small:g.sd?`${g.sd.map(nameOf).join(" vs. ")}: first to guess right wins! 🙈 Hide your screen!`:"🙈 Hide your screen!"}:null,opts:r.trio.opts,imgs:r.trio.imgs,kind:answering?"p":null,disabled:!answering,ms:PICK_MS}));
   }
   else if (r.phase==="board"){
     const gained = g.sd ? (r.correct||[]).filter(u=>g.sd.includes(u)) : (r.correct||[]);
@@ -1711,7 +1775,7 @@ function roundScreen(){
     const a=(r.assign||[])[r.qi||0]||{}, t=a[me];
     const aboutMe=Object.keys(a).filter(u=>a[u]===me), nG=(r.assign||[]).length;
     const sub2=[aboutMe.length?(aboutMe.length===1?`${nameOf(aboutMe[0])} is guessing yours!`:`Everyone is guessing YOUR favorite!`):null].filter(Boolean).join(" ");
-    if (t && inGame) root.append(voteScreen({meta:metaTxt,title:r.trio.q,ins:insGuess(nameOf(t)),intro:{word:praiseFor(phaseKey()),main:["NOW GUESS ",h("span",{class:"hl"},nameOf(t).toUpperCase()+"’S")," FAVORITE!"]},sub:sub2||null,opts:r.trio.opts,imgs:r.trio.imgs,kind:"g",subject:t,ms:GUESS_MS}));
+    if (t && inGame) root.append(voteScreen({meta:metaTxt,title:r.trio.q,ins:insGuess(nameOf(t)),intro:{word:g.sd?"⚡ SUDDEN DEATH!":praiseFor(phaseKey()),main:["NOW GUESS ",h("span",{class:"hl"},nameOf(t).toUpperCase()+"’S")," FAVORITE!"]},sub:sub2||null,opts:r.trio.opts,imgs:r.trio.imgs,kind:"g",subject:t,ms:GUESS_MS}));
     else root.append(voteScreen({meta:metaTxt,title:r.trio.q,ins:aboutMe.length?["EVERYONE’S GUESSING ",h("span",{class:"hl"},"YOURS"),"!"]:null,intro:aboutMe.length?{word:praiseFor(phaseKey()),main:["EVERYONE IS GUESSING ",h("span",{class:"hl"},"YOUR FAVORITE"),"!"]}:null,sub:aboutMe.length?"Sit tight and see who knows you best!":"Everyone else is guessing. Sit tight!",opts:r.trio.opts,imgs:r.trio.imgs,disabled:true,highlight:myVote("p"),label:"Your pick",ms:GUESS_MS}));
   }
   else if (r.phase==="result"){
@@ -1894,7 +1958,7 @@ function localSetup(){ P.inGame=false; setPaused(false);
   drawPlayers(); drawTopics(); drawSeg(); drawCustoms(); drawLen();
 }
 
-function localNewGame(){ P.ending=false; P.trioCount=0; P.players.forEach(p=>p.out=false); P.winnerId=null; P.inGame=true; setPaused(false); setClock(P.target*60000); P.spot={}; P.frCount=0; P.frUsed=[]; P.frFeatured=[]; P.frLog=[]; P.lastCat=null; P.rounds=[]; P.turns=[]; P.scores={}; P.players.forEach(p=>P.scores[p.id]=0); P.used=[]; P.sd=null; P.n=0; localNextRound(); }
+function localNewGame(){ P.gameSeq=(P.gameSeq||0)+1; P.ending=false; P.sd=null; P.sdN=0; P.trioCount=0; P.players.forEach(p=>p.out=false); P.winnerId=null; P.inGame=true; setPaused(false); setClock(P.target*60000); P.spot={}; P.frCount=0; P.frUsed=[]; P.frFeatured=[]; P.frLog=[]; P.lastCat=null; P.rounds=[]; P.turns=[]; P.scores={}; P.players.forEach(p=>P.scores[p.id]=0); P.used=[]; P.sd=null; P.n=0; localNextRound(); }
 function localNextRound(){
   const pool=BUILT_LIST.filter(t=>P.cats.has(t.sub)).concat(P.customs);
   P.trioCount=(P.trioCount||0)+1;
@@ -2166,11 +2230,11 @@ function setClock(msLeft){ CLOCK.end=Date.now()+msLeft; CLOCK.p=pausedTotal(); }
 function clockLeft(){ return Math.max(0, CLOCK.end-Date.now()+(pausedTotal()-CLOCK.p)); }
 function fmtClock(ms){ const s=Math.ceil(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
 function gameActive(){ return S.local ? !!P.inGame : !!(S.game && S.game.status==="playing"); }
-function clockEl(){ return h("div",{class:"game-clock",role:"timer","aria-label":"Game time left"},"⏱ ",h("span",null,fmtClock(clockLeft()))); }
+function clockEl(){ return h("div",{class:"game-clock",role:"timer","aria-label":"Game time left"},"⏱ ",h("span",{class:"gc-time"},fmtClock(clockLeft())), (!S.local&&S.code)?h("div",{class:"gc-code","aria-label":"Game code"},"Join: ",h("b",null,S.code)):null); }
 setInterval(()=>{
   const left=clockLeft(), txt=fmtClock(left);
-  document.querySelectorAll(".game-clock").forEach(c=>{ const sp=c.querySelector("span"); if(sp && sp.textContent!==txt) sp.textContent=txt; c.classList.toggle("min1",left<=60000 && left>30000); c.classList.toggle("low",left<=30000 && left>0); c.classList.toggle("done",left<=0); const st=c.closest(".stage"); if(st){ const was=st.className; st.classList.toggle("clk1",left<=60000 && left>30000); st.classList.toggle("clk2",left<=30000); if(st.className!==was) fitBanner(st); } });
-  if (S.local && P.inGame && !PZ.on && left<=0 && !P.ending){ P.ending=true; localOverview(true); }
+  document.querySelectorAll(".game-clock").forEach(c=>{ const sp=c.querySelector(".gc-time"); if(sp && sp.textContent!==txt) sp.textContent=txt; c.classList.toggle("min1",left<=60000 && left>30000); c.classList.toggle("low",left<=30000 && left>0); c.classList.toggle("done",left<=0); const st=c.closest(".stage"); if(st){ const was=st.className; st.classList.toggle("clk1",left<=60000 && left>30000); st.classList.toggle("clk2",left<=30000); if(st.className!==was) fitBanner(st); } });
+  if (S.local && P.inGame && !PZ.on && left<=0 && !P.ending){ P.ending=true; const ids=P.players.map(p=>p.id); if (timeTop(ids,P.scores).length<2) localOverview(true); }
 }, 250);
 
 const MUSIC_TRACKS = [
@@ -2181,6 +2245,10 @@ const MUSIC_TRACKS = [
 const Music=(function(){
   let duckT=null, ducking=false;
   let audio=null, idx=0, master=false, urls=[], mode="html", playing=false, lastErr="", tries=0, held=false;
+  /* Music only plays during a game. Each game gets its own random song order, and no song plays twice in one game. */
+  let gameOn=false, gameKey=null, order=[0,1,2], pos=0, done=false, primed=false;
+  function shuffle(){ const a=MUSIC_TRACKS.map((_,i)=>i); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } order=a; pos=0; done=false; }
+  function nextTrack(){ pos++; if (pos>=order.length){ done=true; return null; } return order[pos]; }
   let on=(()=>{ try { return localStorage.getItem("trio-music2")!=="off"; } catch(e){ return true; } })();
   const WA={ctx:null,gain:null,src:null,buf:null,idx:0,startAt:0,offset:0,playing:false,busy:false};
   function bytes(i){ const s=MUSIC_TRACKS[i].src, b64=s.slice(s.indexOf(",")+1), bin=atob(b64), arr=new Uint8Array(bin.length); for(let j=0;j<bin.length;j++) arr[j]=bin.charCodeAt(j); return arr; }
@@ -2195,7 +2263,7 @@ const Music=(function(){
       if (!WA.buf) WA.buf=await waDecode(WA.idx);
       if (!want()) return;
       const src=WA.ctx.createBufferSource(); src.buffer=WA.buf; src.connect(WA.gain);
-      src.onended=()=>{ if (WA.src!==src || !WA.playing) return; WA.playing=false; WA.offset=0; WA.idx=(WA.idx+1)%MUSIC_TRACKS.length; WA.buf=null; waPlay(); };
+      src.onended=()=>{ if (WA.src!==src || !WA.playing) return; WA.playing=false; WA.offset=0; const n=nextTrack(); WA.buf=null; if (n===null) return; WA.idx=n; waPlay(); };
       src.start(0, WA.offset); WA.src=src; WA.startAt=WA.ctx.currentTime-WA.offset; WA.playing=true;
     } catch(e){ lastErr="backup player: "+((e&&(e.name||e.message))||"could not play"); } finally { WA.busy=false; }
   }
@@ -2203,11 +2271,31 @@ const Music=(function(){
   function useBackup(){ if (mode==="wa") return; mode="wa"; try{ audio.pause(); }catch(e){} WA.idx=idx; if (want()) waPlay(); }
   function load(i){ idx=i%MUSIC_TRACKS.length; audio.src=srcFor(idx); }
   function ensure(){ if (audio) return; audio=new Audio(); audio.preload="auto"; audio.setAttribute("playsinline",""); audio.autoplay=false;
-    audio.addEventListener("ended",()=>{ load(idx+1); sync(); });
+    audio.addEventListener("ended",()=>{ const n=nextTrack(); if (n===null) return; load(n); sync(); });
     audio.addEventListener("playing",()=>{ playing=true; });
     audio.addEventListener("error",()=>{ lastErr="this browser could not load the song file"; useBackup(); });
-    load(0); }
-  function want(){ return on && !master; }
+    load(order[0]); }
+  function want(){ return on && !master && gameOn && !done; }
+  function stopAll(){ if (mode==="wa") waPause(); else if (audio && !audio.paused) audio.pause(); }
+  function setGame(active, key){
+    active=!!active;
+    if (active && key!==gameKey){
+      gameKey=key; shuffle(); stopAll();
+      if (mode==="wa"){ WA.idx=order[0]; WA.buf=null; WA.offset=0; } else { ensure(); load(order[0]); }
+    }
+    if (!active && gameOn){ gameKey=null; stopAll(); }
+    const was=gameOn; gameOn=active;
+    if (active && !was) sync();
+  }
+  /* On the first tap anywhere, quietly unlock audio so the music can start by itself when the game starts. */
+  function prime(){
+    if (primed) return; primed=true;
+    try { waEnsure(); if (WA.ctx && WA.ctx.state==="suspended") WA.ctx.resume(); } catch(e){}
+    ensure(); if (!audio.paused) return;
+    audio.muted=true; const pr=audio.play();
+    const after=()=>{ if (!want()) audio.pause(); audio.muted=false; };
+    if (pr && pr.then) pr.then(after).catch(()=>{ audio.muted=false; primed=false; }); else after();
+  }
   function sync(){
     ensure();
     // Unlock the backup player inside the same tap, just in case.
@@ -2243,12 +2331,14 @@ const Music=(function(){
   function status(){
     if (!on) return "Off on this device";
     if (master) return "Muted by the host";
+    if (!gameOn) return "Starts when the game starts";
+    if (done) return "All 3 songs have played";
     if (isPlaying()) return `Playing: ${MUSIC_TRACKS[mode==="wa"?WA.idx:idx].title}`;
     if (!tries) return "Waiting for your first tap";
     return lastErr ? `Not playing yet (${lastErr})` : "Starting…";
   }
   function hold(v){ held=!!v; if (!audio) return; if (held){ if (mode==="wa") waPause(); else if (!audio.paused) audio.pause(); } else if (want() && !ducking) sync(); }
-  return {start:sync,toggle,setMaster,hold,isOn:()=>on,isMaster:()=>master,isPlaying:()=>ducking||held||isPlaying(),want,status,sfx,setMode(){}};
+  return {start:sync,toggle,setMaster,hold,setGame,prime,inGame:()=>gameOn,isOn:()=>on,isMaster:()=>master,isPlaying:()=>ducking||held||isPlaying(),want,status,sfx,setMode(){}};
 })();
 /* If the browser holds the music until a tap, show a gentle hint. */
 const musicHint=h("button",{class:"music-hint",type:"button",hidden:true,onclick:()=>Music.start()},"🎵 Tap here to start the music");
@@ -2271,6 +2361,7 @@ document.addEventListener("pointerdown",e=>{ if(!ctlBar.contains(e.target) && ct
 function drawMusicBtn(){ const live=Music.isOn()&&!Music.isMaster(); musicBtn.textContent=!live?"🔇":Music.isPlaying()?"🔊":"▶"; musicBtn.setAttribute("aria-pressed",Music.isOn()?"true":"false"); musicBtn.title=Music.isMaster()?"The host muted the music for everyone":"Music on or off (just you)";
   masterBtn.textContent=Music.isMaster()?"🎵 Unmute for all":"🎵 Mute for all"; }
 musicBtn.addEventListener("click",e=>{ e.stopPropagation(); if (Music.isMaster() && !isHostNow()){ toast("The host muted the music for everyone."); return; }
+  if (!Music.inGame()){ const v=Music.toggle(); drawMusicBtn(); toast(v?"🎵 Music on. It starts when the game starts!":"Music off on this device."); return; }
   if (Music.want() && !Music.isPlaying()){ Music.start(); toast("Starting the music…"); setTimeout(drawMusicBtn,800); return; }
   Music.toggle(); drawMusicBtn(); });
 function isHostNow(){ return !S.local && !!S.game && S.game.hostId===S.me; }
@@ -2355,9 +2446,10 @@ function updateControls(force){
   ctlItems.append(pauseBtn,endBtn,masterBtn); ctlBar.append(musicBtn,menuBtn,ctlItems);
   document.body.append(ctlBar,panel);
   document.body.append(musicHint);
-  const kick=()=>{ Voice.unlock(); if (!Music.isPlaying()) Music.start(); };
+  const kick=()=>{ Voice.unlock(); Music.prime(); if (Music.want() && !Music.isPlaying()) Music.start(); };
   ["click","touchend","keydown","pointerup"].forEach(ev=>document.addEventListener(ev,kick,true));
-  Music.start(); setTimeout(()=>Music.start(),600);
+  const musicGame=()=>{ try { const on=gameActive(); Music.setGame(on, on ? (S.local ? "L"+(P.gameSeq||0) : S.code+"|"+(S.game&&S.game.session)) : null); } catch(e){} };
+  musicGame(); setInterval(musicGame,500);
   setInterval(()=>updateControls(false),500); updateControls(true);
 })();
 /* Stats while paused and at the end */
@@ -2473,7 +2565,12 @@ async function savePdf(d,btn){
   btn.disabled=false; btn.textContent=label;
 }
 /* Online: keep the game clock and pause in sync with the game. */
+function sdAnnounce(names){
+  const ov=h("div",{class:"sd-flash",role:"alert"},h("div",{class:"sd-bolt"},"⚡"),h("div",{class:"sd-title"},"IT’S A TIE!"),h("div",{class:"sd-title big"},"SUDDEN DEATH!"),h("div",{class:"sd-names"},names.join(" vs. ")),h("div",{class:"sd-rule"},"First one to guess right wins!"));
+  document.body.append(ov); setTimeout(()=>{ ov.classList.add("bye"); setTimeout(()=>ov.remove(),500); },3200);
+}
 function syncGameState(){
+  if (!S.local && S.game && S.game.status==="playing" && S.game.sd && S.sdSeen!==(S.code+"|"+S.game.session)){ S.sdSeen=S.code+"|"+S.game.session; sdAnnounce(S.game.sd.map(nameOf)); }
   const g=S.game; if(!g) return;
   if (typeof g.clockLeft==="number" && g.clockStamp!==S.lastClockStamp){ S.lastClockStamp=g.clockStamp; setClock(g.clockLeft); }
   setPaused(!!(g.paused && g.status==="playing"));
@@ -2483,6 +2580,9 @@ function syncGameState(){
 function timeTop(ids, scores){ const max=Math.max(0,...ids.map(u=>scores[u]||0)); return ids.filter(u=>(scores[u]||0)===max); }
 function localTimeUp(){
   if (!P.inGame || clockLeft()>0) return false;
+  if (P.sd) return false;
+  const ids=P.players.map(p=>p.id), top=timeTop(ids,P.scores);
+  if (top.length>1){ P.sd=top; P.sdN=0; sdAnnounce(top.map(lName)); setTimeout(()=>localNextQuestion(),3400); return true; }
   localOverview(true); return true;
 }
 /* About page */
@@ -2518,9 +2618,10 @@ function photoPrompt(n){ return n===PHOTO_QS[0] ? PHOTO_PROMPT : PHOTO_PROMPT_AG
 const FR_MS = 45000, PHOTO_MS = 30000;
 /* Every 5th question is a photo round, every 3rd a free response. */
 /* Photo rounds on questions 7, 14 and 21; a free response every 5th question until all 5 prompts are used. Everything else is a trio. */
-const IS_COMPUTER = (()=>{ try { return !(navigator.maxTouchPoints>0) && !(window.matchMedia && matchMedia("(pointer:coarse)").matches); } catch(e){ return false; } })();
+const IS_COMPUTER = (()=>{ try { const ua=navigator.userAgent||""; const mobile=/Android|iPhone|iPad|iPod|Mobi|Silk|Kindle/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>1); return !mobile; } catch(e){ return true; } })();
+function anyComputer(){ if (S.local) return IS_COMPUTER; const ids=playerIds(); return ids.some(u=>!S.players[u] || S.players[u].device!=="phone"); }
 function allComputers(){ if (S.local) return IS_COMPUTER; const ids=playerIds(); return ids.length>0 && ids.every(u=>S.players[u] && S.players[u].device==="computer"); }
-function special(n, frUsedCount){ if (PHOTO_QS.includes(n)) return "photo"; if (n%5===0 && (frUsedCount||0)<FR_PROMPTS.length) return "fr"; return null; }
+function special(n, frUsedCount){ if (PHOTO_QS.includes(n)) return anyComputer() ? null : "photo"; if (n%5===0 && (frUsedCount||0)<FR_PROMPTS.length) return "fr"; return null; }
 function phaseDur(r){ return r.phase==="frwrite" ? (r.type==="photo"?PHOTO_MS:FR_MS)+GRACE : DUR[r.phase]; }
 function frPromptPick(usedArr){
   let used=(usedArr||[]).slice(); if (used.length>=FR_PROMPTS.length) used=[];
@@ -2736,6 +2837,7 @@ function frScreen(g, r){
 /* Pass & play */
 function localNextQuestion(){
   if (localTimeUp()) return;
+  if (P.sd && clockLeft()<=0){ P.sdN=(P.sdN||0)+1; if (P.sdN>SD_MAX) return localOverview(true); }
   if (lIds().length<2) return localOverview(true);
   const n=P.n+1, sp=special(n,(P.frUsed||[]).length);
   if (sp && lIds().length>=3){ P.n=n; return localFR(sp); }
@@ -2838,8 +2940,7 @@ function fishColors(){ return {
 function fishSVG(color, mood){ const c=fishColors()[color]||fishColors().pink; return emojiFinish(fishSVGraw(color, mood), c); }
 function fishSVGraw(color, mood){
   const c=fishColors()[color]||fishColors().pink, ol="#2A1B4F", ed=c.edge||c.deep, who=c.name, id="fz"+(window.__fishUid=(window.__fishUid||0)+1);
-  if (who==="Denny") return turtleSVG(c, mood, id);
-  if (who==="Remy") return sharkSVG(c, mood, id);
+  if (who==="Jenny"||who==="Denny"||who==="Remy") return birdSVG(c, mood, id);
   const shy=mood==="shy", happy=mood==="happy";
   const lookX = shy ? 2.5 : 0, lookY = shy ? 2 : 0;
   const baseEye=(rx,ry,irx,iry)=>`<ellipse cx="36" cy="39" rx="${rx}" ry="${ry}" fill="url(#${id}w)" stroke="${ol}" stroke-width="2.5"/>
@@ -2906,6 +3007,135 @@ function fishSVGraw(color, mood){
     ${finUp ? `<path class="wave" d="M62 54 q4 -16 16 -14 q-2 10 -16 14z" fill="url(#${id}f)" stroke="${ed}" stroke-width="1.5" stroke-linejoin="round"/>`
             : `<path d="M61 57 q12 6 6 18 q-10 -5 -6 -18z" fill="url(#${id}f)" stroke="${ed}" stroke-width="1.5" stroke-linejoin="round"/>`}
     ${blush}${eye}${mouth}${hat}${extra}${mood2}</svg>`;
+}
+/* Shared mascot parts */
+function mDefs(id, c, extra){
+  return `<defs>
+    <radialGradient id="${id}b" cx="36%" cy="28%" r="80%"><stop offset="0" stop-color="${c.hi}"/><stop offset=".5" stop-color="${c.body}"/><stop offset="1" stop-color="${c.deep}"/></radialGradient>
+    <linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.body}"/><stop offset="1" stop-color="${c.deep}"/></linearGradient>
+    <radialGradient id="${id}w" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe9ff"/></radialGradient>
+    <radialGradient id="${id}i" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="${c.eyeHi}"/><stop offset=".55" stop-color="${c.eye}"/><stop offset="1" stop-color="${c.deep}"/></radialGradient>
+    <radialGradient id="${id}bl"><stop offset="0" stop-color="#ff4f8b"/><stop offset="1" stop-color="#ff4f8b" stop-opacity="0"/></radialGradient>
+    ${extra||""}</defs>`;
+}
+/* A big glossy cartoon eye. look = sideways shift for shy */
+function mEye(id, cx, cy, r, ol, look, closed, lashes){
+  if (closed) return `<path d="M${cx-r*.8} ${cy+r*.15} Q${cx} ${cy-r*.9} ${cx+r*.8} ${cy+r*.15}" fill="none" stroke="${ol}" stroke-width="${Math.max(2.4,r*.32)}" stroke-linecap="round"/>`;
+  const lx=look||0, ir=r*.66;
+  let lash="";
+  if (lashes) lash=`<path d="M${cx-r*.7} ${cy-r*.75} l${-r*.45} ${-r*.45} M${cx-r*.2} ${cy-r*.98} l${-r*.18} ${-r*.6} M${cx+r*.35} ${cy-r*.95} l${r*.12} ${-r*.6}" stroke="${ol}" stroke-width="${r*.22}" stroke-linecap="round"/>`;
+  return `<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*1.08}" fill="url(#${id}w)" stroke="${ol}" stroke-width="${Math.max(1.6,r*.2)}"/>
+    <circle cx="${cx+lx}" cy="${cy+r*.12}" r="${ir}" fill="url(#${id}i)"/>
+    <circle cx="${cx+lx}" cy="${cy+r*.16}" r="${ir*.55}" fill="#1a1440"/>
+    <circle cx="${cx+lx-ir*.38}" cy="${cy-ir*.3}" r="${ir*.36}" fill="#fff"/>
+    <circle cx="${cx+lx+ir*.4}" cy="${cy+ir*.5}" r="${ir*.17}" fill="#fff"/>${lash}`;
+}
+function mSpark(ol, pts){ return `<g class="spark" fill="#FFD93B" stroke="${ol}" stroke-width="1.4" stroke-linejoin="round">${pts.map(([x,y,s])=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -7 l2.2 4.8 4.8 2.2 -4.8 2.2 -2.2 4.8 -2.2 -4.8 -4.8 -2.2 4.8 -2.2z"/>`).join("")}</g>`; }
+function mDrop(ol, x, y){ return `<path d="M${x} ${y} q-6 9 0 13 q6 -4 0 -13z" fill="#bfe8ff" stroke="${ol}" stroke-width="1.8"/><circle cx="${x-1}" cy="${y+8}" r="1.3" fill="#fff"/>`; }
+
+/* Jenny: a sassy pink snail with a bow */
+function snailSVG(c, mood, id){
+  const ol="#4A1035", ed=c.edge||c.deep, shy=mood==="shy", happy=mood==="happy";
+  const look=shy?-2.2:0;
+  const mouth = shy ? `<path d="M14 64 q3 -3 6 0 q3 3 6 0" fill="none" stroke="${ol}" stroke-width="2.4" stroke-linecap="round"/>`
+    : happy ? `<path d="M11 59 Q20 72 30 59 Z" fill="#ff3f86" stroke="${ol}" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 66 Q20 69 26 66" fill="#ff9dbf"/>`
+    : `<path d="M12 61 Q20 66 28 59" fill="none" stroke="${ol}" stroke-width="2.6" stroke-linecap="round"/>`;
+  const spiral = `M77 42 m0 -3 a3 3 0 1 1 -3 3 a6.5 6.5 0 1 1 6.5 6.5 a10.5 10.5 0 1 1 -10.5 -10.5 a15 15 0 1 1 15 15 a19.5 19.5 0 1 1 -19.5 -19.5`;
+  return `<svg viewBox="-6 -6 134 100" aria-hidden="true">${mDefs(id,c,`
+      <radialGradient id="${id}s" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#FFE0F0"/><stop offset=".45" stop-color="${c.body}"/><stop offset="1" stop-color="${c.deep}"/></radialGradient>
+      <linearGradient id="${id}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE6D9"/><stop offset="1" stop-color="#F7A8C4"/></linearGradient>
+      <linearGradient id="${id}bow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C77DFF"/><stop offset="1" stop-color="#7B2CBF"/></linearGradient>`)}
+    <path d="M6 80 Q4 66 18 62 L34 64 Q60 70 100 70 Q120 70 118 80 Q116 86 100 86 L16 86 Q6 86 6 80Z" fill="url(#${id}k)" stroke="${ed}" stroke-width="1.5"/>
+    <path d="M14 82 Q60 88 112 80" stroke="#fff" stroke-width="2" fill="none" opacity=".45" stroke-linecap="round"/>
+    <path d="M10 66 Q8 40 22 34 Q36 30 38 50 L40 70 Q24 74 10 66Z" fill="url(#${id}k)" stroke="${ed}" stroke-width="1.5"/>
+    <path d="M18 38 Q14 26 10 16" stroke="#F7A8C4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M28 36 Q32 24 36 15" stroke="#F7A8C4" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="74" cy="44" r="29" fill="url(#${id}s)" stroke="${ed}" stroke-width="1.7"/>
+    <path d="${spiral}" fill="none" stroke="${c.deep}" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+    <path d="${spiral}" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".35" transform="translate(-1 -1)"/>
+    <circle cx="74" cy="44" r="29" fill="url(#${id}sd)"/>
+    <ellipse cx="64" cy="25" rx="13" ry="5" fill="url(#${id}gl)" opacity=".9" transform="rotate(-25 64 25)"/>
+    <ellipse class="blush" cx="13" cy="56" rx="5" ry="3" fill="url(#${id}bl)" opacity="${shy?0.95:0.55}"/><ellipse class="blush" cx="33" cy="58" rx="4.5" ry="2.8" fill="url(#${id}bl)" opacity="${shy?0.85:0.45}"/>
+    ${mEye(id,9,13,9,ol,look,happy,true)}${mEye(id,37,12,9,ol,look,happy,true)}
+    ${mouth}
+    <g transform="translate(74 15)" stroke="${ol}" stroke-width="1.6" stroke-linejoin="round"><path d="M0 0 q-12 -10 -14 2 q2 10 14 -2z" fill="url(#${id}bow)"/><path d="M0 0 q12 -10 14 2 q-2 10 -14 -2z" fill="url(#${id}bow)"/><circle r="3.2" fill="#FFD93B"/></g>
+    ${happy?mSpark(ol,[[-1,30,1],[112,10,.8]]):shy?mDrop(ol,48,6):""}</svg>`;
+}
+/* Denny: a cool green frog in sunglasses */
+function frogSVG(c, mood, id){
+  const ol="#123018", ed=c.edge||c.deep, shy=mood==="shy", happy=mood==="happy";
+  const mouth = shy ? `<path d="M44 66 q4 -3 8 0 q4 3 8 0 q4 -3 8 0 q4 3 8 0" fill="none" stroke="${ol}" stroke-width="2.6" stroke-linecap="round"/>`
+    : happy ? `<path d="M34 58 Q60 86 86 58 Q60 66 34 58Z" fill="#7A1E3A" stroke="${ol}" stroke-width="2.4" stroke-linejoin="round"/><path d="M50 70 Q60 80 70 70 Q60 66 50 70Z" fill="#FF7AA2"/>`
+    : `<path d="M36 60 Q60 72 84 58" fill="none" stroke="${ol}" stroke-width="3" stroke-linecap="round"/><path d="M84 58 l4 -3" stroke="${ol}" stroke-width="3" stroke-linecap="round"/>`;
+  const foot=(x,flip)=>`<g transform="translate(${x} 86) scale(${flip?-1:1} 1)"><path d="M-12 0 Q-14 -8 -4 -8 L6 -8 Q12 -6 10 0 Z" fill="url(#${id}f)" stroke="${ed}" stroke-width="1.4"/><circle cx="-11" cy="0" r="3.2" fill="${c.body}" stroke="${ed}" stroke-width="1.2"/><circle cx="-2" cy="1" r="3.2" fill="${c.body}" stroke="${ed}" stroke-width="1.2"/><circle cx="7" cy="0" r="3.2" fill="${c.body}" stroke="${ed}" stroke-width="1.2"/></g>`;
+  const glasses = `<g transform="${shy?"translate(0 4) rotate(-6 60 26)":""}"><g stroke="${ol}" stroke-width="2.2" stroke-linejoin="round"><rect x="20" y="17" width="28" height="17" rx="7" fill="url(#${id}sh)"/><rect x="72" y="17" width="28" height="17" rx="7" fill="url(#${id}sh)"/><path d="M48 23 Q60 18 72 23" fill="none"/></g>
+      <path d="M25 21 l10 0 M77 21 l10 0" stroke="#7fe0ff" stroke-width="2.4" stroke-linecap="round"/><path d="M28 29 l5 0 M80 29 l5 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".5"/></g>`;
+  return `<svg viewBox="-6 -6 134 100" aria-hidden="true">${mDefs(id,c,`
+      <linearGradient id="${id}sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3170"/><stop offset="1" stop-color="#0D0A26"/></linearGradient>
+      <radialGradient id="${id}y" cx="50%" cy="30%" r="70%"><stop offset="0" stop-color="#FDFBD0"/><stop offset="1" stop-color="#D9EE8A"/></radialGradient>`)}
+    <ellipse cx="60" cy="66" rx="40" ry="22" fill="url(#${id}b)" stroke="${ed}" stroke-width="1.6"/>
+    <ellipse cx="60" cy="72" rx="26" ry="13" fill="url(#${id}y)"/>
+    ${foot(34,false)}${foot(86,true)}
+    <circle cx="34" cy="26" r="16" fill="url(#${id}b)" stroke="${ed}" stroke-width="1.6"/><circle cx="86" cy="26" r="16" fill="url(#${id}b)" stroke="${ed}" stroke-width="1.6"/>
+    <ellipse cx="60" cy="48" rx="50" ry="24" fill="url(#${id}b)" stroke="${ed}" stroke-width="1.7"/>
+    <path d="M27 24 A16 16 0 0 1 43 12 M79 24 A16 16 0 0 1 95 12" fill="none" stroke="${ed}" stroke-width="0" />
+    <ellipse cx="60" cy="48" rx="50" ry="24" fill="url(#${id}sd)"/>
+    <ellipse cx="46" cy="34" rx="20" ry="5" fill="url(#${id}gl)" opacity=".8" transform="rotate(-6 46 34)"/>
+    <ellipse cx="28" cy="16" rx="7" ry="3" fill="#fff" opacity=".55" transform="rotate(-25 28 16)"/><ellipse cx="80" cy="16" rx="7" ry="3" fill="#fff" opacity=".55" transform="rotate(-25 80 16)"/>
+    <circle cx="54" cy="47" r="1.4" fill="${ol}" opacity=".55"/><circle cx="66" cy="47" r="1.4" fill="${ol}" opacity=".55"/>
+    <ellipse class="blush" cx="24" cy="56" rx="7" ry="3.6" fill="url(#${id}bl)" opacity="${shy?0.95:0.5}"/><ellipse class="blush" cx="96" cy="56" rx="7" ry="3.6" fill="url(#${id}bl)" opacity="${shy?0.95:0.5}"/>
+    ${mouth}${glasses}
+    ${happy?mSpark(ol,[[6,8,1],[114,6,.8]]):shy?mDrop(ol,108,2):""}</svg>`;
+}
+/* All three mascots are rubber ducks now: swirly, bouncy, same colors, eye colors and personalities. */
+const BIRD_VIVID = {
+  Jenny:{body:"#FF4DA6",hi:"#FFD6EC",deep:"#E0137A",fin:"#FF2E93",edge:"#C40F69",belly:"#FFE3F2",tuft:"#E0137A"},
+  Denny:{body:"#2FE868",hi:"#D6FFE3",deep:"#0FAE48",fin:"#19D757",edge:"#0B9440",belly:"#E2FFEA",tuft:"#0FAE48"},
+  Remy: {body:"#7DD3FF",hi:"#EEF9FF",deep:"#1E9BEB",fin:"#4BBDFF",edge:"#1683CC",belly:"#E8F7FF",tuft:"#1E9BEB"}
+};
+function birdSVG(c0, mood, id){
+  const who=c0.name, v=BIRD_VIVID[who]||BIRD_VIVID.Remy, c=Object.assign({},c0,v);
+  const ol=who==="Jenny"?"#4A1035":who==="Denny"?"#0E3A1E":"#13325A", ed=c.edge, shy=mood==="shy", happy=mood==="happy";
+  const lashes = who==="Jenny", cool = who==="Denny", bs='stroke="#D9480F" stroke-width="1.6" stroke-linejoin="round"';
+  const EX=48, EY=29;
+  const bill = happy
+    ? `<path d="M28 38 C18 37 8 39 5 41 C9 49 18 51 28 48Z" fill="#B3123F"/><path d="M27 44 C20 44 14 45 11 46 C16 49 22 49 27 48Z" fill="#FF7AA8"/>
+       <path d="M30 31 C18 27 4 28 0 34 C2 39 16 40 30 39 Z" fill="url(#${id}k)" ${bs}/><path d="M29 46 C18 46 8 47 4 49 C7 55 20 56 29 53 Z" fill="url(#${id}k)" ${bs}/>
+       <path d="M5 33 C10 31 16 31 21 32" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7" stroke-linecap="round"/>`
+    : shy ? `<path d="M30 35 C21 34 12 35 9 39 C12 44 21 45 30 43 Z" fill="url(#${id}k)" ${bs}/><path d="M11 39.5 C17 40.5 23 40.5 29 39.5" stroke="#D9480F" stroke-width="1.2" fill="none"/>`
+    : `<path d="M30 32 C18 28 3 30 0 37 C0 44 12 47 30 44 Z" fill="url(#${id}k)" ${bs}/>
+       <path d="M2 39 C10 ${cool?42:41.5} 20 ${cool?41.5:41.5} 29 ${cool?38:39}" stroke="#D9480F" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+       <path d="M5 33.5 C10 31.5 16 31.5 21 32.5" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7" stroke-linecap="round"/>`;
+  const wing = happy
+    ? `<g class="wave"><path d="M66 58 C64 40 80 24 100 22 C98 36 94 48 84 56 C78 61 70 62 66 58Z" fill="url(#${id}f)" stroke="${ed}" stroke-width="1.6" stroke-linejoin="round"/>
+       <path d="M74 54 C76 44 84 36 92 32 M78 57 C82 49 88 44 95 41" stroke="#fff" stroke-width="1.6" fill="none" opacity=".6" stroke-linecap="round"/></g>`
+    : `<path d="M60 62 C61 50 80 45 94 54 C102 61 97 76 83 77 C70 78 60 72 60 62Z" fill="url(#${id}f)" stroke="${ed}" stroke-width="1.6" stroke-linejoin="round"/>
+       <path d="M71 66 C70 58 82 55 87 61 C91 66 86 71 81 69 C78 68 78 64 81 64" stroke="#fff" stroke-width="1.8" fill="none" opacity=".7" stroke-linecap="round"/>`;
+  const glasses=(dy,rot,hh)=>`<g transform="translate(0 ${dy}) rotate(${rot} ${EX} ${EY})"><path d="M62 26 C66 24 68 23 70 23" stroke="${ol}" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="33" y="21" width="30" height="${hh}" rx="7.5" fill="url(#${id}sh)" stroke="${ol}" stroke-width="2.2"/><path d="M38 25 l11 0" stroke="#7fe0ff" stroke-width="2.6" stroke-linecap="round"/><path d="M41 ${21+hh-4} l6 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".5"/></g>`;
+  const eye = cool ? (happy ? mEye(id,EX,EY,8.5,ol,0,true,false)+glasses(-13,-10,13) : glasses(shy?4:0, shy?-8:0, 16))
+    : mEye(id,EX,EY,8.5,ol,shy?-2.4:0,happy,lashes);
+  const bow = who==="Jenny" ? `<g transform="translate(62 12) rotate(18)" stroke="${ol}" stroke-width="1.6" stroke-linejoin="round"><path d="M0 0 q-12 -10 -14 2 q2 10 14 -2z" fill="url(#${id}bow)"/><path d="M0 0 q12 -10 14 2 q-2 10 -14 -2z" fill="url(#${id}bow)"/><circle r="3.2" fill="#FFD93B"/></g>` : "";
+  const water = `<path d="M4 84 C12 80 20 80 28 84 S44 88 52 84 S68 80 76 84 S92 88 100 84 S114 80 122 84" fill="none" stroke="#9FE6FF" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
+     <circle cx="10" cy="76" r="2.6" fill="none" stroke="#BFF0FF" stroke-width="1.4" opacity=".85"/><circle cx="117" cy="73" r="3.4" fill="none" stroke="#BFF0FF" stroke-width="1.4" opacity=".85"/><circle cx="122" cy="66" r="1.8" fill="none" stroke="#BFF0FF" stroke-width="1.2" opacity=".85"/>`;
+  return `<svg viewBox="-6 -6 134 100" aria-hidden="true">${mDefs(id,c,`
+      <linearGradient id="${id}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE45C"/><stop offset="1" stop-color="#FF9419"/></linearGradient>
+      <radialGradient id="${id}y" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="${c.belly}" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${id}sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3170"/><stop offset="1" stop-color="#0D0A26"/></linearGradient>
+      <linearGradient id="${id}bow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D08BFF"/><stop offset="1" stop-color="#8A2BE2"/></linearGradient>`)}
+    <path d="M24 58 C18 76 34 85 62 85 C92 85 112 80 114 62 C115 52 117 42 121 32 C122 29 119 27 116 30 C109 37 103 43 96 46 C86 42 70 42 58 46 C42 46 28 48 24 58 Z" fill="url(#${id}b)" stroke="${ed}" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M116 31 C121 25 127 30 124 35 C122 38 118 37 119 34" fill="none" stroke="${ed}" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M24 58 C18 76 34 85 62 85 C92 85 112 80 114 62 C115 52 117 42 121 32 C122 29 119 27 116 30 C109 37 103 43 96 46 C86 42 70 42 58 46 C42 46 28 48 24 58 Z" fill="url(#${id}sd)" opacity=".5"/>
+    <ellipse cx="40" cy="66" rx="17" ry="12" fill="url(#${id}y)"/>
+    <path d="M36 78 C48 83 66 84 84 81" stroke="#fff" stroke-width="2" fill="none" opacity=".35" stroke-linecap="round"/>
+    <circle cx="46" cy="33" r="22" fill="url(#${id}b)" stroke="${ed}" stroke-width="1.8"/>
+    <circle cx="46" cy="33" r="22" fill="url(#${id}sd)" opacity=".5"/>
+    <path d="M42 12 C40 3 50 -1 54 4 C57 8 53 13 49 10 C47 8 49 6 51 7" fill="none" stroke="${c.tuft}" stroke-width="3.2" stroke-linecap="round"/>
+    <ellipse cx="40" cy="19" rx="12" ry="5" fill="url(#${id}gl)" transform="rotate(-24 40 19)"/>
+    <ellipse cx="84" cy="49" rx="14" ry="3.6" fill="url(#${id}gl)" opacity=".75" transform="rotate(-6 84 49)"/>
+    ${wing}${bow}
+    <ellipse class="blush" cx="36" cy="44" rx="6" ry="3.3" fill="url(#${id}bl)" opacity="${shy?1:0.75}"/>
+    ${eye}${bill}
+    ${water}
+    ${happy?mSpark(ol,[[4,10,1],[104,6,.8]]):shy?mDrop(ol,70,2):""}</svg>`;
 }
 /* Emoji finish: soft 3D shading, glossy highlight, gentle drop shadow (shared by all three mascots) */
 function emojiFinish(svg, c){

@@ -158,7 +158,7 @@ class HttpClient {
 const httpClients = new Map();
 function httpClient(cid) {
   if (typeof cid !== "string" || !/^[A-Za-z0-9_-]{6,64}$/.test(cid)) return null;
-  let c = httpClients.get(cid); if (!c) { c = new HttpClient(cid); httpClients.set(cid, c); }
+  let c = httpClients.get(cid); if (!c) { c = new HttpClient(cid); c.fresh = true; httpClients.set(cid, c); }
   c.seen = Date.now(); return c;
 }
 app.post("/api", express.json({ limit: "3mb" }), (req, res) => {
@@ -171,6 +171,8 @@ app.get("/poll", (req, res) => {
   const c = httpClient(req.query.cid); if (!c) return res.status(400).json([]);
   res.set("Cache-Control", "no-store");
   if (c.waiter) { try { c.waiter.type("application/json").send("[]"); } catch {} clearTimeout(c.timer); }
+  // A player we had forgotten (asleep, or the server restarted): tell them to sign up for updates again.
+  if (c.fresh) { c.fresh = false; c.queue.unshift('{"t":"reset"}'); }
   c.waiter = res;
   c.timer = setTimeout(() => { if (c.waiter === res) { c.waiter = null; res.type("application/json").send("[]"); } }, 25000);
   c.flush();
@@ -179,7 +181,7 @@ app.get("/poll", (req, res) => {
 // Keep connections healthy and clear out old games and idle plain-web players.
 setInterval(() => {
   for (const ws of wss.clients) { if (!ws.isAlive) { ws.terminate(); continue; } ws.isAlive = false; ws.ping(); }
-  const idle = Date.now() - 60000;
+  const idle = Date.now() - 10 * 60000;
   for (const [cid, c] of httpClients) if (c.seen < idle && !c.waiter) { c.readyState = 3; dropSub(c, null); httpClients.delete(cid); }
 }, 30000);
 setInterval(() => {
