@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TRIO: A Guessing Game! The Party Game for Friends and Family</title>
+<title>TRIO: GUESS who KNOWS you BEST!</title>
 <meta name="description" content="TRIO is a party game for friends and family. Pick your favorite of three, guess everyone else’s picks, and see who knows each other best. Play on phones and computers with a game code, no app needed.">
 <meta name="application-name" content="TRIO">
 <meta property="og:type" content="website">
-<meta property="og:title" content="TRIO: A Guessing Game! The Party Game for Friends and Family">
-<meta property="og:description" content="GUESS WHO KNOWS YOU BEST">
-<meta name="twitter:title" content="TRIO: A Guessing Game! The Party Game for Friends and Family">
-<meta name="twitter:description" content="GUESS WHO KNOWS YOU BEST">
+<meta property="og:title" content="TRIO: GUESS who KNOWS you BEST!">
+<meta property="og:description" content="Perfect for parties, road trips, classrooms, and more!">
+<meta name="twitter:title" content="TRIO: GUESS who KNOWS you BEST!">
+<meta name="twitter:description" content="Perfect for parties, road trips, classrooms, and more!">
 <meta name="twitter:card" content="summary">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -2292,7 +2292,7 @@ function wordmark(tag){
   return h("div",{class:"hero"},h("div",{class:"wordmark"},h("h1",{"aria-label":"TRIO"},"TRIO".split("").map(c=>h("span",{"aria-hidden":"true"},c))),
     h("div",{class:"dots","aria-hidden":"true"},h("span",{style:"background:var(--pink)"}),h("span",{style:"background:var(--blue)"}),h("span",{style:"background:var(--green)"}))),
     fishRow(78,"idle",true),
-    tag===true?[h("p",{class:"tag1"},h("b",null,"A GUESSING GAME!")),h("p",{class:"tag2"},"LET’S SEE WHO KNOWS YOU BEST…"),h("p",{class:"tag3"},"THE PARTY GAME FOR FRIENDS AND FAMILY")]
+    tag===true?[h("p",{class:"tag2 tagwords"},...["GUESS","WHO","KNOWS","YOU","BEST!"].map((w,i)=>h("span",{style:`color:${["#4BE871","#FF4D5E","#36B3FF"][i%3]}`},w+(i<4?" ":"")))),h("p",{class:"tag3"},"PERFECT FOR PARTIES, ROADTRIPS, CLASSROOMS, AND MORE!")]
       : tag?h("p",{class:"tag1"},tag):null);
 }
 
@@ -2320,8 +2320,7 @@ function homeScreen(offline){
     offline ? [passCard, h("div",{class:"card stack small muted"},h("h3",null,"Playing on everyone’s own phone?"),
         h("p",null,"Online games need you signed in to claude.ai with an invite to this game. Ask whoever shared TRIO to invite you, then open the link again."))]
     : [h("div",{class:"card stack"},
-      h("h3",null,"Play online"),
-      h("p",{class:"online-sub",style:"margin-top:-6px;font-weight:900;letter-spacing:.06em;color:var(--sun)"},"GUESS WHO KNOWS YOU BEST"),
+      h("h3",null,"PUT IN YOUR NAME AND START THE GAME"),
       S.inviteCode ? h("div",{class:"invite-banner",style:"background:linear-gradient(90deg,var(--pink),var(--blue));border-radius:14px;padding:12px 14px;font-weight:900;color:#fff;text-align:center"},`🎉 You’re invited to game ${S.inviteCode}! Type your name and tap Join.`) : null,
       h("div",{class:"field"},h("label",{for:"nm"},"Your name"),nameIn),
       h("div",{class:"field"},h("label",{for:"cd"},"Game code"),codeIn),
