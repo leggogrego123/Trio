@@ -7,8 +7,10 @@
 <meta name="description" content="TRIO is a party game for friends and family. Pick your favorite of three, guess everyone else’s picks, and see who knows each other best. Play on phones and computers with a game code, no app needed.">
 <meta name="application-name" content="TRIO">
 <meta property="og:type" content="website">
-<meta property="og:title" content="TRIO: Do you really know your friends and family?">
-<meta property="og:description" content="Pick your favorite of three, guess everyone else’s picks, and see who knows each other best. One game. Three times the fun!">
+<meta property="og:title" content="TRIO: A Guessing Game! The Party Game for Friends and Family">
+<meta property="og:description" content="GUESS WHO KNOWS YOU BEST">
+<meta name="twitter:title" content="TRIO: A Guessing Game! The Party Game for Friends and Family">
+<meta name="twitter:description" content="GUESS WHO KNOWS YOU BEST">
 <meta name="twitter:card" content="summary">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -2319,6 +2321,7 @@ function homeScreen(offline){
         h("p",null,"Online games need you signed in to claude.ai with an invite to this game. Ask whoever shared TRIO to invite you, then open the link again."))]
     : [h("div",{class:"card stack"},
       h("h3",null,"Play online"),
+      h("p",{class:"online-sub",style:"margin-top:-6px;font-weight:900;letter-spacing:.06em;color:var(--sun)"},"GUESS WHO KNOWS YOU BEST"),
       S.inviteCode ? h("div",{class:"invite-banner",style:"background:linear-gradient(90deg,var(--pink),var(--blue));border-radius:14px;padding:12px 14px;font-weight:900;color:#fff;text-align:center"},`🎉 You’re invited to game ${S.inviteCode}! Type your name and tap Join.`) : null,
       h("div",{class:"field"},h("label",{for:"nm"},"Your name"),nameIn),
       h("div",{class:"field"},h("label",{for:"cd"},"Game code"),codeIn),
@@ -3395,9 +3398,11 @@ const Music=(function(){
     if (primed) return; primed=true;
     try { waEnsure(); if (WA.ctx && WA.ctx.state==="suspended") WA.ctx.resume(); } catch(e){}
     ensure(); if (!audio.paused) return;
-    audio.muted=true; const pr=audio.play();
-    const after=()=>{ if (!want()) audio.pause(); audio.muted=false; };
-    if (pr && pr.then) pr.then(after).catch(()=>{ audio.muted=false; primed=false; }); else after();
+    if (want()){ sync(); return; }
+    const SILENT="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQQAAACAgICA";
+    audio.muted=true; audio.volume=0; audio.src=SILENT; const pr=audio.play();
+    const after=()=>{ try{ audio.pause(); }catch(e){} audio.muted=false; audio.volume=1; load(idx); if (want()) sync(); };
+    if (pr && pr.then) pr.then(after).catch(()=>{ after(); primed=false; }); else after();
   }
   function sync(){
     ensure();
