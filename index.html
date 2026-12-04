@@ -70,6 +70,10 @@ details.card:nth-of-type(odd) summary{color:var(--blue)} details.card:nth-of-typ
 .hero .tag1{margin-top:16px;font-size:21px;font-weight:900;color:var(--blue);line-height:1.25}
 .hero .tag2{margin-top:8px;font-family:var(--slab);font-size:24px;color:var(--green)}
 .hero .tag1 b{color:var(--pink);font-weight:900}
+.step-lbl,.field label.step-lbl{display:block;font-family:var(--slab);font-size:30px;letter-spacing:0;text-transform:none;font-weight:900;-webkit-text-stroke:.6px currentColor;line-height:1.15;margin-bottom:6px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.hero .tagl{margin:12px 0 0;font-size:21px;font-weight:900;line-height:1.2}
+.hero .tagl:first-of-type{margin-top:16px}
+.hero .tagl.tagslab{font-family:var(--slab);font-size:24px;font-weight:400}
 .hero .tag3{margin-top:8px;font-size:15px;font-weight:900;letter-spacing:.08em;color:#FFE066}
 
 .field{display:flex;flex-direction:column;gap:6px}
@@ -2292,7 +2296,7 @@ function wordmark(tag){
   return h("div",{class:"hero"},h("div",{class:"wordmark"},h("h1",{"aria-label":"TRIO"},"TRIO".split("").map(c=>h("span",{"aria-hidden":"true"},c))),
     h("div",{class:"dots","aria-hidden":"true"},h("span",{style:"background:var(--pink)"}),h("span",{style:"background:var(--blue)"}),h("span",{style:"background:var(--green)"}))),
     fishRow(78,"idle",true),
-    tag===true?[h("p",{class:"tag2 tagwords"},...["GUESS","WHO","KNOWS","YOU","BEST!"].map((w,i)=>h("span",{style:`color:${["#4BE871","#FF4D5E","#36B3FF"][i%3]}`},w+(i<4?" ":"")))),h("p",{class:"tag3"},"PERFECT FOR PARTIES, ROADTRIPS, CLASSROOMS, AND MORE!")]
+    tag===true?[h("p",{class:"tagl",style:"color:var(--pink)"},"Do you really know your friends and family?"),h("p",{class:"tagl",style:"color:var(--blue)"},"Let’s find out!"),h("p",{class:"tagl tagslab",style:"color:var(--green)"},"One game. Three times the fun!")]
       : tag?h("p",{class:"tag1"},tag):null);
 }
 
@@ -2304,9 +2308,9 @@ function homeScreen(offline){
   const err=h("p",{class:"err",role:"alert"},S.error);
   function needName(){ const n=nameIn.value.trim(); if(!n){ err.textContent="Add your name first."; nameIn.focus(); return null; } S.myName=n; store.set("trio-name",n); return n; }
   let busy=false;
-  const startBtn=h("button",{class:"btn big pink",onclick:async()=>{ const n=needName(); if(!n||busy) return; busy=true; startBtn.disabled=true; startBtn.textContent="Starting…";
+  const startBtn=h("button",{class:"btn big go",onclick:async()=>{ const n=needName(); if(!n||busy) return; busy=true; startBtn.disabled=true; startBtn.textContent="Starting…";
     try { await createGame(n); } catch(e){ err.textContent="Couldn’t reach the game server. Check your internet and try again. If the site was asleep, give it a minute."; }
-    finally { busy=false; startBtn.disabled=false; startBtn.textContent="Start a new game"; } }},"Start a new game");
+    finally { busy=false; startBtn.disabled=false; startBtn.textContent="Host a New Game"; } }},"Host a New Game");
   const joinBtn=h("button",{class:"btn ghost",onclick:async()=>{ const n=needName(); if(!n||busy) return; busy=true; joinBtn.disabled=true; joinBtn.textContent="Joining…";
     try { await joinGame(codeIn.value,n); clearInviteParam(); } catch(e){ err.textContent="Couldn’t reach the game server. Check your internet and try again. If the site was asleep, give it a minute."; }
     finally { busy=false; joinBtn.disabled=false; joinBtn.textContent="Join game"; } }},"Join game");
@@ -2320,12 +2324,11 @@ function homeScreen(offline){
     offline ? [passCard, h("div",{class:"card stack small muted"},h("h3",null,"Playing on everyone’s own phone?"),
         h("p",null,"Online games need you signed in to claude.ai with an invite to this game. Ask whoever shared TRIO to invite you, then open the link again."))]
     : [h("div",{class:"card stack"},
-      h("h3",null,"PUT IN YOUR NAME AND START THE GAME"),
       S.inviteCode ? h("div",{class:"invite-banner",style:"background:linear-gradient(90deg,var(--pink),var(--blue));border-radius:14px;padding:12px 14px;font-weight:900;color:#fff;text-align:center"},`🎉 You’re invited to game ${S.inviteCode}! Type your name and tap Join.`) : null,
-      h("div",{class:"field"},h("label",{for:"nm"},"Your name"),nameIn),
-      h("div",{class:"field"},h("label",{for:"cd"},"Game code"),codeIn),
+      h("div",{class:"field"},h("label",{for:"nm",class:"step-lbl",style:"color:var(--pink)"},"1. Enter Your Name"),nameIn),
+      h("div",{class:"field"},h("label",{for:"cd",class:"step-lbl",style:"color:var(--blue)"},"2. Enter the Game Code"),codeIn),
       joinBtn,
-      h("div",{class:"divider"},"or start a new game"),
+      h("div",{class:"step-lbl",style:"color:var(--green);margin-top:10px"},"3. OR Start/Schedule a New Game"),
       startBtn, err), passCard],
     h("div",{class:"foot-links"},h("button",{class:"about-link",type:"button",onclick:openAbout},"ℹ️ About TRIO")),
     (()=>{ const isApp=(window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
@@ -2924,8 +2927,8 @@ function winnerReveal(o){
     const r3=rest.filter(u=>!second.includes(u)), third=r3.length?r3.filter(u=>o.score(u)===o.score(r3[0])):[];
     const tall=innerHeight>innerWidth; const duck=(c,cls)=>h("div",{class:"wr-duck "+cls},fishEl(c,"happy",Math.round(U*(tall?25:16))),h("span",{class:"wr-clap"},"👏"));
     show(h("div",{class:"wr-scene wr-podium"},
-      h("div",{class:"wr-stage"},duck("blue","dl"),pod(second,2),pod(winners,1),pod(third,3),duck("green","dr")),
-      h("div",{class:"wr-duck-mid"},duck("blue","t1"),duck("pink","dm"),duck("green","t3")),
+      h("div",{class:"wr-stage"},duck("pink","dl"),pod(second,2),pod(winners,1),pod(third,3),duck("green","dr")),
+      h("div",{class:"wr-duck-mid"},duck("pink","t1"),duck("blue","dm"),duck("green","t3")),
       h("div",{class:"wr-caption"},tie?["You are ",h("b",null,"LUCKY DUCKS"),"!"]:["You are one ",h("b",null,"LUCKY DUCK"),"!"])));
     Music.sfx("coin");
   });
@@ -4372,7 +4375,7 @@ function fishEl(color, mood, size, cls){
 function fishRow(size, mood, named){
   const one=(c,cls)=>{ const f=fishEl(c,mood,size,cls); if(!named) return f; const n=fishColors()[c];
     return h("div",{class:"fish-pal"},f,h("div",{class:"fish-name",style:`color:${n.body}`},n.name)); };
-  return h("div",{class:"fish-row"},one("blue"),one("pink","d2"),one("green","d3"));
+  return h("div",{class:"fish-row"},one("pink"),one("blue","d2"),one("green","d3"));
 }
 let fishTurn=0;
 function cornerFish(mood){ const color=["pink","green","blue"][(fishTurn++)%3];
