@@ -70,7 +70,7 @@ details.card:nth-of-type(odd) summary{color:var(--blue)} details.card:nth-of-typ
 .hero .tag1{margin-top:16px;font-size:21px;font-weight:900;color:var(--blue);line-height:1.25}
 .hero .tag2{margin-top:8px;font-family:var(--slab);font-size:24px;color:var(--green)}
 .hero .tag1 b{color:var(--pink);font-weight:900}
-.step-lbl,.field label.step-lbl{display:block;font-family:var(--slab);font-size:30px;letter-spacing:0;text-transform:none;font-weight:900;-webkit-text-stroke:.6px currentColor;line-height:1.15;margin-bottom:6px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.step-lbl,.field label.step-lbl{display:block;font-family:var(--slab);font-size:26px;white-space:nowrap;letter-spacing:0;text-transform:none;font-weight:400;line-height:1.15;margin-bottom:6px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
 .hero .tagl{margin:12px 0 0;font-size:21px;font-weight:900;line-height:1.2}
 .hero .tagl:first-of-type{margin-top:16px}
 .hero .tagl.tagslab{font-family:var(--slab);font-size:24px;font-weight:400}
@@ -2096,14 +2096,14 @@ function nextAt(hhmm){ const [hh,mm]=hhmm.split(":").map(Number); const d=new Da
 function schedBoxEl(){
   const input=h("input",{type:"time",class:"sched-time","aria-label":"Start time",style:"width:100%;box-sizing:border-box;font-size:20px;padding:12px;border-radius:12px;border:2px solid var(--blue);background:#0B1D52;color:#fff;font-weight:800"});
   const setBtn=h("button",{class:"btn",type:"button",onclick:()=>{ if(!isHost()) return; if(!input.value){ toast("Pick a start time first."); return; } const at=nextAt(input.value); writeGame({startAt:at}); toast(`Game will start at ${schedClock(at)} ${tzWord(at)}.`); }},"Schedule");
-  const setRow=h("div",{class:"stack",style:"gap:6px"},h("div",{class:"small",style:"font-weight:900;color:var(--sun)"},"⏰ Or start automatically at a set time:"),input,setBtn);
+  const setRow=h("div",{class:"stack",style:"gap:6px"},h("div",{style:"font-weight:900;color:var(--sun);font-size:20px"},"⏰ Or start automatically at a set time:"),input,setBtn);
   const info=h("div",{class:"sched-info",style:"text-align:center;font-weight:900"});
   const box=h("div",{class:"stack",style:"gap:8px"},info,setRow);
   box.refresh=()=>{ const g=S.game; if(!g) return; const at=g.startAt||0, host=isHost();
     setRow.hidden=!host || !!at;
     if (at){ info.hidden=false; info.replaceChildren(
-        h("div",{style:"color:var(--sun);font-size:18px"},`⏰ Game starts at ${schedClock(at)} ${tzWord(at)}`),
-        h("div",{class:"sched-cd","data-at":String(at),style:"font-size:28px;color:#fff"},fmtLeft(at-Date.now())),
+        h("div",{style:"color:var(--sun);font-size:26px;line-height:1.2"},`⏰ Game starts at ${schedClock(at)} ${tzWord(at)}`),
+        h("div",{class:"sched-cd","data-at":String(at),style:"font-size:44px;line-height:1.1;color:#fff"},fmtLeft(at-Date.now())),
         host?h("div",{class:"small muted"},"Keep this screen open so it can start on time, or tap ▶ Start now any time. ",h("button",{class:"link",type:"button",onclick:()=>writeGame({startAt:null})},"Cancel")):h("div",{class:"small muted"},"Stay on this screen. It will start on its own!")); }
     else { info.hidden=true; info.replaceChildren(); } };
   return box;
@@ -2122,14 +2122,16 @@ function inviteLink(code){ return location.origin+location.pathname+"?join="+cod
 function inviteText(g){ const at=g&&g.startAt; const when = at ? ` It starts at ${schedClock(at)} ${tzWord(at)}.` : "";
   return window.TRIO_STANDALONE ? `Join my TRIO game! 🦆${when} Tap to join: ${inviteLink(S.code)}  (Game code: ${S.code})` : `Join my TRIO game! 🦆${when} Open TRIO and enter game code ${S.code}.`; }
 function inviteBox(){
-  const sms=h("a",{class:"btn go",style:"text-align:center;text-decoration:none"},"💬 Text an invite");
-  const share=h("button",{class:"btn",type:"button",onclick:async()=>{ const t=inviteText(S.game); try { await navigator.share({title:"Join my TRIO game!",text:t}); } catch(e){} }},"📲 Share…");
-  const copy=h("button",{class:"btn ghost",type:"button",onclick:async()=>{ const t=window.TRIO_STANDALONE?inviteLink(S.code):inviteText(S.game); try { await navigator.clipboard.writeText(t); toast(window.TRIO_STANDALONE?"Invite link copied!":"Invite copied!"); } catch(e){ prompt("Copy this:",t); } }},window.TRIO_STANDALONE?"🔗 Copy invite link":"📋 Copy invite");
-  if (!navigator.share) share.hidden=true;
-  const box=h("div",{class:"stack",style:"gap:8px"},h("div",{style:"display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px"},sms,share,copy),
-    h("p",{class:"small muted"},window.TRIO_STANDALONE?"People who tap the link join right away, no code needed. The code still works too!":"Send the code to everyone so they can join."));
-  box.refresh=()=>{ sms.href="sms:?&body="+encodeURIComponent(inviteText(S.game)); };
-  box.refresh(); return box;
+  /* One big Share button: the phone's share menu (Messages, email…). No share menu? Phones open a text; computers copy the invite. */
+  const share=h("button",{class:"btn big go",type:"button",style:"font-size:22px;font-weight:900",onclick:async()=>{ const t=inviteText(S.game);
+    if (navigator.share){ try { await navigator.share({title:"Join my TRIO game!",text:t}); } catch(e){} return; }
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){ location.href="sms:?&body="+encodeURIComponent(t); return; }
+    try { await navigator.clipboard.writeText(t); toast("Invite copied! Paste it into a text or email."); } catch(e){ prompt("Copy this invite:",t); } }},"📲 Share Invite");
+  const copy=h("button",{class:"btn ghost",type:"button",style:"font-size:18px;font-weight:900",onclick:async()=>{ const t=window.TRIO_STANDALONE?inviteLink(S.code):inviteText(S.game); try { await navigator.clipboard.writeText(t); toast(window.TRIO_STANDALONE?"Invite link copied!":"Invite copied!"); } catch(e){ prompt("Copy this:",t); } }},window.TRIO_STANDALONE?"🔗 Copy invite link":"📋 Copy invite");
+  const box=h("div",{class:"stack",style:"gap:10px"},share,copy,
+    h("p",{style:"font-size:16px;font-weight:800;color:#DCE6FF"},window.TRIO_STANDALONE?"People who tap the link join right away, no code needed. The code still works too!":"Send the code to everyone so they can join."));
+  box.refresh=()=>{};
+  return box;
 }
 async function startGame(){
   const g=S.game; const scores={}; playerIds().forEach(id=>scores[id]=0);
@@ -2300,6 +2302,12 @@ function wordmark(tag){
       : tag?h("p",{class:"tag1"},tag):null);
 }
 
+/* Keep each numbered step on one line: shrink the words a little if the screen is narrow */
+function fitSteps(){ const els=[...document.querySelectorAll(".step-lbl")]; let min=26; els.forEach(el=>{ el.style.fontSize="26px"; el.style.width="100%"; el.style.overflow="hidden"; let fs=26; while (fs>11 && el.scrollWidth>el.clientWidth+1){ fs-=0.5; el.style.fontSize=fs+"px"; } min=Math.min(min,fs); }); els.forEach(el=>el.style.fontSize=min+"px"); }
+new MutationObserver(()=>{ if (document.querySelector(".step-lbl")) requestAnimationFrame(fitSteps); }).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener("resize",()=>requestAnimationFrame(fitSteps));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSteps);
+
 /* Home */
 function homeScreen(offline){
   const nameIn=h("input",{type:"text",id:"nm",maxlength:"24",autocomplete:"nickname",placeholder:"What should we call you?",value:S.myName});
@@ -2328,7 +2336,7 @@ function homeScreen(offline){
       h("div",{class:"field"},h("label",{for:"nm",class:"step-lbl",style:"color:var(--pink)"},"1. Enter Your Name"),nameIn),
       h("div",{class:"field"},h("label",{for:"cd",class:"step-lbl",style:"color:var(--blue)"},"2. Enter the Game Code"),codeIn),
       joinBtn,
-      h("div",{class:"step-lbl",style:"color:var(--green);margin-top:10px"},"3. OR Start/Schedule a New Game"),
+      h("div",{class:"step-lbl",style:"color:var(--green);margin-top:10px"},"OR 3. Start/Schedule a New Game"),
       startBtn, err), passCard],
     h("div",{class:"foot-links"},h("button",{class:"about-link",type:"button",onclick:openAbout},"ℹ️ About TRIO")),
     (()=>{ const isApp=(window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
@@ -2494,13 +2502,14 @@ function lobbyScreen(){
     h("div",{class:"card navy stack"},
       h("div",{class:"row"},h("div",null,h("p",{class:"small muted"},"Game code"),h("div",{class:"code-big"},S.code.split("").map(c=>h("span",null,c)))),h("div",{class:"spacer"}),copyBtn),
       h("p",{class:"small muted"},"Friends open this same TRIO page, on a phone or a computer, and join with the code."),
-      h("h3",{style:"margin-top:6px"},"📲 Invite people"),invBox,
+      schedBox,
+      h("h3",{style:"margin-top:10px;font-size:28px;font-weight:900;-webkit-text-stroke:.4px currentColor"},"📲 Invite people"),invBox,
       fishRow(40)),
     myPhotoCard(),
     h("div",{class:"card stack"},h("h3",null,"Players"),playersBox,askNote),
     h("div",{class:"card stack settings-card"},h("h3",null,"Game settings"),sumLine,
       h("button",{class:"btn gear",type:"button",onclick:()=>sheet.open()},"⚙️ Topics, length & custom trios")),
-    h("div",{class:"sticky-foot card stack"},startBox,schedBox),
+    h("div",{class:"sticky-foot card stack"},startBox),
     h("div",{class:"foot-links"},
       h("button",{class:"link",type:"button",onclick:()=>leave(false)},"Leave game"),
       takeoverLink()),
