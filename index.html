@@ -573,6 +573,7 @@ body:has(.stage.vote) .music-hint{display:none}
 .stage.result .ans{font-family:var(--slab);font-size:calc(var(--u)*4.8);font-weight:400;line-height:1.15;color:#fff;letter-spacing:.01em;text-shadow:calc(var(--u)*0.200) calc(var(--u)*0.000) 0 #081A4A,calc(var(--u)*-0.200) calc(var(--u)*0.000) 0 #081A4A,calc(var(--u)*0.000) calc(var(--u)*0.200) 0 #081A4A,calc(var(--u)*0.000) calc(var(--u)*-0.200) 0 #081A4A,calc(var(--u)*0.144) calc(var(--u)*0.144) 0 #081A4A,calc(var(--u)*-0.144) calc(var(--u)*0.144) 0 #081A4A,calc(var(--u)*0.144) calc(var(--u)*-0.144) 0 #081A4A,calc(var(--u)*-0.144) calc(var(--u)*-0.144) 0 #081A4A,0 calc(var(--u)*.4) 0 #081A4A;max-width:62%}
 .stage.result .rv{font-size:calc(var(--u)*2.4)}
 .fish-corner .say{right:0;top:auto;bottom:calc(100% + 12px);max-width:min(34vmin,250px)}
+.fish-corner.board-fish .say{max-width:min(60vmin,460px);font-size:calc(var(--u)*3.6);padding:calc(var(--u)*1.4) calc(var(--u)*2.2);border-width:4px;line-height:1.12;box-shadow:0 6px 0 rgba(4,14,40,.4),0 0 calc(var(--u)*3) rgba(255,255,255,.35)}
 .fish-corner .say::after{left:auto;right:calc(var(--u)*3);top:100%;transform:none;border-left-color:transparent;border-top-color:inherit}
 .howto .ht-intro{font-weight:800;margin:0}
 .howto .ht-step{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12)}
@@ -4850,10 +4851,10 @@ D("First word","Ball!",b=>shadow(60,106,34,5)+G("translate(60 62) rotate(-15)",C
 })();
 
 /* ---------------- Constants & state ---------------- */
-const TARGET = 5, LENGTHS=[[3,"Lightning"],[5,"Normal"],[7,"Long"]], PICK_MS = 12000, GUESS_MS = 12000, SPOT_MS = 5000, INTRO_MS = 3000, RESULT_MS = 3000, SKIP_MS = 1500, GRACE = 1100;
-const BOARD_MS = 3000;
-const CMD_MS = 3000;
-const DUR = {frintro:INTRO_MS, frwrite:60000+GRACE, frguess:GUESS_MS+GRACE, frresult:RESULT_MS, frskip:SKIP_MS, intro:INTRO_MS, pick:PICK_MS+CMD_MS+GRACE, spot:SPOT_MS, guess:GUESS_MS+CMD_MS+GRACE, result:3000, board:BOARD_MS, ready:3000, skip:SKIP_MS};
+const TARGET = 5, LENGTHS=[[3,"Lightning"],[5,"Normal"],[7,"Long"]], PICK_MS = 12000, GUESS_MS = 12000, SPOT_MS = 5000, INTRO_MS = 2000, RESULT_MS = 1500, SKIP_MS = 1500, GRACE = 1100;
+const BOARD_MS = 2500;
+const CMD_MS = 2000;
+const DUR = {frintro:INTRO_MS, frwrite:60000+GRACE, frguess:GUESS_MS+GRACE, frresult:RESULT_MS, frskip:SKIP_MS, intro:INTRO_MS, pick:PICK_MS+CMD_MS+GRACE, spot:SPOT_MS, guess:GUESS_MS+CMD_MS+GRACE, result:1500, board:BOARD_MS, ready:3000, skip:SKIP_MS};
 const S = { db:null, user:null, me:null, myName:"", code:null, game:null, players:{}, trios:[], profiles:{},
   unsub:[], screenKey:null, refreshers:[], localStart:{}, localPause:{}, loading:true, offline:false, readOnly:false, lastAdvanced:null, error:"" };
 const app = document.getElementById("app");
@@ -5146,7 +5147,7 @@ function makeRound(g,n){
   if (trioCount>=2 && freshCustoms.length){ const t=freshCustoms[Math.floor(Math.random()*freshCustoms.length)]; set=[t]; }
   else if (trioCount>=4 && trioCount%2===0 && freshAI.length){ const t=freshAI[Math.floor(Math.random()*freshAI.length)]; set=[t]; }
   else if (asks.length && (n%2===0 || trioCount===2 || !pool.length)){ const t=asks[Math.floor(Math.random()*asks.length)]; set=[t]; fixed=t.about; }
-  else { const p=pickSet(pool,used,1,g.lastCat,trioCount%3===1,trioCount>2&&trioCount%4===2,trioCount===3); if(!p) return null; set=p.set; resetUsed=p.resetUsed; lastCat=p.cat; }
+  else { const p=pickSet(pool,used,1,g.lastCat,boosted(trioCount%3===1),boosted(trioCount>2&&trioCount%4===2),boosted(trioCount===3)); if(!p) return null; set=p.set; resetUsed=p.resetUsed; lastCat=p.cat; }
   const ps=set.map(trioPayload);
   return { round:{n, set:ps, k:0, trio:ps[0], fixed, phase:"pick", startedAt:Date.now(), subject:null, queue:[], qks:[], qi:0, answer:null, correct:[], winner:null},
     used:(resetUsed?[]:used).concat(set.map(t=>t.id)), lastCat, trioCount };
@@ -5203,7 +5204,7 @@ async function startGame(){
   const base=Object.assign({},g,{scores,spot:{},used:[],sd:null,winner:null,trioCount:0,lastCat:null});
   const r=makeRound(base,1); if(!r){ toast("Pick at least one topic or add a trio."); return; }
   r.round.phase="ready";
-  await writeGame({status:"playing",startAt:null,paused:null,endAt:Date.now()+3000+(g.goal?60:gTarget(g))*60000,scores,spot:{},sd:null,winner:null,round:r.round,used:r.used,lastCat:r.lastCat,trioCount:r.trioCount,rounds:[],turns:[],frCount:0,frUsed:[],frFeatured:[],frLog:[]});
+  await writeGame({status:"playing",startAt:null,paused:null,endAt:Date.now()+3000+(g.goal?60:gTarget(g))*60000,scores,spot:{},sd:null,winner:null,photoN:0,round:r.round,used:r.used,lastCat:r.lastCat,trioCount:r.trioCount,rounds:[],turns:[],frCount:0,frUsed:[],frFeatured:[],frLog:[]});
 }
 async function hostAdvance(){
   const before=S.lastAdvanced;
@@ -5327,7 +5328,7 @@ async function takeOver(){
   if (await writeGame(changes)) toast("You’re the host now. Keep this screen open.");
 }
 async function playAgain(){
-  await writeGame({status:"lobby",session:(S.game.session||1)+1,round:null,scores:{},spot:{},sd:null,winner:null,used:[],rounds:[],turns:[],frCount:0,frUsed:[],frFeatured:[],frLog:[]});
+  await writeGame({status:"lobby",session:(S.game.session||1)+1,round:null,scores:{},spot:{},sd:null,winner:null,used:[],rounds:[],turns:[],frCount:0,frUsed:[],frFeatured:[],frLog:[],photoN:0});
 }
 
 /* ---------------- Rendering ---------------- */
@@ -5421,7 +5422,7 @@ function homeScreen(offline){
     h("div",{class:"card stack small muted"},h("h3",null,"All the rules"),
       h("p",null,"Everyone gets 12 seconds (or less, once everyone’s answered) to pick their own favorite. Then everyone gets 12 seconds to guess one person’s pick, and then 12 seconds to guess a second person’s pick for the same question. Right away you’ll see green for a right guess (+1 point) or red for a miss."),
       h("p",null,"No favorite? No problem! Just skip it. Nobody gets a question about you that round, and you can still guess everyone else’s picks."),
-      h("p",null,"Every question comes from a new topic. Everyone picks, then everyone makes 2 guesses about 2 different people, and a scoreboard shows after every guess. Questions 4, 9, and 14 are free responses (15 seconds to write, or until everyone taps Done), and questions 5, 11, and 17 are photo rounds (20 seconds to pick a photo, or until everyone has sent one) when everyone is on a phone or tablet, in games of 3 or more. If anyone is on a computer, those become regular questions instead. After each one, everyone guesses who wrote 3 of the answers (or whose 3 photos they are). Games last 3, 5, or 7 minutes, and the most points when time runs out wins. Up to 25 players."))
+      h("p",null,"Every question comes from a new topic. Everyone picks, then everyone makes 2 guesses about 2 different people, and a scoreboard shows after every guess. Free responses pop up now and then (15 seconds to write, or until everyone taps Done), and photo rounds pop up now and then (20 seconds to pick a photo, or until everyone has sent one) when everyone is on a phone or tablet, in games of 3 or more. If anyone is on a computer, those become regular questions instead. After each one, everyone guesses who wrote 3 of the answers (or whose 3 photos they are). Games last 3, 5, or 7 minutes, and the most points when time runs out wins. Up to 25 players."))
   );
 }
 
@@ -5444,7 +5445,7 @@ function howToSteps(){
     step(4,"Check the scoreboard","board","The scoreboard with Luke in first place",
       ["After every guess, the scoreboard shows who’s winning. When the clock runs out, the most points wins. Tied for first? ",b("Sudden death!")," The first tied player to guess right wins."]),
     step(5,"Free response rounds","fr","A free response: Who wrote this? with three names to choose from",
-      ["On questions 4, 9, and 14, everyone types an answer (15 seconds). Then everyone guesses ",b("who wrote it"),". On phones, question 5 uses a photo from your camera roll instead."]));
+      ["Every so often, everyone types an answer (15 seconds). Then everyone guesses ",b("who wrote it"),". On phones, some rounds use a photo from your camera roll instead."]));
 }
 /* Lobby */
 function myPhotoCard(){
@@ -5755,7 +5756,7 @@ function fitBanner(root){
 function insPick(){ return ["PICK ",h("span",{class:"hl"},"YOUR FAVORITE"),"!"]; }
 function whoBadge(pic, name){ return h("div",{class:"who-badge"},pic,name?h("div",{class:"wb-name"},name):null); }
 function insGuess(name){ return ["GUESS ",h("span",{class:"hl"},String(name).toUpperCase()+"’S"),"  FAVORITE!"]; }
-/* 3-second command screen at the start of a pick or guess, then it shrinks into the bottom banner */
+/* 2-second command screen at the start of a pick or guess, then it shrinks into the bottom banner */
 const PRAISE = ["GREAT!","AWESOME!","FANTASTIC!","AMAZING!","SUPER!","NICE ONE!","WONDERFUL!","TERRIFIC!","SPECTACULAR!","EXCELLENT!","BRILLIANT!","OUTSTANDING!"];
 function praiseFor(key){ let x=0; String(key).split("").forEach(ch=>{ x=(x*31+ch.charCodeAt(0))>>>0; }); return PRAISE[x%PRAISE.length]; }
 function cmdIntro(stage, key, o){
@@ -5818,7 +5819,7 @@ function scoreBoardEl(o){
       h("div",{class:"sb-title","aria-label":"Scoreboard"},"SCOREBOARD".split("").map((c,i)=>h("span",{class:"w"+(i%3),"aria-hidden":"true"},c))),
       fishEl("blue","idle",Math.round(lU()*9),"d3")),
     (()=>{ const top=ranked.length?(o.scores[ranked[0]]||0):0, tied=ranked.filter(x=>(o.scores[x]||0)===top).length>1;
-      const color=["pink","green","blue"][(fishTurn++)%3], wrap=h("div",{class:"fish-corner"},fishEl(color,top>0?"happy":"idle",Math.round(lU()*11),"d2"));
+      const color=["pink","green","blue"][(fishTurn++)%3], wrap=h("div",{class:"fish-corner board-fish"},fishEl(color,top>0?"happy":"idle",Math.round(lU()*17),"d2"));
       if (top>0 && !o.quiet){ const L=FISH_LINES[color]; fishTalk(wrap,color,tied?pickLine(L.tie):pickLine(L.lead(o.name(ranked[0]))),250); }
       return wrap; })(),
     o.sd?h("div",{class:"banner sd-banner"},`⚡ SUDDEN DEATH: ${o.sd.map(o.name).join(" vs. ")}! First to guess right wins!`):h("div",{class:"hint"},goalNow()?`🎯 First to ${goalNow()} points wins!`:clockLeft()>0?`${fmtClock(clockLeft())} left. Most points when time runs out wins!`:"Time’s up! Finishing up…"),
@@ -6162,13 +6163,13 @@ function localSetup(){ P.inGame=false; setPaused(false);
   drawPlayers(); drawTopics(); drawSeg(); drawCustoms(); drawLen();
 }
 
-function localNewGame(){ P.gameSeq=(P.gameSeq||0)+1; P.ending=false; P.sd=null; P.sdN=0; P.trioCount=0; P.players.forEach(p=>p.out=false); P.winnerId=null; P.inGame=true; setPaused(false); setClock((P.goal?60:P.target)*60000); P.spot={}; P.frCount=0; P.frUsed=[]; P.frFeatured=[]; P.frLog=[]; P.lastCat=null; P.rounds=[]; P.turns=[]; P.scores={}; P.players.forEach(p=>P.scores[p.id]=0); P.used=[]; P.sd=null; P.n=0; const seq=P.gameSeq; lShow(turnEl(Date.now()+3000,()=>{ if(P.gameSeq===seq && P.inGame) localNextRound(); })); }
+function localNewGame(){ P.gameSeq=(P.gameSeq||0)+1; P.ending=false; P.sd=null; P.sdN=0; P.trioCount=0; P.players.forEach(p=>p.out=false); P.winnerId=null; P.inGame=true; setPaused(false); setClock((P.goal?60:P.target)*60000); P.spot={}; P.frCount=0; P.frUsed=[]; P.frFeatured=[]; P.frLog=[]; P.lastCat=null; P.rounds=[]; P.turns=[]; P.scores={}; P.players.forEach(p=>P.scores[p.id]=0); P.used=[]; P.sd=null; P.n=0; P.lastSpN=0; P.photoN=0; const seq=P.gameSeq; lShow(turnEl(Date.now()+3000,()=>{ if(P.gameSeq===seq && P.inGame) localNextRound(); })); }
 function localNextRound(){
   const pool=BUILT_LIST.filter(t=>P.cats.has(t.sub)).concat(P.customs);
   P.trioCount=(P.trioCount||0)+1;
   const freshL=(P.customs||[]).filter(t=>!P.used.includes(t.id)&&!t.ai), freshLA=(P.customs||[]).filter(t=>!P.used.includes(t.id)&&t.ai);
   const p = (P.trioCount>=2 && freshL.length) ? {set:[freshL[Math.floor(Math.random()*freshL.length)]], cat:P.lastCat, resetUsed:false} :
-    (P.trioCount>=4 && P.trioCount%2===0 && freshLA.length) ? {set:[freshLA[Math.floor(Math.random()*freshLA.length)]], cat:P.lastCat, resetUsed:false} : pickSet(pool,P.used,1,P.lastCat,P.trioCount%3===1,P.trioCount>2&&P.trioCount%4===2,P.trioCount===3); if(!p){ toast("Turn on at least one topic."); localSetup(); return; }
+    (P.trioCount>=4 && P.trioCount%2===0 && freshLA.length) ? {set:[freshLA[Math.floor(Math.random()*freshLA.length)]], cat:P.lastCat, resetUsed:false} : pickSet(pool,P.used,1,P.lastCat,boosted(P.trioCount%3===1),boosted(P.trioCount>2&&P.trioCount%4===2),boosted(P.trioCount===3)); if(!p){ toast("Turn on at least one topic."); localSetup(); return; }
   P.lastCat=p.cat;
   if (p.resetUsed) P.used=[];
   p.set.forEach(t=>P.used.push(t.id));
@@ -6839,7 +6840,7 @@ function openAbout(){
   const yt="https://www.youtube.com/watch?v=dK_wWU-T4cE&list=PLUYZhPs18DN8";
   const sheet=settingsSheet("About TRIO",
     h("div",{class:"card stack"},h("h3",null,"What is TRIO?"),
-      h("p",null,"TRIO is a party game for friends and family. Pick your favorite of three, then guess everyone else’s picks. Every question comes from a new topic, and question 4 is a free response everyone writes, and on question 5 you’ll share a mystery photo for everyone to guess."),
+      h("p",null,"TRIO is a party game for friends and family. Pick your favorite of three, then guess everyone else’s picks. Every question comes from a new topic, and every so often you’ll write a free response, and sometimes you’ll share a mystery photo for everyone to guess."),
       h("p",{class:"small muted"},"Play online with a game code, or pass one phone around with pass & play. Lightning games last 3 minutes, Normal 5, and Long 7. Most points when time runs out wins!")),
     h("div",{class:"card stack"},h("h3",null,"Music"),
       h("p",null,"The songs in TRIO play in this order, over and over:"),
@@ -6870,14 +6871,23 @@ function frIsQuick(p){ return false; }
 function frMs(p){ return FR_MS; }
 const PHOTO_PROMPT = "Upload a photo that no one would guess is in your camera roll! 📸", PHOTO_PROMPT_AGAIN = "Upload ANOTHER photo that no one would guess is in your camera roll! 📸";
 const PHOTO_QS = [5,11,17];
-function photoPrompt(n){ return n===PHOTO_QS[0] ? PHOTO_PROMPT : PHOTO_PROMPT_AGAIN; }
+function photoPrompt(already){ return already ? PHOTO_PROMPT_AGAIN : PHOTO_PROMPT; }
 const FR_MS = 15000, PHOTO_MS = 20000;
 /* Every 5th question is a photo round, every 3rd a free response. */
 /* Photo rounds on questions 5, 11 and 17; free responses on questions 4, 9, 14… until all prompts are used. Everything else is a trio. */
 const IS_COMPUTER = (()=>{ try { const ua=navigator.userAgent||""; const mobile=/Android|iPhone|iPad|iPod|Mobi|Silk|Kindle/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>1); return !mobile; } catch(e){ return true; } })();
 function anyComputer(){ if (S.local) return IS_COMPUTER; const ids=playerIds(); return ids.some(u=>!S.players[u] || S.players[u].device!=="phone"); }
 function allComputers(){ if (S.local) return IS_COMPUTER; const ids=playerIds(); return ids.length>0 && ids.every(u=>S.players[u] && S.players[u].device==="computer"); }
-function special(n, frUsedCount){ if (PHOTO_QS.includes(n)) return anyComputer() ? null : "photo"; if (n%5===4 && (frUsedCount||0)<FR_PROMPTS.length) return "fr"; return null; }
+/* Special rounds are random now: any question can be a free response (10%) or Photo Booth (8%).
+   Their usual spots (free response on 4, 9, 14; Photo Booth on 5, 11, 17) get a +80% boost. Never two in a row. */
+const BOOST = 0.80;
+function boosted(on){ return !!on && Math.random()<BOOST; }
+function special(n, frUsedCount, prevSpecial){
+  if (n<2 || prevSpecial) return null;
+  const pPhoto = anyComputer() ? 0 : (PHOTO_QS.includes(n) ? 0.08+BOOST : 0.08);
+  const pFR = (frUsedCount||0)<FR_PROMPTS.length ? ((n%5===4) ? 0.10+BOOST : 0.10) : 0;
+  const x=Math.random(); if (x<pPhoto) return "photo"; if (x<pPhoto+pFR) return "fr"; return null;
+}
 /* ---------------- ✨ AI topics: ask for a topic, get kid-friendly trios for it ---------------- */
 function aiPrompt(topic){
   return `You write questions for TRIO, a wholesome "pick your favorite" party game played by students, families and classrooms (run by a Catholic teacher).
@@ -7064,7 +7074,7 @@ function frScore(g, ids, correct){
   return {scores,sd,winner};
 }
 async function nextQuestion(g, n){
-  const sp=special(n,(g.frUsed||[]).length);
+  const sp=special(n,(g.frUsed||[]).length,!!(g.round&&g.round.kind==="fr"));
   if (sp && playerIds().length>=3) return await startFR(g,{n},sp);
   const nr=makeRound(g,n); if(!nr) return await writeGame({status:"lobby",round:null});
   return await writeGame({round:nr.round,used:nr.used,lastCat:nr.lastCat,trioCount:nr.trioCount});
@@ -7072,7 +7082,7 @@ async function nextQuestion(g, n){
 async function startFR(g, r, type){
   const c=(g.frCount||0)+1;
   if (type==="photo"){
-    return await writeGame({round:{kind:"fr", type:"photo", n:r.n, c, prompt:photoPrompt(r.n), phase:"frintro", startedAt:Date.now()}, frCount:c});
+    return await writeGame({round:{kind:"fr", type:"photo", n:r.n, c, prompt:photoPrompt((g.photoN||0)>0), phase:"frintro", startedAt:Date.now()}, frCount:c, photoN:(g.photoN||0)+1});
   }
   const pp=frPromptPick(g.frUsed);
   return await writeGame({round:{kind:"fr", type:"fr", n:r.n, c, prompt:FR_PROMPTS[pp.idx], phase:"frintro", startedAt:Date.now()}, frCount:c, frUsed:pp.used});
@@ -7161,14 +7171,14 @@ function localNextQuestion(){
   if (localTimeUp()) return;
   if (P.sd && clockLeft()<=0){ P.sdN=(P.sdN||0)+1; if (P.sdN>SD_MAX) return localOverview(true); }
   if (lIds().length<2) return localOverview(true);
-  const n=P.n+1, sp=special(n,(P.frUsed||[]).length);
-  if (sp && lIds().length>=3){ P.n=n; return localFR(sp); }
+  const n=P.n+1, sp=special(n,(P.frUsed||[]).length,P.lastSpN===P.n);
+  if (sp && lIds().length>=3){ P.n=n; P.lastSpN=n; return localFR(sp); }
   localNextRound();
 }
 function localAfterRound(){ localNextQuestion(); }
 function localFR(type){
   const isPhoto=type==="photo";
-  let prompt=photoPrompt(P.n);
+  let prompt=photoPrompt((P.photoN||0)>0); P.photoN=(P.photoN||0)+1;
   if (!isPhoto){ const pp=frPromptPick(P.frUsed); P.frUsed=pp.used; prompt=FR_PROMPTS[pp.idx]; }
   P.frCount=(P.frCount||0)+1;
   P.fr={c:P.frCount, type, prompt, answers:{}, idx:0, order:lIds()};
@@ -7823,7 +7833,7 @@ function fishRow(size, mood, named){
   return h("div",{class:"fish-row"},one("pink"),one("blue","d2"),one("green","d3"));
 }
 let fishTurn=0;
-function cornerFish(mood){ const color=["pink","green","blue"][(fishTurn++)%3];
+function cornerFish(mood){ return null; const color=["pink","green","blue"][(fishTurn++)%3];
   const wrap=h("div",{class:"fish-corner"},fishEl(color,mood,Math.round(lU()*17)));
   if (mood==="happy"||mood==="shy") fishTalk(wrap,color,pickLine(FISH_LINES[color][mood]),250);
   return wrap; }
