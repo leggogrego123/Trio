@@ -329,8 +329,11 @@ details.card[open] summary{margin-bottom:14px}
 .goal-num{width:84px;flex:none;padding:10px 8px;border-radius:14px;border:2px solid var(--line);background:var(--field);color:#fff;font-family:var(--slab);font-size:22px;text-align:center}
 .goal-num:focus{border-color:var(--sun);outline:none}
 .goal-row{font-weight:900;gap:10px;flex-wrap:wrap}
+.turn-line{font-family:var(--slab);font-size:calc(var(--u)*3.6);line-height:1.1;color:#fff;background:rgba(255,95,176,.35);border:3px solid var(--pink);border-radius:18px;padding:calc(var(--u)*.8) calc(var(--u)*2);animation:pop .5s .3s cubic-bezier(.3,1.6,.6,1) both}
+.cmd-intro .ci-turn{font-family:var(--slab);font-size:calc(var(--u)*3.8);line-height:1.1;color:#fff;margin-top:calc(var(--u)*1.4);background:rgba(255,95,176,.35);border:3px solid var(--pink);border-radius:18px;padding:calc(var(--u)*.7) calc(var(--u)*2);animation:cipop .55s .15s cubic-bezier(.3,1.6,.5,1) both}
 .turn-title{font-family:var(--slab);font-size:calc(var(--u)*6.5);line-height:1.05;color:var(--sun);text-shadow:0 4px 0 rgba(0,0,0,.3)}
 .turn-ico{font-size:calc(var(--u)*11);animation:turnphone 1.5s ease-in-out infinite}
+.turn-ico.still{animation:pop .5s cubic-bezier(.3,1.6,.6,1) both}
 @keyframes turnphone{0%,20%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
 .turn-num{font-family:var(--slab);font-size:calc(var(--u)*16);line-height:1;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.3)}
 .turn-num.pop{animation:pop .45s cubic-bezier(.3,1.6,.6,1) both}
@@ -395,6 +398,7 @@ details.card[open] summary{margin-bottom:14px}
 .fr-cols .lbl{text-align:left}
 .fr-cols .lock{top:calc(var(--u)*.6)}
 .fr-mini{max-width:min(90%,720px);font-weight:800;font-size:calc(var(--u)*2.4);background:rgba(255,255,255,.88);color:var(--navy);border-radius:16px;padding:calc(var(--u)*1) calc(var(--u)*2)}
+.frl-prompt{font-family:var(--slab);font-size:18px;color:var(--sun);margin-top:6px}
 .frl{border-top:2px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
 .frl:first-of-type{border-top:0;padding-top:0}
 .frl-q{font-weight:800;font-size:16px;line-height:1.35;color:#fff}
@@ -3789,7 +3793,7 @@ const TAX = [
   {id:"lunch",label:"Lunch",t:[["Salad","🥗 Caesar","🥬 Garden","🥑 Cobb"],["Mac & cheese style","🧀 Classic","🥓 Bacon","🌶️ Spicy"],["Sandwich","🥓 BLT","🧀 Grilled cheese","🥜 PB&J"],["Soup","🍅 Tomato","🍗 Chicken noodle","🥔 Potato"],["Lunch plan","🍱 Packed lunch","🍔 Drive-thru","🥗 Salad bar"],["On the side","🍟 Fries","🥔 Chips","🍎 Apple slices"],["Wrap it up","🌯 Burrito","🌮 Taco","🥙 Pita"]]},
   {id:"dinner",label:"Dinner",t:[["Soup night","🍲 Chili","🍗 Chicken & dumplings","🥣 Clam chowder"],["Grill out","🍔 Burgers","🌭 Hot dogs","🍢 Kebabs"],["Favorite meal","🥞 Breakfast","🥪 Lunch","🍝 Dinner"],["Pasta night","🍝 Spaghetti","🧀 Mac & cheese","🍲 Lasagna"],["Main dish","🥩 Steak","🍗 Chicken","🐟 Salmon"],["Pizza topping","🍕 Pepperoni","🧀 Cheese","🍍 Pineapple"],["Comfort food","🍗 Fried chicken","🥧 Pot pie","🍖 Meatloaf"],["Dessert","🍰 Cake","🥧 Pie","🍨 Ice cream"],["Potatoes","🥔 Hashbrowns","🍟 Fries","🥣 Mashed potatoes"]]},
   {id:"snacks",label:"Snacks",t:[["Popcorn","🧀 Cheddar","🧈 Butter","🍯 Kettle"],["Dip","🍅 Salsa","🧀 Queso","🥑 Guac"],["Crunchy snack","🥔 Chips","🥨 Pretzels","🍿 Popcorn"],["Cheesy crunch","🧀 Cheetos","🌽 Fritos","🔺 Doritos"],["Chip flavor","🥔 Plain","🌶️ Spicy","🧅 Sour cream & onion"],["Sweet snack","🍪 Cookies","🍫 Chocolate","🍬 Candy"],["Ice cream","🍫 Chocolate","🍦 Vanilla","🍓 Strawberry"],["Snack-time sip","🧃 Juice box","🍋 Lemonade","🥤 Slushie"]]},
-  {id:"desserts",label:"Desserts",t:[["Cake flavor","🍫 Chocolate","🍰 Vanilla","❤️ Red velvet"],["Pie flavor","🍎 Apple","🎃 Pumpkin","🍒 Cherry"],["Cookie kind","🍪 Chocolate chip","🥜 Peanut butter","🍬 Sugar cookie"],["Ice cream treat","🍨 Sundae","🍦 Cone","🥪 Ice cream sandwich"],["Fancy dessert","🍮 Crème brûlée","🍓 Strawberry shortcake","☕ Tiramisu"],["Donut style","🍩 Glazed","🍫 Chocolate frosted","🌈 Sprinkles"],["Bar dessert","🟫 Brownie","🍋 Lemon bar","🍯 Blondie"],["Birthday treat","🎂 Cake","🧁 Cupcakes","🍦 Ice cream cake"],["Cheesecake flavor","🍓 Strawberry","🍫 Chocolate","🗽 New York"],["Pudding flavor","🍫 Chocolate","🍌 Banana","🍮 Vanilla"],["Cozy dessert","🍎 Apple crisp","🍑 Peach cobbler","🍞 Bread pudding"]]},
+  {id:"desserts",label:"Desserts",t:[["Donut flavor","🍫 Chocolate","🍓 Jelly filled","🍩 Glazed"],["Cake flavor","🍫 Chocolate","🍰 Vanilla","❤️ Red velvet"],["Pie flavor","🍎 Apple","🎃 Pumpkin","🍒 Cherry"],["Cookie kind","🍪 Chocolate chip","🥜 Peanut butter","🍬 Sugar cookie"],["Ice cream treat","🍨 Sundae","🍦 Cone","🥪 Ice cream sandwich"],["Fancy dessert","🍮 Crème brûlée","🍓 Strawberry shortcake","☕ Tiramisu"],["Donut style","🍩 Glazed","🍫 Chocolate frosted","🌈 Sprinkles"],["Bar dessert","🟫 Brownie","🍋 Lemon bar","🍯 Blondie"],["Birthday treat","🎂 Cake","🧁 Cupcakes","🍦 Ice cream cake"],["Cheesecake flavor","🍓 Strawberry","🍫 Chocolate","🗽 New York"],["Pudding flavor","🍫 Chocolate","🍌 Banana","🍮 Vanilla"],["Cozy dessert","🍎 Apple crisp","🍑 Peach cobbler","🍞 Bread pudding"]]},
   {id:"candy",label:"Candy",t:[["Candy shop pick","🍭 Lollipop","🫧 Bubble gum","🌬️ Mints"],["Jelly bean flavor","🍒 Cherry","🍋 Lemon","🍉 Watermelon"],["Chocolate bar","🍫 Hershey’s","🌌 Milky Way","🥢 Twix"],["Gummy candy","🐻 Gummy bears","🪱 Gummy worms","🍑 Peach rings"],["Sour candy","👦 Sour Patch Kids","🌈 Skittles","⚡ Warheads"],["Chewy candy","🍓 Starburst","😜 Laffy Taffy","🔴 Twizzlers"],["Halloween candy","🎃 Candy corn","🍫 Mini chocolate bars","🍭 Tootsie Pops"]]},
   {id:"drinks",label:"Drinks",t:[["Juice","🍊 Orange juice","🍎 Apple juice","🍅 Tomato juice"],["Smoothie flavor","🍓 Strawberry banana","🥭 Mango","🫐 Mixed berry"],["Milk","🥛 Whole milk","🍫 Chocolate milk","🌰 Almond milk"],["Tea","🍵 Green tea","🧋 Bubble tea","🧊 Sweet iced tea"],["Lemonade","🍋 Classic","🍓 Strawberry","🌸 Pink"],["Hot drink","☕ Coffee","🍫 Hot chocolate","🍵 Hot tea"],["Glass of water","💧 Plain","🫧 Sparkling","🍋 With lemon"]]},
   {id:"sauces",label:"Seasonings & sauces",t:[["Condiment","🍅 Ketchup","🌭 Mustard","🥚 Mayo"],["Hot sauce level","🫑 Mild","🌶️ Medium","🔥 Extra hot"],["Dipping sauce","🥗 Ranch","🍖 BBQ sauce","🔥 Buffalo sauce"],["Seasoning","🧄 Garlic","🧂 Seasoned salt","🌿 Italian herbs"],["Sweet spice","🍂 Cinnamon","🎃 Pumpkin spice","🌰 Nutmeg"],["Pasta sauce","🍅 Marinara","🧀 Alfredo","🌱 Pesto"],["Wing flavor","🔥 Buffalo","🍯 Honey BBQ","🍋 Lemon pepper"]]},
@@ -3838,7 +3842,7 @@ const TAX = [
   {id:"subjects",label:"Subjects",t:[["Subject","➗ Math","🏛️ History","🧪 Science"],["Fun class","🎨 Art","🎵 Music","🏃 P.E."],["Learn next","🗣️ Language","🎸 Instrument","💻 Coding"],["Write with","✏️ Pencil","🖊️ Pen","🖍️ Marker"]]},
   {id:"books",label:"Books & learning",t:[["Book genre","🔍 Mystery","🐉 Fantasy","👤 Biography"],["Learn by","📖 Reading","🎬 Videos","🛠️ Hands-on"],["Read on","📕 Paper","📱 E-reader","🎧 Audiobook"]]},
   {id:"science",label:"Science",t:[["Invention","💡 Light bulb","✈️ Airplane","📞 Telephone"],["Dinosaur","🦖 T. rex","🦏 Triceratops","🦕 Stegosaurus"],["Weather wonder","🌈 Rainbow","⚡ Lightning","❄️ Snowflake"],["Cool element","🥇 Gold","💡 Neon","💎 Carbon (diamonds!)"],["Space sight","🌠 Shooting star","🌙 Full moon","🌌 Milky Way"],["Giant planet","🟠 Jupiter","💍 Saturn","🔵 Neptune"],["Terrestrial planet","🔴 Mars","🌎 Earth","🟡 Venus"],["Body system","💪 Muscular","🦴 Skeletal","🍽️ Digestive"],["Biome","🌴 Rainforest","🏜️ Desert","❄️ Tundra"],["Aquatic biome","🪸 Ocean","🏞️ Lake","🐸 Swamp"],["Animal superpower","🦎 Camouflage","🦇 Echolocation","🦋 Metamorphosis"]]},
-  {id:"geography",label:"Geography",t:[["Ocean","🔵 Pacific","🐋 Atlantic","🧊 Arctic"],["Famous river","🐊 Nile","🌴 Amazon","🚢 Mississippi"]]},
+  {id:"geography",label:"Geography",t:[["Ocean","🔵 Pacific","🐋 Atlantic","🧊 Arctic"]]},
   {id:"history",label:"History",t:[["Explorer","⛵ Christopher Columbus","🗺️ Lewis & Clark","🚀 Neil Armstrong"]]},
   {id:"psychology",label:"Psychology",t:[["Personality type","🎉 Outgoing","📚 Thoughtful","🤝 Easygoing"],["Way you learn best","👀 Seeing","👂 Hearing","✋ Doing"],["Way to de-stress","🚶 Taking a walk","🎵 Listening to music","💬 Talking it out"],["Kind of dreamer","🌙 Nightmare dreams","🌀 Weird dreams","😴 “What dreams?”"]]},
   {id:"sociology",label:"Sociology",t:[["Way to make friends","⚽ On a team","🎒 At school","⛪ At church"],["Group role","🗣️ Leader","💡 Idea person","🤝 Peacemaker"],["Family tradition","🍽️ Sunday dinner","🎲 Game night","🎬 Movie night"]]},
@@ -3864,7 +3868,7 @@ const TAX = [
  {id:"misc",label:"Miscellaneous",subs:[
   {id:"wyr",label:"Would you rather",t:[["Superpower","🦅 Flying","👻 Invisible","✨ Teleport"],["Time machine","🏰 Past","🚀 Future","🏠 Stay put"],["Dream destination","🏔️ Mountain cabin","🏖️ Beach house","🌆 City penthouse"],["Talent","🎤 Singing","💃 Dancing","🎨 Painting"]]},
   {id:"everyday",label:"Everyday life",t:[["Jewelry","💍 Rings","📿 Necklace","⌚ Watch"],["Way to pay","💵 Cash","💳 Card","📱 Phone"],["Favorite day of the week","🎉 Friday","🛋️ Saturday","⛪ Sunday"],["Favorite time of day","🌅 Morning","🌇 Evening","🌙 Night"],["Weekend night","🍿 Movie","🎉 Night out","😴 Early bed"],["Talk by","📞 Calls","💬 Texts","🎙️ Voice notes"],["Shoes","👟 Sneakers","🥾 Boots","🩴 Sandals"],["Color","❤️ Red","💙 Blue","💚 Green"]]},
-  {id:"brands",label:"Brands",t:[["Shoe brand","👟 Nike","⚽ Adidas","🚶 Skechers"],["Store run","🎯 Target","🛒 Walmart","📦 Costco"]]},
+  {id:"brands",label:"Brands",t:[["Shoe brand","👟 Nike","⚽ Adidas","🚶 Skechers"],["Store run","🎯 Target","🛒 Walmart","📦 Costco"],["Superstore","📦 Amazon","🛒 Walmart","🎯 Target"]]},
   {id:"shows",label:"TV & movies",t:[["Avatar bending","🌊 Water","🪨 Earth","🔥 Fire"],["Watch movies at","🎬 Theater","🛋️ Couch","🚗 Drive-in"]]},
   {id:"emojis",label:"Emojis",t:[["Happy emoji","😂 Laughing","😍 Heart eyes","🥳 Party"],["Not-so-happy emoji","😭 Crying","😡 Angry","🙄 Eye roll"],["Go-to reaction","👍 Thumbs up","❤️ Heart","🔥 Fire"]]},
   {id:"sayings",label:"Fun sayings",t:[["Surprised saying","😲 Jinkies!","🤩 Wowzers!","🎉 Whoopdeedoo!"],["Life motto","🤙 YOLO","🌅 Carpe diem","🦁 Hakuna matata"],["Old-timey exclamation","😮 Golly gee!","😱 Jeepers!","🫢 Oh me, oh my!"],["Hello","🤠 Howdy!","👋 What’s up?","⚓ Ahoy!"],["Goodbye","🐊 See ya later, alligator!","✌️ Peace out!","🥞 Catch you on the flip side!"],["That’s awesome","🛹 Totally rad!","🔥 That’s fire!","🌼 Groovy!"],["Oops","🌸 Whoopsie daisy!","🤦 My bad!","🙊 Oopsie!"],["Celebrating","🥳 Woohoo!","💥 Booyah!","🏄 Cowabunga!"],["Agreeing","👍 You betcha!","👌 Okey dokey!","💯 For sure!"],["That was easy","🍋 Easy peasy lemon squeezy!","🍰 Piece of cake!","😎 No sweat!"],["Calm down","🧊 Chill out!","💊 Take a chill pill!","👑 Keep calm and carry on!"],["No way!","😳 Say what?!","🚪 Get outta here!","🤨 You’re kidding!"],["Silly saying","🫘 Cool beans!","🌯 Neato burrito!","🥬 Okie dokie artichokie!"],["Mind blown","🥑 Holy guacamole!","🧐 Well, I’ll be!","🤯 Mind = blown!"],["Good night","🛏️ Sleep tight!","🌙 Nighty night!","💤 Sweet dreams!"],["Ways of saying “What?”","🎩 I beg your pardon?","🪃 Come again?","🤔 Huh?"],["Ways of saying “Oh well”","🍪 That’s the way the cookie crumbles!","🎲 You win some, you lose some!","🤷 It is what it is!"],["Ways of saying “Of course!”","🙄 Duh!","💁 Obviously!","🧠 That’s a no-brainer!"],["Ways of telling someone they’re funny","😂 You crack me up!","🤭 You’re a riot!","🦉 You’re a hoot and a half!"],["Ways of saying “Hurry up!”","⏰ Chop chop!","👟 Pick up the pace!","🚀 Step on it!"],["Ways of saying “I’m so hungry!”","🐴 I could eat a horse!","🤤 I’m starving!","🐻 My tummy’s a-rumbling!"],["First word","👩 Mama!","👨 Dada!","⚽ Ball!"]]},
@@ -3876,7 +3880,7 @@ const TAX = [
 const CATS = TAX.map(c=>({id:c.id,label:c.label}));
 const CAT_LABEL = Object.fromEntries(CATS.map(c=>[c.id,c.label]));
 CAT_LABEL.ask = "Curious question";
-const QEMO = {"Breakfast meat": "🍳", "Stack it up": "🍯", "Eggs": "🐔", "Toasty bread": "🧈", "Warm bowl": "🥄", "Bakery pick": "🥖", "YUM in a cup": "🥤", "Potato side": "🧂", "Morning drink": "🌅", "Salad": "🥒", "Mac & cheese style": "🍽️", "Sandwich": "🥪", "Soup": "🥄", "Lunch plan": "🕛", "On the side": "🍽️", "Wrap it up": "🫔", "Soup night": "🌙", "Grill out": "🔥", "Favorite meal": "😋", "Pasta night": "🍴", "Main dish": "🍽️", "Pizza topping": "😋", "Comfort food": "🛋️", "Dessert": "😋", "Potatoes": "🧂", "Popcorn": "🍿", "Dip": "🥨", "Crunchy snack": "😋", "Cheesy crunch": "🤤", "Chip flavor": "🤤", "Sweet snack": "🍭", "Ice cream": "🍨", "Snack-time sip": "🧊", "Cake flavor": "🎂", "Pie flavor": "🥧", "Cookie kind": "🥛", "Ice cream treat": "🍧", "Fancy dessert": "✨", "Donut style": "☕", "Bar dessert": "🍫", "Dessert topping": "🍨", "Birthday treat": "🎉", "Cheesecake flavor": "🍰", "Pudding flavor": "🥄", "Cozy dessert": "🥧", "Candy shop pick": "🍬", "Jelly bean flavor": "🫘", "Chocolate bar": "😋", "Gummy candy": "🍬", "Sour candy": "😖", "Chewy candy": "🍬", "Halloween candy": "👻", "Juice": "🧃", "Smoothie flavor": "🥤", "Milk": "🐄", "Tea": "🫖", "Lemonade": "🧊", "Hot drink": "♨️", "Glass of water": "🚰", "Condiment": "🍟", "Hot sauce level": "🥵", "Dipping sauce": "🍗", "Seasoning": "🧑‍🍳", "Sweet spice": "🍪", "Pasta sauce": "🍝", "Wing flavor": "🍗", "Takeout": "🛍️", "Fast food": "🚗", "Sit-down": "🍽️", "Fast food restaurant": "🥤", "Chicken spot": "🍟", "Pizza chain": "📦", "Restaurant seat": "🪑", "Treat stop": "😋", "Favorite soda": "🫧", "Candy bar": "🍬", "Cereal box": "🥛", "Cuisine": "🌍", "Spice trip": "✈️", "Bread": "🍞", "Street food": "🛒", "Sweet treat": "🍬", "Music genre": "🎶", "Chill music": "😌", "Party music": "🎉", "Vibe": "✨", "Decade": "📅", "Era": "⏳", "Throwback": "⏪", "Instrument to master": "🎼", "Orchestra seat": "🎼", "Unexpected": "🎲", "Concert spot": "🎵", "Show": "🎫", "Karaoke pick": "🎶", "Listen on": "🎵", "Platform": "🕹️", "Console": "👾", "Game genre": "🎮", "Play style": "🎮", "Character": "🎭", "Controls": "🕹️", "Mario character": "⭐", "Princess": "🏰", "Pokémon starter": "🎒", "Legendary bird": "🐦", "Biggest game": "🎮", "Sandbox game": "🏗️", "Battle royale": "🏆", "Among Us role": "🚀", "Pokémon type": "⚡", "Cute Pokémon": "🥰", "Best part of Pokémon": "🎮", "Minecraft mode": "⛏️", "Minecraft mob": "👾", "Best material": "⛏️", "Nintendo series": "🎮", "Mario Kart item": "🏁", "Party video game": "🎉", "Wii Sports game": "🏆", "Arcade classic": "🕹️", "Phone game": "📱", "Speedy hero": "💨", "How you play": "🎮", "Game night": "🌙", "Classic": "🎲", "Card game": "🎴", "Your role": "🎭", "Party game": "🎉", "Arcade": "🎟️", "Outside game": "☀️", "Avenger": "🦸", "Spider hero": "🦸", "Marvel team": "💥", "Marvel villain": "😈", "Marvel hero": "💥", "Justice League": "🛡️", "DC hero": "🦸", "DC villain": "😈", "Batman’s crew": "🌃", "Superpower to have": "⚡", "Power source": "🔋", "Hero gear": "🦸", "Secret hideout": "🗝️", "Sidekick": "🤝", "Hero role": "🦸", "Secret identity": "🕶️", "Superhero movies": "🎬", "Sport to watch": "📺", "Olympic event": "🥇", "Best seat at the game": "🎟️", "Winter sport": "❄️", "Sport to play": "🏅", "Workout": "💪", "Ball game": "🎯", "Backyard game": "☀️", "On the team": "🏆", "Game-day snack": "🏈", "Kind of fan": "🏟️", "Watch with": "📺", "Worship style": "🙏", "Time to pray": "🙏", "Holiday": "⛪", "Place to reflect": "🙏", "Bible story": "📖", "Book of wisdom": "📖", "Fruit of the Spirit": "🍇", "Virtue": "✨", "Male saint": "😇", "Female saint": "😇", "Apostle": "✝️", "Patron saint": "🙏", "Women of faith": "💐", "Way to serve": "🤝", "Community": "🤝", "Best gift to give": "💝", "Season": "🗓️", "Weather": "🌤️", "Winter fun": "❄️", "Summer day": "😎", "Fall fun": "🍂", "Scenery": "🏞️", "Water": "💧", "Sky": "☁️", "Camping": "🔥", "Adventure": "🧭", "Wildlife to spot": "🔭", "Pet": "🏠", "Ocean animal": "🌊", "Farm animal": "🚜", "Safari": "🌍", "Bird": "🪶", "Big dog": "🦴", "Small dog": "🦴", "Family dog": "🏡", "Fluffy dog": "🐕", "Dog name style": "🏷️", "Cat color": "🐱", "Cat pattern": "🐱", "Cat personality": "🐾", "Pet fish": "🐟", "Reef fish": "🪸", "Ocean giant": "🌊", "Big fish": "🌊", "Fish tank style": "🐠", "School lunch": "🍎", "Field trip": "🚌", "Classroom seat": "🏫", "Study spot": "📝", "Take notes on": "✏️", "Subject": "📚", "Fun class": "🏫", "Learn next": "🧠", "Write with": "📝", "Book genre": "📚", "Learn by": "🧠", "Read on": "📚", "Kids’ classic": "📚", "Fantasy saga": "🧙", "Classic novel": "📜", "Book format": "📚", "Reading spot": "📖", "Animation studio": "🎬", "Pixar movie": "🎬", "Disney classic": "🏰", "Movie series": "🎬", "Holiday movie": "🎄", "Best kind of ending": "🎬", "Movie apocalypse": "💥", "Disney movie": "🏰", "Classic princess": "👑", "’90s princess": "👑", "Brave princess": "👑", "Disney sidekick": "🤝", "Classic Disney character": "🏰", "Male villain": "😈", "Female villain": "😈", "Cartoon": "📺", "Game show": "📺", "Reality show": "📺", "How you watch": "📺", "Nick cartoon": "📺", "SpongeBob character": "🍍", "Nick classic": "📺", "Avatar character": "🌊", "Leading man": "🌟", "Dream movie job": "🎞️", "Mythical creature": "✨", "Sky creature": "☁️", "Sea creature": "🌊", "Little creature": "🌳", "Magical lady": "✨", "Magical guy": "🪄", "Football star": "🏟️", "Soccer star": "🥅", "Tennis champ": "🏅", "Olympic legend": "🥇", "Women’s sports star": "🌟", "Golf great": "🏆", "Tennis today": "🎾", "Football legend": "🏈", "Quarterback today": "🏈", "Swimmer": "🥇", "Famous chef": "🍽️", "Inventor": "🔧", "Space hero": "🌌", "Kids’ TV favorite": "📺", "Male singer": "🎤", "Country singer": "🎶", "Christian artist": "🙏", "Legendary voice": "🎶", "K-pop group": "🎶", "Country group": "🤠", "Everyday ride": "🛣️", "Two wheels": "🛞", "Thrill ride": "💨", "Road trip in": "🗺️", "Runs on": "🔌", "Car brand": "🚘", "Pickup truck": "🛻", "Muscle car": "💪", "Fancy ride": "💎", "Off-roader": "🚙", "Car color": "🎨", "Bright car color": "🌈", "Ride in the": "🚗", "Must-have feature": "✨", "Car wash": "🚿", "Superpower": "🦸", "Time machine": "⏰", "Dream destination": "✈️", "Talent": "🌟", "Favorite time of day": "🕰️", "Weekend night": "🌃", "Talk by": "📱", "Shoes": "👣", "Color": "🎨", "Shoe brand": "🏃", "Store run": "🛍️", "Avatar bending": "🌀", "Watch movies at": "🎥", "Happy emoji": "😊", "Not-so-happy emoji": "😕", "Go-to reaction": "💬", "Surprised saying": "😯", "Life motto": "✨", "Old-timey exclamation": "🎩", "Hello": "😃", "Goodbye": "👋", "That’s awesome": "🤩", "Oops": "😬", "Celebrating": "🎉", "Agreeing": "🤝", "That was easy": "😌", "Calm down": "😌", "No way!": "😮", "Silly saying": "🤪", "Mind blown": "💥", "Good night": "😴", "What?": "❓", "Ways of saying “What?”": "❓", "Ways of saying “Oh well”": "🙃", "Ways of saying “Of course!”": "✅", "Ways of telling someone they’re funny": "🤡", "Ways of saying “Hurry up!”": "⏩", "Favorite day of the week": "📅", "Way to pay": "💰", "Jewelry": "💎", "Invention": "🛠️", "Dinosaur": "🦴", "Weather wonder": "⛈️", "Cool element": "⚛️", "Space sight": "🔭", "Giant planet": "🪐", "Terrestrial planet": "🌍", "Body system": "🫀", "Biome": "🌏", "Aquatic biome": "🐠", "Animal superpower": "🐾", "Ocean": "🌊", "Famous river": "🏞️", "Explorer": "🧭", "Personality type": "🧩", "Way you learn best": "🎓", "Way to de-stress": "😌", "Kind of dreamer": "💭", "Way to make friends": "🤗", "Group role": "🫂", "Family tradition": "🏡", "Fun word type": "🔤", "Kind of writing": "🖋️", "Bedtime": "🌙", "Wake-up time": "⏰", "Wake-up style": "🛌", "Morning routine": "🌅", "Breakfast routine": "🥣", "Evening routine": "🌇", "Before-bed habit": "😴", "Sleep style": "🛏️", "Nap style": "💤", "Way to show love": "💕", "Family pet role": "🐾", "Family prayer time": "🙏", "Family movie pick": "🍿", "Cousin activity": "🧒", "Family car seat": "🚗", "Family vacation": "🧳", "Christmas song": "🎶", "Christmas treat": "🎅", "Nativity figure": "⭐", "Church beauty": "⛪", "Parable": "📖", "Miracle of Jesus": "✨", "Old Testament hero": "📜", "Archangel": "😇", "Our Lady": "💙", "Ways of saying “I’m so hungry!”": "🍽️", "Vacation": "🧳", "Travel by": "🗺️", "Stay at": "🛏️", "Souvenir": "🎁", "Holidays": "🎉", "Snow day": "❄️", "Party theme": "🎉", "Gemstone": "💎", "Best way to celebrate": "🎉", "Christmas activity": "⭐", "First word": "👶", "Flower": "💐", "Tree": "🍃", "Crop": "🚜", "Houseplant": "🪴", "Fruit tree": "🧺"};
+const QEMO = {"Breakfast meat": "🍳", "Stack it up": "🍯", "Eggs": "🐔", "Toasty bread": "🧈", "Warm bowl": "🥄", "Bakery pick": "🥖", "YUM in a cup": "🥤", "Potato side": "🧂", "Morning drink": "🌅", "Salad": "🥒", "Mac & cheese style": "🍽️", "Sandwich": "🥪", "Soup": "🥄", "Lunch plan": "🕛", "On the side": "🍽️", "Wrap it up": "🫔", "Soup night": "🌙", "Grill out": "🔥", "Favorite meal": "😋", "Pasta night": "🍴", "Main dish": "🍽️", "Pizza topping": "😋", "Comfort food": "🛋️", "Dessert": "😋", "Potatoes": "🧂", "Popcorn": "🍿", "Dip": "🥨", "Crunchy snack": "😋", "Cheesy crunch": "🤤", "Chip flavor": "🤤", "Sweet snack": "🍭", "Ice cream": "🍨", "Snack-time sip": "🧊", "Cake flavor": "🎂", "Pie flavor": "🥧", "Cookie kind": "🥛", "Ice cream treat": "🍧", "Fancy dessert": "✨", "Donut style": "☕", "Bar dessert": "🍫", "Dessert topping": "🍨", "Birthday treat": "🎉", "Cheesecake flavor": "🍰", "Pudding flavor": "🥄", "Cozy dessert": "🥧", "Candy shop pick": "🍬", "Jelly bean flavor": "🫘", "Chocolate bar": "😋", "Gummy candy": "🍬", "Sour candy": "😖", "Chewy candy": "🍬", "Halloween candy": "👻", "Juice": "🧃", "Smoothie flavor": "🥤", "Milk": "🐄", "Tea": "🫖", "Lemonade": "🧊", "Hot drink": "♨️", "Glass of water": "🚰", "Condiment": "🍟", "Hot sauce level": "🥵", "Dipping sauce": "🍗", "Seasoning": "🧑‍🍳", "Sweet spice": "🍪", "Pasta sauce": "🍝", "Wing flavor": "🍗", "Takeout": "🛍️", "Fast food": "🚗", "Sit-down": "🍽️", "Fast food restaurant": "🥤", "Chicken spot": "🍟", "Pizza chain": "📦", "Restaurant seat": "🪑", "Treat stop": "😋", "Favorite soda": "🫧", "Candy bar": "🍬", "Cereal box": "🥛", "Cuisine": "🌍", "Spice trip": "✈️", "Bread": "🍞", "Street food": "🛒", "Sweet treat": "🍬", "Music genre": "🎶", "Chill music": "😌", "Party music": "🎉", "Vibe": "✨", "Decade": "📅", "Era": "⏳", "Throwback": "⏪", "Instrument to master": "🎼", "Orchestra seat": "🎼", "Unexpected": "🎲", "Concert spot": "🎵", "Show": "🎫", "Karaoke pick": "🎶", "Listen on": "🎵", "Platform": "🕹️", "Console": "👾", "Game genre": "🎮", "Play style": "🎮", "Character": "🎭", "Controls": "🕹️", "Mario character": "⭐", "Princess": "🏰", "Pokémon starter": "🎒", "Legendary bird": "🐦", "Biggest game": "🎮", "Sandbox game": "🏗️", "Battle royale": "🏆", "Among Us role": "🚀", "Pokémon type": "⚡", "Cute Pokémon": "🥰", "Best part of Pokémon": "🎮", "Minecraft mode": "⛏️", "Minecraft mob": "👾", "Best material": "⛏️", "Nintendo series": "🎮", "Mario Kart item": "🏁", "Party video game": "🎉", "Wii Sports game": "🏆", "Arcade classic": "🕹️", "Phone game": "📱", "Speedy hero": "💨", "How you play": "🎮", "Game night": "🌙", "Classic": "🎲", "Card game": "🎴", "Your role": "🎭", "Party game": "🎉", "Arcade": "🎟️", "Outside game": "☀️", "Avenger": "🦸", "Spider hero": "🦸", "Marvel team": "💥", "Marvel villain": "😈", "Marvel hero": "💥", "Justice League": "🛡️", "DC hero": "🦸", "DC villain": "😈", "Batman’s crew": "🌃", "Superpower to have": "⚡", "Power source": "🔋", "Hero gear": "🦸", "Secret hideout": "🗝️", "Sidekick": "🤝", "Hero role": "🦸", "Secret identity": "🕶️", "Superhero movies": "🎬", "Sport to watch": "📺", "Olympic event": "🥇", "Best seat at the game": "🎟️", "Winter sport": "❄️", "Sport to play": "🏅", "Workout": "💪", "Ball game": "🎯", "Backyard game": "☀️", "On the team": "🏆", "Game-day snack": "🏈", "Kind of fan": "🏟️", "Watch with": "📺", "Worship style": "🙏", "Time to pray": "🙏", "Holiday": "⛪", "Place to reflect": "🙏", "Bible story": "📖", "Book of wisdom": "📖", "Fruit of the Spirit": "🍇", "Virtue": "✨", "Male saint": "😇", "Female saint": "😇", "Apostle": "✝️", "Patron saint": "🙏", "Women of faith": "💐", "Way to serve": "🤝", "Community": "🤝", "Best gift to give": "💝", "Season": "🗓️", "Weather": "🌤️", "Winter fun": "❄️", "Summer day": "😎", "Fall fun": "🍂", "Scenery": "🏞️", "Water": "💧", "Sky": "☁️", "Camping": "🔥", "Adventure": "🧭", "Wildlife to spot": "🔭", "Pet": "🏠", "Ocean animal": "🌊", "Farm animal": "🚜", "Safari": "🌍", "Bird": "🪶", "Big dog": "🦴", "Small dog": "🦴", "Family dog": "🏡", "Fluffy dog": "🐕", "Dog name style": "🏷️", "Cat color": "🐱", "Cat pattern": "🐱", "Cat personality": "🐾", "Pet fish": "🐟", "Reef fish": "🪸", "Ocean giant": "🌊", "Big fish": "🌊", "Fish tank style": "🐠", "School lunch": "🍎", "Field trip": "🚌", "Classroom seat": "🏫", "Study spot": "📝", "Take notes on": "✏️", "Subject": "📚", "Fun class": "🏫", "Learn next": "🧠", "Write with": "📝", "Book genre": "📚", "Learn by": "🧠", "Read on": "📚", "Kids’ classic": "📚", "Fantasy saga": "🧙", "Classic novel": "📜", "Book format": "📚", "Reading spot": "📖", "Animation studio": "🎬", "Pixar movie": "🎬", "Disney classic": "🏰", "Movie series": "🎬", "Holiday movie": "🎄", "Best kind of ending": "🎬", "Movie apocalypse": "💥", "Disney movie": "🏰", "Classic princess": "👑", "’90s princess": "👑", "Brave princess": "👑", "Disney sidekick": "🤝", "Classic Disney character": "🏰", "Male villain": "😈", "Female villain": "😈", "Cartoon": "📺", "Game show": "📺", "Reality show": "📺", "How you watch": "📺", "Nick cartoon": "📺", "SpongeBob character": "🍍", "Nick classic": "📺", "Avatar character": "🌊", "Leading man": "🌟", "Dream movie job": "🎞️", "Mythical creature": "✨", "Sky creature": "☁️", "Sea creature": "🌊", "Little creature": "🌳", "Magical lady": "✨", "Magical guy": "🪄", "Football star": "🏟️", "Soccer star": "🥅", "Tennis champ": "🏅", "Olympic legend": "🥇", "Women’s sports star": "🌟", "Golf great": "🏆", "Tennis today": "🎾", "Football legend": "🏈", "Quarterback today": "🏈", "Swimmer": "🥇", "Famous chef": "🍽️", "Inventor": "🔧", "Space hero": "🌌", "Kids’ TV favorite": "📺", "Male singer": "🎤", "Country singer": "🎶", "Christian artist": "🙏", "Legendary voice": "🎶", "K-pop group": "🎶", "Country group": "🤠", "Everyday ride": "🛣️", "Two wheels": "🛞", "Thrill ride": "💨", "Road trip in": "🗺️", "Runs on": "🔌", "Car brand": "🚘", "Pickup truck": "🛻", "Muscle car": "💪", "Fancy ride": "💎", "Off-roader": "🚙", "Car color": "🎨", "Bright car color": "🌈", "Ride in the": "🚗", "Must-have feature": "✨", "Car wash": "🚿", "Superpower": "🦸", "Time machine": "⏰", "Dream destination": "✈️", "Talent": "🌟", "Favorite time of day": "🕰️", "Weekend night": "🌃", "Talk by": "📱", "Shoes": "👣", "Color": "🎨", "Shoe brand": "🏃", "Store run": "🛍️", "Avatar bending": "🌀", "Watch movies at": "🎥", "Happy emoji": "😊", "Not-so-happy emoji": "😕", "Go-to reaction": "💬", "Surprised saying": "😯", "Life motto": "✨", "Old-timey exclamation": "🎩", "Hello": "😃", "Goodbye": "👋", "That’s awesome": "🤩", "Oops": "😬", "Celebrating": "🎉", "Agreeing": "🤝", "That was easy": "😌", "Calm down": "😌", "No way!": "😮", "Silly saying": "🤪", "Mind blown": "💥", "Good night": "😴", "What?": "❓", "Ways of saying “What?”": "❓", "Ways of saying “Oh well”": "🙃", "Ways of saying “Of course!”": "✅", "Ways of telling someone they’re funny": "🤡", "Ways of saying “Hurry up!”": "⏩", "Favorite day of the week": "📅", "Way to pay": "💰", "Jewelry": "💎", "Invention": "🛠️", "Dinosaur": "🦴", "Weather wonder": "⛈️", "Cool element": "⚛️", "Space sight": "🔭", "Giant planet": "🪐", "Terrestrial planet": "🌍", "Body system": "🫀", "Biome": "🌏", "Aquatic biome": "🐠", "Animal superpower": "🐾", "Ocean": "🌊", "Famous river": "🏞️", "Explorer": "🧭", "Superstore": "🏬", "Donut flavor": "😋", "Personality type": "🧩", "Way you learn best": "🎓", "Way to de-stress": "😌", "Kind of dreamer": "💭", "Way to make friends": "🤗", "Group role": "🫂", "Family tradition": "🏡", "Fun word type": "🔤", "Kind of writing": "🖋️", "Bedtime": "🌙", "Wake-up time": "⏰", "Wake-up style": "🛌", "Morning routine": "🌅", "Breakfast routine": "🥣", "Evening routine": "🌇", "Before-bed habit": "😴", "Sleep style": "🛏️", "Nap style": "💤", "Way to show love": "💕", "Family pet role": "🐾", "Family prayer time": "🙏", "Family movie pick": "🍿", "Cousin activity": "🧒", "Family car seat": "🚗", "Family vacation": "🧳", "Christmas song": "🎶", "Christmas treat": "🎅", "Nativity figure": "⭐", "Church beauty": "⛪", "Parable": "📖", "Miracle of Jesus": "✨", "Old Testament hero": "📜", "Archangel": "😇", "Our Lady": "💙", "Ways of saying “I’m so hungry!”": "🍽️", "Vacation": "🧳", "Travel by": "🗺️", "Stay at": "🛏️", "Souvenir": "🎁", "Holidays": "🎉", "Snow day": "❄️", "Party theme": "🎉", "Gemstone": "💎", "Best way to celebrate": "🎉", "Christmas activity": "⭐", "First word": "👶", "Flower": "💐", "Tree": "🍃", "Crop": "🚜", "Houseplant": "🪴", "Fruit tree": "🧺"};
 function qWithEmo(q){ return QEMO[q] ? q+" "+QEMO[q] : q; }
 /* Every built-in trio is asked as "What is your favorite …?" */
 const FAVQ_MAP = {"Family pet role":"What role does your family pet play","Family car seat":"What is your favorite seat on a family car ride","Cousin activity":"What is your favorite thing to do with your cousins","Bedtime":"What is your usual bedtime","Wake-up time":"What is your usual wake-up time","Wake-up style":"How do you usually wake up","Morning routine":"How do you start your morning","Breakfast routine":"What is your breakfast routine","Evening routine":"What is your favorite part of your evening routine","Sleep style":"What is your sleep style","Nap style":"What is your nap style","Personality type":"What is your personality type","Way you learn best":"How do you learn best","Kind of dreamer":"What kind of dreamer are you","Group role":"What is your favorite role in a group","Potatoes":"What is your favorite kind of potatoes","Safari":"What is your favorite safari animal","Superhero movies":"What are your favorite superhero movies","Game night":"What is your favorite kind of game night","Shoes":"What is your favorite kind of shoes","Jewelry":"What is your favorite kind of jewelry","Stack it up":"What is your favorite pancake-style breakfast","YUM in a cup":"What is your favorite yummy thing in a cup","On the side":"What is your favorite thing on the side","Wrap it up":"What is your favorite wrap","Grill out":"What is your favorite thing to grill","Soup night":"What is your favorite soup for soup night","Pasta night":"What is your favorite pasta for pasta night","Glass of water":"What is your favorite way to drink water","Sit-down":"What is your favorite sit-down restaurant","Spice trip":"What is your favorite spicy cuisine","Eggs":"What is your favorite way to eat eggs","Warm bowl":"What is your favorite warm breakfast bowl",
@@ -4861,10 +4865,10 @@ D("First word","Ball!",b=>shadow(60,106,34,5)+G("translate(60 62) rotate(-15)",C
 })();
 
 /* ---------------- Constants & state ---------------- */
-const TARGET = 5, LENGTHS=[[3,"Lightning"],[5,"Normal"],[7,"Long"]], PICK_MS = 12000, GUESS_MS = 12000, SPOT_MS = 5000, INTRO_MS = 2000, RESULT_MS = 2500, SKIP_MS = 2500, GRACE = 1100;
-const BOARD_MS = 2500;
-const CMD_MS = 2000;
-const DUR = {frintro:INTRO_MS, frwrite:60000+GRACE, frguess:GUESS_MS+GRACE, frresult:RESULT_MS, frskip:SKIP_MS, intro:INTRO_MS, pick:PICK_MS+CMD_MS+GRACE, spot:SPOT_MS, guess:GUESS_MS+CMD_MS+GRACE, result:2500, board:BOARD_MS, ready:3000, skip:SKIP_MS};
+const TARGET = 5, LENGTHS=[[3,"Lightning"],[5,"Normal"],[7,"Long"]], PICK_MS = 15000, GUESS_MS = 15000, SPOT_MS = 5000, INTRO_MS = 3000, RESULT_MS = 3000, SKIP_MS = 3000, GRACE = 1100;
+const BOARD_MS = 3000;
+const CMD_MS = 3000;
+const DUR = {frintro:INTRO_MS, frwrite:60000+GRACE, frguess:GUESS_MS+GRACE, frresult:RESULT_MS, frskip:SKIP_MS, intro:INTRO_MS, pick:PICK_MS+CMD_MS+GRACE, spot:SPOT_MS, guess:GUESS_MS+CMD_MS+GRACE, result:3000, board:BOARD_MS, ready:3000, skip:SKIP_MS};
 const S = { db:null, user:null, me:null, myName:"", code:null, game:null, players:{}, trios:[], profiles:{},
   unsub:[], screenKey:null, refreshers:[], localStart:{}, localPause:{}, loading:true, offline:false, readOnly:false, lastAdvanced:null, error:"" };
 const app = document.getElementById("app");
@@ -5210,11 +5214,12 @@ function inviteBox(){
   return box;
 }
 async function startGame(){
+  try { Music.prime(true); } catch(e){}
   const g=S.game; const scores={}; playerIds().forEach(id=>scores[id]=0);
   const base=Object.assign({},g,{scores,spot:{},used:[],sd:null,winner:null,trioCount:0,lastCat:null});
   const r=makeRound(base,1); if(!r){ toast("Pick at least one topic or add a trio."); return; }
   r.round.phase="ready";
-  await writeGame({status:"playing",startAt:null,paused:null,endAt:Date.now()+3000+(g.goal?60:gTarget(g))*60000,scores,spot:{},sd:null,winner:null,photoN:0,round:r.round,used:r.used,lastCat:r.lastCat,trioCount:r.trioCount,rounds:[],turns:[],frCount:0,frUsed:[],frFeatured:[],frLog:[]});
+  await writeGame({status:"playing",startAt:null,paused:null,endAt:Date.now()+3000+(g.goal?60:gTarget(g))*60000,scores,spot:{},sd:null,winner:null,photoN:0,round:r.round,used:r.used,lastCat:r.lastCat,trioCount:r.trioCount,rounds:[],turns:[],frCount:0,frUsed:[],frFeatured:[],frLog:[],frAll:[]});
 }
 async function hostAdvance(){
   const before=S.lastAdvanced;
@@ -5338,7 +5343,7 @@ async function takeOver(){
   if (await writeGame(changes)) toast("You’re the host now. Keep this screen open.");
 }
 async function playAgain(){
-  await writeGame({status:"lobby",session:(S.game.session||1)+1,round:null,scores:{},spot:{},sd:null,winner:null,used:[],rounds:[],turns:[],frCount:0,frUsed:[],frFeatured:[],frLog:[],photoN:0});
+  await writeGame({status:"lobby",session:(S.game.session||1)+1,round:null,scores:{},spot:{},sd:null,winner:null,used:[],rounds:[],turns:[],frCount:0,frUsed:[],frFeatured:[],frLog:[],frAll:[],photoN:0});
 }
 
 /* ---------------- Rendering ---------------- */
@@ -5430,9 +5435,9 @@ function homeScreen(offline){
         installBtn, !isiOS ? h("p",null,"No button? Open your browser menu and choose Install app or Add to Home screen.") : null); })(),
     howToSteps(),
     h("div",{class:"card stack small muted"},h("h3",null,"All the rules"),
-      h("p",null,"Everyone gets 12 seconds (or less, once everyone’s answered) to pick their own favorite. Then everyone gets 12 seconds to guess one person’s pick, and then 12 seconds to guess a second person’s pick for the same question. Right away you’ll see green for a right guess (+1 point) or red for a miss."),
+      h("p",null,"Everyone gets 15 seconds (or less, once everyone’s answered) to pick their own favorite. Then everyone gets 15 seconds to guess one person’s pick, and then 15 seconds to guess a second person’s pick for the same question. Right away you’ll see green for a right guess (+1 point) or red for a miss."),
       h("p",null,"No favorite? No problem! Just skip it. Nobody gets a question about you that round, and you can still guess everyone else’s picks."),
-      h("p",null,"Every question comes from a new topic. Everyone picks, then everyone makes 2 guesses about 2 different people, and a scoreboard shows after every guess. Free responses pop up now and then (15 seconds to write, or until everyone taps Done), and photo rounds pop up now and then (20 seconds to pick a photo, or until everyone has sent one) when everyone is on a phone or tablet, in games of 3 or more. If anyone is on a computer, those become regular questions instead. After each one, everyone guesses who wrote 3 of the answers (or whose 3 photos they are). Games last 3, 5, or 7 minutes, and the most points when time runs out wins. Up to 25 players."))
+      h("p",null,"Every question comes from a new topic. Everyone picks, then everyone makes 2 guesses about 2 different people, and a scoreboard shows after every guess. Free responses pop up now and then (25 seconds to write, or until everyone taps Done), and photo rounds pop up now and then (25 seconds to pick a photo, or until everyone has sent one) when everyone is on a phone or tablet, in games of 3 or more. If anyone is on a computer, those become regular questions instead. After each one, everyone guesses who wrote 3 of the answers (or whose 3 photos they are). Games last 3, 5, or 7 minutes, and the most points when time runs out wins. Up to 25 players."))
   );
 }
 
@@ -5447,7 +5452,7 @@ function howToSteps(){
     h("h3",null,"How to play"),
     h("p",{class:"ht-intro"},"Pick your own favorite out of 3, then guess what your friends picked. The more you know your friends, the more points you get!"),
     step(1,"Pick your favorite","pick","A Food question: Stack it up, with Pancakes, Waffles, or French toast",
-      ["A 2-second ",b("PICK YOUR FAVORITE!")," screen pops up, then the question appears. ",b("Example (Food › Breakfast):")," “Stack it up”: 🥞 Pancakes, 🧇 Waffles, or 🍞 French toast? Mackenzie secretly taps ",b("Waffles"),". You get 12 seconds. 🙈 Hide your screen!"]),
+      ["A 3-second ",b("PICK YOUR FAVORITE!")," screen pops up, then the question appears. ",b("Example (Food › Breakfast):")," “Stack it up”: 🥞 Pancakes, 🧇 Waffles, or 🍞 French toast? Mackenzie secretly taps ",b("Waffles"),". You get 12 seconds. 🙈 Hide your screen!"]),
     step(2,"Guess a friend’s favorite","guess","Guess Mackenzie’s favorite: Pancakes, Waffles, or French toast",
       ["Now everyone guesses ",b("Mackenzie’s")," pick at the same time. Think she’s a waffle person? Tap ",b("Waffles"),"! Then you’ll guess a second person’s pick for the same question."]),
     step(3,"See if you were right","right","A green Correct! screen with +1 point",
@@ -5455,7 +5460,7 @@ function howToSteps(){
     step(4,"Check the scoreboard","board","The scoreboard with Luke in first place",
       ["After every guess, the scoreboard shows who’s winning. When the clock runs out, the most points wins. Tied for first? ",b("Sudden death!")," The first tied player to guess right wins."]),
     step(5,"Free response rounds","fr","A free response: Who wrote this? with three names to choose from",
-      ["Every so often, everyone types an answer (15 seconds). Then everyone guesses ",b("who wrote it"),". On phones, some rounds use a photo from your camera roll instead."]));
+      ["Every so often, everyone types an answer (25 seconds). Then everyone guesses ",b("who wrote it"),". On phones, some rounds use a photo from your camera roll instead."]));
 }
 /* Lobby */
 function myPhotoCard(){
@@ -5766,7 +5771,7 @@ function fitBanner(root){
 function insPick(){ return ["PICK ",h("span",{class:"hl"},"YOUR FAVORITE"),"!"]; }
 function whoBadge(pic, name){ return h("div",{class:"who-badge"},pic,name?h("div",{class:"wb-name"},name):null); }
 function insGuess(name){ return ["GUESS ",h("span",{class:"hl"},String(name).toUpperCase()+"’S"),"  FAVORITE!"]; }
-/* 2-second command screen at the start of a pick or guess, then it shrinks into the bottom banner */
+/* 3-second command screen at the start of a pick or guess, then it shrinks into the bottom banner */
 const PRAISE = ["GREAT!","AWESOME!","FANTASTIC!","AMAZING!","SUPER!","NICE ONE!","WONDERFUL!","TERRIFIC!","SPECTACULAR!","EXCELLENT!","BRILLIANT!","OUTSTANDING!"];
 function praiseFor(key){ let x=0; String(key).split("").forEach(ch=>{ x=(x*31+ch.charCodeAt(0))>>>0; }); return PRAISE[x%PRAISE.length]; }
 function cmdIntro(stage, key, o){
@@ -5775,6 +5780,7 @@ function cmdIntro(stage, key, o){
   const ov=h("div",{class:"cmd-intro","aria-live":"polite"},
     o.word?h("div",{class:"ci-word w"+(PRAISE.indexOf(o.word)%4)},o.word):null,
     h("div",{class:"ci-main"},o.main),
+    o.turn?h("div",{class:"ci-turn"},o.turn):null,
     o.small?h("div",{class:"ci-small"},o.small):null);
   stage.append(ov);
   const main=ov.querySelector(".ci-main");
@@ -5807,6 +5813,7 @@ function introEl(o){
     o.subjectEl||null,
     h("div",{class:"big-ins"},o.parts||colorWords(o.line)),
     o.subtitle?h("div",{class:"hide-sub"},o.subtitle):null,
+    o.turn?h("div",{class:"turn-line"},o.turn):null,
     h("div",{class:"dots3","aria-hidden":"true"},h("i"),h("i"),h("i")),
     t);
 }
@@ -5890,7 +5897,7 @@ function roundScreen(){
     if (isAsk) sub = r.fixed===me ? `A question about you from ${r.trio.by?nameOf(r.trio.by):"the group"}. Pick your honest answer.` : `${nameOf(r.fixed)} is answering. Get ready to guess.`;
     else sub = answering ? "No favorite? Skip it, and no one gets quizzed on yours this time." : "Players are picking.";
     const ins = !answering ? (isAsk?[h("span",{class:"hl"},nameOf(r.fixed).toUpperCase())," IS ANSWERING. GET READY TO GUESS!"]:null) : isAsk ? ["A QUESTION ABOUT YOU! PICK ",h("span",{class:"hl"},"YOUR ANSWER"),"! ",h("span",{class:"hide"},"🙈 Hide your screen!")] : insPick();
-    root.append(voteScreen({meta:metaTxt,title:r.trio.q,sub,ins,intro:(answering&&!isAsk)?{word:g.sd?"⚡ SUDDEN DEATH!":null,main:insPick(),small:g.sd?`${g.sd.map(nameOf).join(" vs. ")}: first to guess right wins! 🙈 Hide your screen!`:"🙈 Hide your screen!"}:null,opts:r.trio.opts,imgs:r.trio.imgs,kind:answering?"p":null,disabled:!answering,ms:PICK_MS}));
+    root.append(voteScreen({meta:metaTxt,title:r.trio.q,sub,ins,intro:(answering&&!isAsk)?{word:g.sd?"⚡ SUDDEN DEATH!":(r.n<=3?"QUICK!":null),main:insPick(),turn:(r.afterFR&&isPhoneDevice())?"📱 Turn your screen back to the side!":null,small:g.sd?`${g.sd.map(nameOf).join(" vs. ")}: first to guess right wins! 🙈 Hide your screen!`:"🙈 Hide your screen!"}:null,opts:r.trio.opts,imgs:r.trio.imgs,kind:answering?"p":null,disabled:!answering,ms:PICK_MS}));
   }
   else if (r.phase==="board"){
     const gained = g.sd ? (r.correct||[]).filter(u=>g.sd.includes(u)) : (r.correct||[]);
@@ -6054,10 +6061,13 @@ function lAvatar(id,size){
   return h("div",{class:"avatar","aria-hidden":"true",style:`width:${size}px;height:${size}px;display:grid;place-items:center;font-family:var(--slab);font-size:${Math.round(size*.46)}px;background:var(--${lColor(id)});color:#fff`},(p?p.name:"?").slice(0,1).toUpperCase());
 }
 /* 3, 2, 1 at the start of a game: turn your screen to the side */
+function isPhoneDevice(){ try { const coarse=matchMedia("(pointer:coarse)").matches, small=Math.min(screen.width,screen.height)<=540; return coarse && small; } catch(e){ return false; } }
 function turnEl(endTs,onDone){
   sizeStage();
   const num=h("div",{class:"turn-num"},String(Math.max(1,Math.ceil((endTs-Date.now())/1000))));
-  const el=stageEl("center-stage turn-stage",h("div",{class:"turn-ico","aria-hidden":"true"},"📱"),h("div",{class:"turn-title"},"Turn your screen to the side!"),h("div",{class:"hint"},"Hold your phone sideways (the long way) to play."),num);
+  const phone = isPhoneDevice();
+  const el = phone ? stageEl("center-stage turn-stage",h("div",{class:"turn-ico","aria-hidden":"true"},"📱"),h("div",{class:"turn-title"},"Turn your screen to the side!"),h("div",{class:"hint"},"Hold your phone sideways (the long way) to play."),num)
+    : stageEl("center-stage turn-stage",h("div",{class:"turn-ico still","aria-hidden":"true"},"🎉"),h("div",{class:"turn-title"},"Get ready!"),h("div",{class:"hint"},"The game starts in…"),num);
   let done=false; const tick=()=>{ const left=endTs-Date.now(); if(left>0){ const n=String(Math.ceil(left/1000)); if(num.textContent!==n){ num.textContent=n; num.classList.remove("pop"); void num.offsetWidth; num.classList.add("pop"); } setTimeout(tick,100); } else if(!done){ done=true; if(onDone) onDone(); } };
   setTimeout(tick,100); num.classList.add("pop"); return el;
 }
@@ -6170,7 +6180,7 @@ function localSetup(){ P.inGame=false; setPaused(false);
       h("p",{class:"small muted"},"Tap 📷 to add a face. Photos stay on this device.")),
     h("div",{class:"card stack small muted"},h("h3",null,"How it works"),
       h("p",null,"Pass the phone so each player secretly picks their favorites in 10 seconds each. No favorite? Skip it. Nobody gets quizzed about you on that one."),
-      h("p",null,"Then each player who picked gets the spotlight, and everyone else has 12 seconds to guess their pick. Green means right (+1 point), red means a miss. Up to 3 players get the spotlight per question, and every 5 questions everyone writes a free response for the others to guess.")),
+      h("p",null,"Then each player who picked gets the spotlight, and everyone else has 15 seconds to guess their pick. Green means right (+1 point), red means a miss. Up to 3 players get the spotlight per question, and every 5 questions everyone writes a free response for the others to guess.")),
     h("div",{class:"card stack len-card"},h("h3",null,"⏱ Game length"),lSegNote,lSeg),
     h("div",{class:"sticky-foot card stack"},startBtn),
     h("div",{class:"card stack settings-card"},
@@ -6183,7 +6193,7 @@ function localSetup(){ P.inGame=false; setPaused(false);
   drawPlayers(); drawTopics(); drawSeg(); drawCustoms(); drawLen();
 }
 
-function localNewGame(){ P.gameSeq=(P.gameSeq||0)+1; P.ending=false; P.sd=null; P.sdN=0; P.trioCount=0; P.players.forEach(p=>p.out=false); P.winnerId=null; P.inGame=true; setPaused(false); setClock((P.goal?60:P.target)*60000); P.spot={}; P.frCount=0; P.frUsed=[]; P.frFeatured=[]; P.frLog=[]; P.lastCat=null; P.rounds=[]; P.turns=[]; P.scores={}; P.players.forEach(p=>P.scores[p.id]=0); P.used=[]; P.sd=null; P.n=0; P.lastSpN=0; P.photoN=0; const seq=P.gameSeq; lShow(turnEl(Date.now()+3000,()=>{ if(P.gameSeq===seq && P.inGame) localNextRound(); })); }
+function localNewGame(){ try { Music.prime(true); } catch(e){} P.gameSeq=(P.gameSeq||0)+1; P.ending=false; P.sd=null; P.sdN=0; P.trioCount=0; P.players.forEach(p=>p.out=false); P.winnerId=null; P.inGame=true; setPaused(false); setClock((P.goal?60:P.target)*60000); P.spot={}; P.frCount=0; P.frUsed=[]; P.frFeatured=[]; P.frLog=[]; P.frAll=[]; P.lastCat=null; P.rounds=[]; P.turns=[]; P.scores={}; P.players.forEach(p=>P.scores[p.id]=0); P.used=[]; P.sd=null; P.n=0; P.lastSpN=0; P.photoN=0; const seq=P.gameSeq; lShow(turnEl(Date.now()+3000,()=>{ if(P.gameSeq===seq && P.inGame) localNextRound(); })); }
 function localNextRound(){
   const pool=BUILT_LIST.filter(t=>P.cats.has(t.sub)).concat(P.customs);
   P.trioCount=(P.trioCount||0)+1;
@@ -6227,7 +6237,7 @@ function localPickVote(pid,k){
   const next=()=>{ if (k+1<r.set.length) localPickVote(pid,k+1); else { P.pickIdx++; localPickTurn(); } };
   const finish=delay=>{ if(done) return; done=true; setTimeout(next,delay||0); };
   const skipBtn=h("button",{class:"stagebtn ghost",type:"button",onclick:()=>{ delete r.picks[k][pid]; finish(); }},"No favorite? Skip");
-  lShow(voteScreen({local:true,key:"l"+(++P.tick),meta:lMeta(t)+(r.set.length>1?`, question ${k+1} of ${r.set.length}`:""),title:t.q,ins:insPick(),intro:{main:insPick(),small:"🙈 Hide your screen!"},sub:`${lName(pid)}, your turn!`,opts:t.opts,imgs:null,
+  lShow(voteScreen({local:true,key:"l"+(++P.tick),meta:lMeta(t)+(r.set.length>1?`, question ${k+1} of ${r.set.length}`:""),title:t.q,ins:insPick(),intro:{word:P.n<=3?"QUICK!":null,main:insPick(),turn:(P.lastSpN&&P.lastSpN===P.n-1&&isPhoneDevice())?"📱 Turn your screen back to the side!":null,small:"🙈 Hide your screen!"},sub:`${lName(pid)}, your turn!`,opts:t.opts,imgs:null,
     onPick:i=>{ r.picks[k][pid]=i; finish(700); }, onTimeUp:()=>finish(0), ms:PICK_MS, subjectEl:sz=>lAvatar(pid,sz), extra:skipBtn}));
 }
 function localAfterPicks(){
@@ -6408,13 +6418,15 @@ function buildSummary(o){
     draw();
   }
   /* free responses */
-  if ((o.frLog||[]).length){
-    wrap.append(h("div",{class:"card stack"},h("h3",null,"Free responses & photos"),
-      o.frLog.map(f=>h("div",{class:"frl"},
-        h("div",{class:"small muted"},f.prompt),
-        f.type==="photo" ? ((src=>src?h("img",{class:"frl-img",src,alt:`${o.name(f.author)}’s photo`}):h("div",{class:"small muted"},"(photo)"))(o.photoOf?o.photoOf(f):f.image)) : h("div",{class:"frl-q"},"“"+f.text+"”"),
-        h("div",{class:"row"},o.av(f.author,28),h("b",null,o.name(f.author)),h("div",{class:"spacer"}),
-          h("span",{class:"small muted"},`${(f.correct||[]).length} of ${(f.guessers||[]).length} guessed right`))))));
+  const fis=frItems(o);
+  if (fis.length){
+    let lastP=null;
+    wrap.append(h("div",{class:"card stack"},h("h3",null,"All the free responses & photos"),
+      fis.map(it=>{ const head = it.prompt!==lastP ? h("div",{class:"frl-prompt"},it.prompt) : null; lastP=it.prompt;
+        return [head, h("div",{class:"frl"},
+        it.type==="photo" ? ((src=>src?h("img",{class:"frl-img",src,alt:`${o.name(it.author)}’s photo`}):h("div",{class:"small muted"},"(photo)"))(o.photoOf?o.photoOf(it.f):it.f.image)) : h("div",{class:"frl-q"},"“"+it.text+"”"),
+        h("div",{class:"row"},o.av(it.author,28),h("b",null,o.name(it.author)),h("div",{class:"spacer"}),
+          it.stat?h("span",{class:"small muted"},`${(it.stat.correct||[]).length} of ${(it.stat.guessers||[]).length} guessed right`):null))]; }).flat()));
   }
   /* what everyone picked */
   const withPicks=rounds.filter(r=>r.picks && Object.keys(r.picks).length);
@@ -6508,6 +6520,8 @@ const Music=(function(){
       gameKey=key; shuffle(); stopAll();
       /* Each new game: music on for the host's device, off for everyone else (they can turn it on). */
       if (musicDefault!==undefined) on=!!musicDefault;
+      /* sound effects start ON for everyone every game (they can still turn them off) */
+      soundOn=true; try{ localStorage.setItem("trio-sound","on"); }catch(e){}
       if (mode==="wa"){ WA.idx=order[0]; WA.buf=null; WA.offset=0; } else { ensure(); load(order[0]); }
     }
     if (!active && gameOn){ gameKey=null; stopAll(); }
@@ -6515,7 +6529,8 @@ const Music=(function(){
     if (active && !was) sync();
   }
   /* On the first tap anywhere, quietly unlock audio so the music can start by itself when the game starts. */
-  function prime(){
+  function prime(force){
+    if (force) primed=false;
     if (primed) return; primed=true;
     try { waEnsure(); if (WA.ctx && WA.ctx.state==="suspended") WA.ctx.resume(); } catch(e){}
     ensure(); if (!audio.paused) return;
@@ -6720,9 +6735,9 @@ function updateControls(force){
 /* Stats while paused and at the end */
 function photoSrc(f){ if (f.image) return f.image; if (S.photos && f.key && S.photos[f.author+"|"+f.key]) return S.photos[f.author+"|"+f.key]; const p=S.players&&S.players[f.author]; return p&&p.ph&&f.key?p.ph[f.key]:null; }
 function statsData(){
-  if (S.local) return {ids:lAll(), name:lName, av:lAvatar, scores:P.scores||{}, rounds:P.rounds||[], turns:P.turns||[], frLog:P.frLog||[], me:null, photoOf:f=>f.image, winner:P.winnerId||null, minutes:P.target};
+  if (S.local) return {ids:lAll(), name:lName, av:lAvatar, scores:P.scores||{}, rounds:P.rounds||[], turns:P.turns||[], frLog:P.frLog||[], frAll:P.frAll||[], me:null, photoOf:f=>f.image, winner:P.winnerId||null, minutes:P.target};
   const g=S.game||{};
-  return {ids:playerIds(), name:nameOf, av:avatar, scores:g.scores||{}, rounds:g.rounds||[], turns:g.turns||[], frLog:g.frLog||[], me:S.me, photoOf:photoSrc, winner:g.winner||null, minutes:gTarget(g)};
+  return {ids:playerIds(), name:nameOf, av:avatar, scores:g.scores||{}, rounds:g.rounds||[], turns:g.turns||[], frLog:g.frLog||[], frAll:g.frAll||[], me:S.me, photoOf:photoSrc, winner:g.winner||null, minutes:gTarget(g)};
 }
 function openStats(){
   const d=statsData();
@@ -6772,16 +6787,17 @@ async function buildPdf(d){
         const r=l.filter(t=>(t.correct||[]).includes(gid)).length; return `${nm(s)}: ${Math.round(r/l.length*100)}% (${r} of ${l.length})`; }).filter(Boolean);
       if (!parts.length) return; need(34); para(`${nm(gid)} knew...`,12,C.navy,true); para(parts.join("     "),11,C.ink,false,14); y+=4; });
   }
-  const fl=d.frLog||[];
+  const fl=frItems(d);
   if (fl.length){
-    h2("Free responses & photos",C.green);
-    for (const f of fl){
-      para(f.prompt,10,C.muted,true);
-      if (f.type==="photo"){
-        const src=d.photoOf?d.photoOf(f):f.image, dim=src?await imgDims(src):null;
+    h2("All the free responses & photos",C.green);
+    let lastP=null;
+    for (const it of fl){
+      if (it.prompt!==lastP){ para(it.prompt,11,C.muted,true); lastP=it.prompt; }
+      if (it.type==="photo"){
+        const src=d.photoOf?d.photoOf(it.f):it.f.image, dim=src?await imgDims(src):null;
         if (src&&dim){ let w=160, hh=160*dim.h/dim.w; if(hh>180){ hh=180; w=180*dim.w/dim.h; } need(hh+10); try{ doc.addImage(src,"JPEG",M,y,w,hh); }catch(e){} y+=hh+10; }
-      } else para(`"${f.text}"`,12,C.ink);
-      para(`- ${nm(f.author)}  (${(f.correct||[]).length} of ${(f.guessers||[]).length} guessed right)`,10,C.muted); y+=8;
+      } else para(`"${it.text}"`,12,C.ink);
+      para(`- ${nm(it.author)}`+(it.stat?`  (${(it.stat.correct||[]).length} of ${(it.stat.guessers||[]).length} guessed right)`:""),10,C.muted); y+=8;
     }
   }
   const rounds=(d.rounds||[]).filter(r=>r.picks&&Object.keys(r.picks).length);
@@ -6888,7 +6904,7 @@ function frMs(p){ return FR_MS; }
 const PHOTO_PROMPT = "Upload a photo that no one would guess is in your camera roll! 📸", PHOTO_PROMPT_AGAIN = "Upload ANOTHER photo that no one would guess is in your camera roll! 📸";
 const PHOTO_QS = [5,11,17];
 function photoPrompt(already){ return already ? PHOTO_PROMPT_AGAIN : PHOTO_PROMPT; }
-const FR_MS = 15000, PHOTO_MS = 20000;
+const FR_MS = 25000, PHOTO_MS = 25000;
 /* Every 5th question is a photo round, every 3rd a free response. */
 /* Photo rounds on questions 5, 11 and 17; free responses on questions 4, 9, 14… until all prompts are used. Everything else is a trio. */
 const IS_COMPUTER = (()=>{ try { const ua=navigator.userAgent||""; const mobile=/Android|iPhone|iPad|iPod|Mobi|Silk|Kindle/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>1); return !mobile; } catch(e){ return true; } })();
@@ -6975,6 +6991,18 @@ function resultRow(hero, right, wrong, nm, av){
   const rw=rightWrongEl(right, wrong, nm, av), cols=[...rw.children];
   return h("div",{class:"res-row"},cols[0],hero,cols[1]);
 }
+/* Every free response & photo from the game, not just the ones people guessed on */
+function frItems(d){
+  const log=d.frLog||[], all=d.frAll||[];
+  if (!all.length) return log.map(f=>({prompt:f.prompt,type:f.type,author:f.author,text:f.text,f,stat:f}));
+  const out=[];
+  all.forEach(e=>Object.keys(e.answers||{}).forEach(a=>{
+    const st=log.find(f=>f.c===e.c && f.author===a && f.prompt===e.prompt)||null;
+    const img = e.type==="photo" && typeof e.answers[a]==="string" ? e.answers[a] : null;
+    out.push({prompt:e.prompt,type:e.type,author:a,text:e.type==="photo"?"":String(e.answers[a]),f:{author:a,key:e.key,image:img},stat:st});
+  }));
+  return out;
+}
 function rightWrongEl(right, wrong, nm, av){
   const col=(list,cls,title,empty)=>h("div",{class:"rw-col "+cls},h("div",{class:"rw-h"},title),
     list.length ? list.slice(0,14).map(u=>h("div",{class:"rw-n"},av(u,26),h("span",null,nm(u)))).concat(list.length>14?[h("div",{class:"rw-n"},`+${list.length-14} more`)]:[]) : [h("div",{class:"rw-n rw-none"},empty)]);
@@ -6991,7 +7019,7 @@ function frPickAuthors(authors, featured, howMany){
   const cnt=u=>(featured||[]).filter(x=>x===u).length;
   return shuffle(authors).sort((a,b)=>cnt(a)-cnt(b)).slice(0,howMany);
 }
-function frOptions(author, ids){ return shuffle([author].concat(shuffle(ids.filter(u=>u!==author)).slice(0,2))); }
+function frOptions(author, ids, avoid){ const av=new Set(avoid||[]), others=shuffle(ids.filter(u=>u!==author)); const pool=others.filter(u=>!av.has(u)).concat(others.filter(u=>av.has(u))); return shuffle([author].concat(pool.slice(0,2))); }
 function fairSubjects(pickers, spot, max){ const c=u=>(spot&&spot[u])||0; return shuffle(pickers).sort((a,b)=>c(a)-c(b)).slice(0,max); }
 function inlineClock(){ if(!gameActive()) return null; const c=clockEl(); c.classList.add("clock-inline"); c.style.alignSelf="flex-start"; c.style.fontSize="20px"; c.style.padding="6px 12px"; return c; }
 function frWriteEl(o){
@@ -7104,6 +7132,7 @@ async function nextQuestion(g, n){
   const sp=special(n,(g.frUsed||[]).length,!!(g.round&&g.round.kind==="fr"));
   if (sp && playerIds().length>=3) return await startFR(g,{n},sp);
   const nr=makeRound(g,n); if(!nr) return await writeGame({status:"lobby",round:null});
+  if (nr.round && g.round && g.round.kind==="fr") nr.round.afterFR=true;
   return await writeGame({round:nr.round,used:nr.used,lastCat:nr.lastCat,trioCount:nr.trioCount});
 }
 async function startFR(g, r, type){
@@ -7116,7 +7145,7 @@ async function startFR(g, r, type){
 }
 async function hostFR(g, r, ids, vote){
   const fkey=`${g.session}-fr${r.c}`, isPhoto=r.type==="photo";
-  const setReveal=()=>{ const a=r.frQueue[r.fk]; r.frAuthor=a; r.frText=isPhoto?"":r.frTexts[a]; r.frOpts=frOptions(a,ids); r.phase="frguess"; r.correct=[]; r.guessers=[]; r.startedAt=Date.now(); };
+  const setReveal=()=>{ const a=r.frQueue[r.fk]; r.frAuthor=a; r.frText=isPhoto?"":r.frTexts[a]; r.frOpts=frOptions(a,ids,(r.frQueue||[]).slice(0,r.fk)); r.phase="frguess"; r.correct=[]; r.guessers=[]; r.startedAt=Date.now(); };
   if (r.phase==="frintro"){ r.phase="frwrite"; r.startedAt=Date.now(); return await writeGame({round:r}); }
   if (r.phase==="frwrite"){
     const got={};
@@ -7124,10 +7153,11 @@ async function hostFR(g, r, ids, vote){
       if (isPhoto){ const ph=photoSrc({author:u,key:fkey}); if (typeof ph==="string" && ph.startsWith("data:image/")) got[u]=true; }
       else { const tx=p.fr?p.fr[fkey]:""; if(tx&&String(tx).trim()) got[u]=String(tx).trim().slice(0,400); } });
     const authors=Object.keys(got);
-    if (ids.length<2 || !authors.length){ r.phase="frskip"; r.startedAt=Date.now(); return await writeGame({round:r}); }
+    const frAll=authors.length?(g.frAll||[]).concat([{type:isPhoto?"photo":"fr", c:r.c, prompt:r.prompt, key:fkey, answers:isPhoto?Object.fromEntries(authors.map(a=>[a,true])):got}]):(g.frAll||[]);
+    if (ids.length<2 || !authors.length){ r.phase="frskip"; r.startedAt=Date.now(); return await writeGame({round:r,frAll}); }
     r.frQueue=frPickAuthors(authors,g.frFeatured,(!isPhoto && ids.length<=3)?1:3); r.frTexts={}; if(!isPhoto) r.frQueue.forEach(a=>r.frTexts[a]=got[a]);
     r.frKey=fkey; r.fk=0; setReveal();
-    return await writeGame({round:r});
+    return await writeGame({round:r,frAll});
   }
   if (r.phase==="frguess"){
     const gk=`${g.session}-f${r.c}g${r.fk}`, ans=r.frOpts.indexOf(r.frAuthor);
@@ -7155,7 +7185,7 @@ function frScreen(g, r){
   const me=S.me, inGame=!!S.players[me], isPhoto=r.type==="photo";
   const root=h("div",{class:"stack"},scoreStrip());
   if (r.phase==="frintro"){
-    root.append(introEl({meta: isPhoto?`Question ${r.n}: photo round! You have ${PHOTO_MS/1000} seconds.`:`Question ${r.n}: free response! Everyone writes for ${frMs(r.prompt)/1000} seconds.`, line:r.prompt,
+    root.append(introEl({turn:isPhoneDevice()?(isPhoto?"📱 Turn your screen vertical to pick your photo!":"📱 Turn your screen vertical to type your answer!"):null, meta: isPhoto?`Question ${r.n}: photo round! You have ${PHOTO_MS/1000} seconds.`:`Question ${r.n}: free response! Everyone writes for ${frMs(r.prompt)/1000} seconds.`, line:r.prompt,
       subtitle: isPhoto?"📸 Pick one from your camera roll! 🙈 Hide your screen!":"✍️ Write your answer! 🙈 Hide your screen!"}));
   } else if (r.phase==="frwrite"){
     if (inGame){
@@ -7210,7 +7240,7 @@ function localFR(type){
   P.frCount=(P.frCount||0)+1;
   P.fr={c:P.frCount, type, prompt, answers:{}, idx:0, order:lIds()};
   let went=false; const go=()=>{ if(went) return; went=true; localFRTurn(); };
-  lShow(introEl({key:"l"+(++P.tick), meta:isPhoto?`Question ${P.n}: photo round! You have ${PHOTO_MS/1000} seconds.`:`Question ${P.n}: free response! Everyone writes for ${frMs(prompt)/1000} seconds.`, line:prompt,
+  lShow(introEl({turn:isPhoneDevice()?(isPhoto?"📱 Turn your screen vertical to pick your photo!":"📱 Turn your screen vertical to type your answer!"):null, key:"l"+(++P.tick), meta:isPhoto?`Question ${P.n}: photo round! You have ${PHOTO_MS/1000} seconds.`:`Question ${P.n}: free response! Everyone writes for ${frMs(prompt)/1000} seconds.`, line:prompt,
     subtitle:isPhoto?"📸 Pick one from your camera roll! 🙈 Hide your screen!":"✍️ Write your answer! 🙈 Hide your screen!", onDone:go}));
 }
 function localFRTurn(){
@@ -7232,6 +7262,7 @@ function lShowWrite(pid){
 }
 function localFRAfter(){
   const fr=P.fr, ids=lIds(), authors=Object.keys(fr.answers).filter(u=>ids.includes(u));
+  if (authors.length) (P.frAll=P.frAll||[]).push({type:fr.type, c:fr.c, prompt:fr.prompt, answers:Object.fromEntries(authors.map(a=>[a,fr.answers[a]]))});
   if (!authors.length || ids.length<2){
     sizeStage();
     lShow(stageEl("center-stage",h("div",{class:"who-nm pink"},fr.type==="photo"?"No photos this time!":"No answers this time!"),h("div",{class:"hint"},"That’s okay! Back to the trios."),
@@ -7245,7 +7276,7 @@ function frShowArgs(fr){ return fr.type==="photo" ? {image:fr.answers[fr.author]
 function frMeta(fr){ return fr.type==="photo" ? `Photo round${fr.queue.length>1?`, ${fr.fk+1} of ${fr.queue.length}`:""}` : `Free response: ${fr.prompt}`; }
 function localFRGuessStart(){
   const fr=P.fr, a=fr.queue[fr.fk];
-  fr.author=a; fr.opts=frOptions(a,lIds()); fr.guesses={};
+  fr.author=a; fr.opts=frOptions(a,lIds(),(fr.queue||[]).slice(0,fr.fk)); fr.guesses={};
   if (P.mode==="quick"){
     let done=false; const go=()=>{ if(done) return; done=true; localFRMark(); };
     lShow(frVoteEl(Object.assign({key:"l"+(++P.tick), meta:frMeta(fr), sub:fr.type==="photo"?"Everyone: point at whose photo you think this is!":"Everyone: point at who you think wrote this!", opts:fr.opts, name:lName, av:lAvatar,
