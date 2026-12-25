@@ -587,7 +587,9 @@ body:has(.stage.vote) .music-hint{display:none}
 .stage.result .ans{font-family:var(--slab);font-size:calc(var(--u)*4.8);font-weight:400;line-height:1.15;color:#fff;letter-spacing:.01em;text-shadow:calc(var(--u)*0.200) calc(var(--u)*0.000) 0 #081A4A,calc(var(--u)*-0.200) calc(var(--u)*0.000) 0 #081A4A,calc(var(--u)*0.000) calc(var(--u)*0.200) 0 #081A4A,calc(var(--u)*0.000) calc(var(--u)*-0.200) 0 #081A4A,calc(var(--u)*0.144) calc(var(--u)*0.144) 0 #081A4A,calc(var(--u)*-0.144) calc(var(--u)*0.144) 0 #081A4A,calc(var(--u)*0.144) calc(var(--u)*-0.144) 0 #081A4A,calc(var(--u)*-0.144) calc(var(--u)*-0.144) 0 #081A4A,0 calc(var(--u)*.4) 0 #081A4A;max-width:62%}
 .stage.result .rv{font-size:calc(var(--u)*2.4)}
 .fish-corner .say{right:0;top:auto;bottom:calc(100% + 12px);max-width:min(34vmin,250px)}
-.fish-corner.board-fish .say{max-width:min(60vmin,460px);font-size:calc(var(--u)*3.6);padding:calc(var(--u)*1.4) calc(var(--u)*2.2);border-width:4px;line-height:1.12;box-shadow:0 6px 0 rgba(4,14,40,.4),0 0 calc(var(--u)*3) rgba(255,255,255,.35)}
+.board.with-fish .sb-list{width:min(64%,640px);margin-right:30%}
+.board.with-fish .sb-list.two{width:min(66%,860px)}
+.fish-corner.board-fish .say{max-width:calc(var(--stageW) * .27);font-size:calc(var(--u)*3.2);padding:calc(var(--u)*1.4) calc(var(--u)*2.2);border-width:4px;line-height:1.12;box-shadow:0 6px 0 rgba(4,14,40,.4),0 0 calc(var(--u)*3) rgba(255,255,255,.35)}
 .fish-corner .say::after{left:auto;right:calc(var(--u)*3);top:100%;transform:none;border-left-color:transparent;border-top-color:inherit}
 .howto .ht-intro{font-weight:800;margin:0}
 .howto .ht-step{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12)}
@@ -5769,6 +5771,9 @@ function fitBanner(root){
   b.style.fontSize=sz+"px"; while(sz>min && !fits()){ sz--; b.style.fontSize=sz+"px"; }
 }
 function insPick(){ return ["PICK ",h("span",{class:"hl"},"YOUR FAVORITE"),"!"]; }
+/* Big instruction splash: names the thing, like "PICK YOUR FAVORITE DONUT FLAVOR!" */
+function pickMain(q){ const n=favNoun(q); return ["PICK ",h("span",{class:"hl"},"YOUR FAVORITE"),n?" "+n.toUpperCase()+(/[!?][”"]?$/.test(n)?"":"!"):"!"]; }
+function guessMain(name,q){ const n=favNoun(q); return ["NOW GUESS ",h("span",{class:"hl"},String(name).toUpperCase()+"’S")," FAVORITE"+(n?" "+n.toUpperCase():"")+(n&&/[!?][”"]?$/.test(n)?"":"!")]; }
 function whoBadge(pic, name){ return h("div",{class:"who-badge"},pic,name?h("div",{class:"wb-name"},name):null); }
 function insGuess(name){ return ["GUESS ",h("span",{class:"hl"},String(name).toUpperCase()+"’S"),"  FAVORITE!"]; }
 /* 3-second command screen at the start of a pick or guess, then it shrinks into the bottom banner */
@@ -5831,7 +5836,7 @@ function scoreBoardEl(o){
       h("div",{class:"sb-main"},h("div",{class:"sb-name"},h("span",{class:"sb-nm"},o.name(id)),up?h("span",{class:"sb-plus"},"+1"):null),
         h("div",{class:"sb-bar"},h("i",{style:`width:${Math.max(pct,3)}%;background:var(--${c})`}))),
       h("div",{class:"sb-pts "+c},pts)); });
-  return stageEl("board center-stage",
+  return stageEl("board center-stage with-fish",
     h("div",{class:"sb-title-row"},fishEl("pink","idle",Math.round(lU()*9)),
       h("div",{class:"sb-title","aria-label":"Scoreboard"},"SCOREBOARD".split("").map((c,i)=>h("span",{class:"w"+(i%3),"aria-hidden":"true"},c))),
       fishEl("blue","idle",Math.round(lU()*9),"d3")),
@@ -5897,7 +5902,7 @@ function roundScreen(){
     if (isAsk) sub = r.fixed===me ? `A question about you from ${r.trio.by?nameOf(r.trio.by):"the group"}. Pick your honest answer.` : `${nameOf(r.fixed)} is answering. Get ready to guess.`;
     else sub = answering ? "No favorite? Skip it, and no one gets quizzed on yours this time." : "Players are picking.";
     const ins = !answering ? (isAsk?[h("span",{class:"hl"},nameOf(r.fixed).toUpperCase())," IS ANSWERING. GET READY TO GUESS!"]:null) : isAsk ? ["A QUESTION ABOUT YOU! PICK ",h("span",{class:"hl"},"YOUR ANSWER"),"! ",h("span",{class:"hide"},"🙈 Hide your screen!")] : insPick();
-    root.append(voteScreen({meta:metaTxt,title:r.trio.q,sub,ins,intro:(answering&&!isAsk)?{word:g.sd?"⚡ SUDDEN DEATH!":(r.n<=3?"QUICK!":null),main:insPick(),turn:(r.afterFR&&isPhoneDevice())?"📱 Turn your screen back to the side!":null,small:g.sd?`${g.sd.map(nameOf).join(" vs. ")}: first to guess right wins! 🙈 Hide your screen!`:"🙈 Hide your screen!"}:null,opts:r.trio.opts,imgs:r.trio.imgs,kind:answering?"p":null,disabled:!answering,ms:PICK_MS}));
+    root.append(voteScreen({meta:metaTxt,title:r.trio.q,sub,ins,intro:(answering&&!isAsk)?{word:g.sd?"⚡ SUDDEN DEATH!":(r.n<=3?"QUICK!":null),main:pickMain(r.trio.q),turn:(r.afterFR&&isPhoneDevice())?"📱 Turn your screen back to the side!":null,small:g.sd?`${g.sd.map(nameOf).join(" vs. ")}: first to guess right wins! 🙈 Hide your screen!`:"🙈 Hide your screen!"}:null,opts:r.trio.opts,imgs:r.trio.imgs,kind:answering?"p":null,disabled:!answering,ms:PICK_MS}));
   }
   else if (r.phase==="board"){
     const gained = g.sd ? (r.correct||[]).filter(u=>g.sd.includes(u)) : (r.correct||[]);
@@ -5920,7 +5925,7 @@ function roundScreen(){
     const a=(r.assign||[])[r.qi||0]||{}, t=a[me];
     const aboutMe=Object.keys(a).filter(u=>a[u]===me), nG=(r.assign||[]).length;
     const sub2=[aboutMe.length?(aboutMe.length===1?`${nameOf(aboutMe[0])} is guessing yours!`:`Everyone is guessing YOUR favorite!`):null].filter(Boolean).join(" ");
-    if (t && inGame) root.append(voteScreen({meta:metaTxt,title:r.trio.q,ins:insGuess(nameOf(t)),intro:{word:g.sd?"⚡ SUDDEN DEATH!":praiseFor(phaseKey()),main:["NOW GUESS ",h("span",{class:"hl"},nameOf(t).toUpperCase()+"’S")," FAVORITE!"]},sub:sub2||null,opts:r.trio.opts,imgs:r.trio.imgs,kind:"g",subject:t,ms:GUESS_MS}));
+    if (t && inGame) root.append(voteScreen({meta:metaTxt,title:r.trio.q,ins:insGuess(nameOf(t)),intro:{word:g.sd?"⚡ SUDDEN DEATH!":praiseFor(phaseKey()),main:guessMain(nameOf(t),r.trio.q)},sub:sub2||null,opts:r.trio.opts,imgs:r.trio.imgs,kind:"g",subject:t,ms:GUESS_MS}));
     else root.append(voteScreen({meta:metaTxt,title:r.trio.q,ins:aboutMe.length?["EVERYONE’S GUESSING ",h("span",{class:"hl"},"YOURS"),"!"]:null,intro:aboutMe.length?{word:praiseFor(phaseKey()),main:["EVERYONE IS GUESSING ",h("span",{class:"hl"},"YOUR FAVORITE"),"!"]}:null,sub:aboutMe.length?"Sit tight and see who knows you best!":"Everyone else is guessing. Sit tight!",opts:r.trio.opts,imgs:r.trio.imgs,disabled:true,highlight:myVote("p"),label:"Your pick",ms:GUESS_MS}));
   }
   else if (r.phase==="result"){
@@ -6237,7 +6242,7 @@ function localPickVote(pid,k){
   const next=()=>{ if (k+1<r.set.length) localPickVote(pid,k+1); else { P.pickIdx++; localPickTurn(); } };
   const finish=delay=>{ if(done) return; done=true; setTimeout(next,delay||0); };
   const skipBtn=h("button",{class:"stagebtn ghost",type:"button",onclick:()=>{ delete r.picks[k][pid]; finish(); }},"No favorite? Skip");
-  lShow(voteScreen({local:true,key:"l"+(++P.tick),meta:lMeta(t)+(r.set.length>1?`, question ${k+1} of ${r.set.length}`:""),title:t.q,ins:insPick(),intro:{word:P.n<=3?"QUICK!":null,main:insPick(),turn:(P.lastSpN&&P.lastSpN===P.n-1&&isPhoneDevice())?"📱 Turn your screen back to the side!":null,small:"🙈 Hide your screen!"},sub:`${lName(pid)}, your turn!`,opts:t.opts,imgs:null,
+  lShow(voteScreen({local:true,key:"l"+(++P.tick),meta:lMeta(t)+(r.set.length>1?`, question ${k+1} of ${r.set.length}`:""),title:t.q,ins:insPick(),intro:{word:P.n<=3?"QUICK!":null,main:pickMain(t.q),turn:(P.lastSpN&&P.lastSpN===P.n-1&&isPhoneDevice())?"📱 Turn your screen back to the side!":null,small:"🙈 Hide your screen!"},sub:`${lName(pid)}, your turn!`,opts:t.opts,imgs:null,
     onPick:i=>{ r.picks[k][pid]=i; finish(700); }, onTimeUp:()=>finish(0), ms:PICK_MS, subjectEl:sz=>lAvatar(pid,sz), extra:skipBtn}));
 }
 function localAfterPicks(){
@@ -6275,7 +6280,7 @@ function localGuessVote(gid,sid,j){
   const next=()=>{ if (j+1<r.ks.length) localGuessVote(gid,sid,j+1); else { P.guessIdx++; localGuessTurn(); } };
   const finish=delay=>{ if(done) return; done=true; setTimeout(next,delay||0); };
   lShow(voteScreen({local:true,key:"l"+(++P.tick),meta:lMeta(t)+(r.ks.length>1?`, guess ${j+1} of ${r.ks.length}`:""),
-    title:t.q,ins:insGuess(lName(sid)),intro:{word:PRAISE[(P.tick)%PRAISE.length],main:["NOW GUESS ",h("span",{class:"hl"},lName(sid).toUpperCase()+"’S")," FAVORITE!"]},sub:`${lName(gid)}, your guess!`,opts:t.opts,imgs:null,
+    title:t.q,ins:insGuess(lName(sid)),intro:{word:PRAISE[(P.tick)%PRAISE.length],main:guessMain(lName(sid),t.q)},sub:`${lName(gid)}, your guess!`,opts:t.opts,imgs:null,
     onPick:i=>{ r.guesses[k][gid]=i; finish(650); }, onTimeUp:()=>finish(0), ms:GUESS_MS, subjectEl:sz=>lAvatar(sid,sz), subjectName:lName(sid)}));
 }
 function localQuickGuess(){
@@ -6283,7 +6288,7 @@ function localQuickGuess(){
   let done=false; const go=()=>{ if(done) return; done=true; localQuickMark(); };
   const now=h("button",{class:"stagebtn ghost",type:"button",onclick:go},"Reveal now");
   lShow(voteScreen({local:true,key:"l"+(++P.tick),meta:lMeta(t)+(r.ks.length>1?`, ${r.kj+1} of ${r.ks.length}`:""),title:t.q,
-    ins:insGuess(lName(sid)), intro:{word:PRAISE[(P.tick)%PRAISE.length],main:["NOW GUESS ",h("span",{class:"hl"},lName(sid).toUpperCase()+"’S")," FAVORITE!"]}, sub:`Everyone but ${lName(sid)}: point at your guess!`,opts:t.opts,imgs:null,disabled:true,
+    ins:insGuess(lName(sid)), intro:{word:PRAISE[(P.tick)%PRAISE.length],main:guessMain(lName(sid),t.q)}, sub:`Everyone but ${lName(sid)}: point at your guess!`,opts:t.opts,imgs:null,disabled:true,
     onTimeUp:()=>setTimeout(go,400), ms:GUESS_MS, subjectEl:sz=>lAvatar(sid,sz), subjectName:lName(sid), extra:now}));
 }
 function localQuickMark(){
@@ -6981,7 +6986,7 @@ function aiTopicCard(onAdd){
 }
 /* After a guess: who got it right (green, left) and who missed it (red, right) */
 /* Right-or-wrong screen: the chosen option shown big in the middle, who got it right on the left, who missed on the right */
-function favNoun(q){ const m=String(q||"").match(/favorite (.+?)\?/); return m ? m[1] : null; }
+function favNoun(q){ const s=String(q||""), i=s.indexOf("favorite "); if (i<0) return null; let x=s.slice(i+9).trim(); x=x.replace(/\s+[^\sA-Za-z0-9’'“”"!?.,&()\-]+$/u,"").replace(/\?$/,"").trim(); return x||null; }
 function resultHero(who, isYou, text, emoji, img, q){
   const noun=favNoun(q), disc=discEl(text, emoji, img, q);
   const cap = isYou ? (noun?`You chose ${text} as your favorite ${noun}!`:`You chose ${text}!`) : (noun?`${who} chose ${text} as their favorite ${noun}!`:`${who} chose ${text}!`);
