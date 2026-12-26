@@ -587,8 +587,31 @@ body:has(.stage.vote) .music-hint{display:none}
 .stage.result .ans{font-family:var(--slab);font-size:calc(var(--u)*4.8);font-weight:400;line-height:1.15;color:#fff;letter-spacing:.01em;text-shadow:calc(var(--u)*0.200) calc(var(--u)*0.000) 0 #081A4A,calc(var(--u)*-0.200) calc(var(--u)*0.000) 0 #081A4A,calc(var(--u)*0.000) calc(var(--u)*0.200) 0 #081A4A,calc(var(--u)*0.000) calc(var(--u)*-0.200) 0 #081A4A,calc(var(--u)*0.144) calc(var(--u)*0.144) 0 #081A4A,calc(var(--u)*-0.144) calc(var(--u)*0.144) 0 #081A4A,calc(var(--u)*0.144) calc(var(--u)*-0.144) 0 #081A4A,calc(var(--u)*-0.144) calc(var(--u)*-0.144) 0 #081A4A,0 calc(var(--u)*.4) 0 #081A4A;max-width:62%}
 .stage.result .rv{font-size:calc(var(--u)*2.4)}
 .fish-corner .say{right:0;top:auto;bottom:calc(100% + 12px);max-width:min(34vmin,250px)}
-.board.with-fish .sb-list{width:min(64%,640px);margin-right:30%}
-.board.with-fish .sb-list.two{width:min(66%,860px)}
+.board.top5{gap:calc(var(--u)*.9)}
+.board.top5 .sb-title-row .fish{width:calc(var(--u)*7)!important;height:calc(var(--u)*7)!important}
+.board.top5 .sb-title{font-size:calc(var(--u)*6.2)}
+.board.top5 .sb-list{gap:calc(var(--u)*.8)}
+.board.top5 .sb-row{padding-top:calc(var(--u)*.7);padding-bottom:calc(var(--u)*.7)}
+.board-under{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.6);min-height:calc(var(--u)*9);animation:pop .5s cubic-bezier(.3,1.6,.6,1) both}
+.board-under .say{position:static;max-width:min(70vw,640px);font-size:calc(var(--u)*3);padding:calc(var(--u)*1) calc(var(--u)*2.2);border-width:4px;line-height:1.12;box-shadow:0 5px 0 rgba(4,14,40,.4)}
+.board-under .say::after{display:none}
+@media (max-height:560px){
+.board.top5{gap:calc(var(--u)*.5);padding-top:4px;padding-bottom:4px}
+.board.top5 .sb-title{font-size:calc(var(--u)*4.6)}
+.board.top5 .sb-title-row .fish{width:calc(var(--u)*5)!important;height:calc(var(--u)*5)!important}
+.board.top5 > .hint,.board.top5 > .banner{font-size:calc(var(--u)*2);padding-top:2px;padding-bottom:2px}
+.board.top5 .sb-list{gap:calc(var(--u)*.55)}
+.board.top5 .sb-row{padding:calc(var(--u)*.35) calc(var(--u)*1.4);border-radius:14px}
+.board.top5 .sb-row .avatar{width:calc(var(--u)*3.8)!important;height:calc(var(--u)*3.8)!important}
+.board.top5 .sb-main{display:flex;align-items:center;gap:calc(var(--u)*1.4)}
+.board.top5 .sb-name{flex:0 0 auto;min-width:22%;font-size:calc(var(--u)*2.6)}
+.board.top5 .sb-bar{flex:1;margin:0}
+.board.top5 .sb-pts{font-size:calc(var(--u)*3.4)}
+.board.top5 .sb-place{font-size:calc(var(--u)*2.6)}
+.board-under{min-height:calc(var(--u)*6.5)}
+.board-under .fish{width:calc(var(--u)*6.5)!important;height:calc(var(--u)*6.5)!important}
+.board-under .say{font-size:calc(var(--u)*2.6);padding:calc(var(--u)*.6) calc(var(--u)*1.8)}
+}
 .fish-corner.board-fish .say{max-width:calc(var(--stageW) * .27);font-size:calc(var(--u)*3.2);padding:calc(var(--u)*1.4) calc(var(--u)*2.2);border-width:4px;line-height:1.12;box-shadow:0 6px 0 rgba(4,14,40,.4),0 0 calc(var(--u)*3) rgba(255,255,255,.35)}
 .fish-corner .say::after{left:auto;right:calc(var(--u)*3);top:100%;transform:none;border-left-color:transparent;border-top-color:inherit}
 .howto .ht-intro{font-weight:800;margin:0}
@@ -5102,9 +5125,11 @@ function trioPayload(t){ return {id:t.id,catName:t.catName||null,cat:t.kind==="a
 function groupKey(t){ return t.sub || ("custom/"+(t.catName||t.cat||"misc")); }
 /* Three trios from one subtopic, preferring ones not played yet. */
 /* Two guess rounds per question: everyone guesses person A's pick, then person B's pick. */
-function buildAssign(ids, pickers, fixed, turns){
+/* Sudden death: the tied players are never the ones being guessed about, when anyone else can be. */
+function sdSkip(list, sd){ if (!sd || !sd.length) return list; const rest=list.filter(u=>!sd.includes(u)); return rest.length?rest:list; }
+function buildAssign(ids, pickers, fixed, turns, sd){
   let subj=fixed||null;
-  if (!subj){ const cand=pickers.filter(u=>ids.includes(u)); if(!cand.length || ids.length<2) return [];
+  if (!subj){ const cand=sdSkip(pickers.filter(u=>ids.includes(u)),sd); if(!cand.length || ids.length<2) return [];
     const cnt={}; (turns||[]).forEach(t=>{ cnt[t.subject]=(cnt[t.subject]||0)+1; });
     const last=(turns||[]).length?turns[turns.length-1].subject:null;
     const order=cand.map(u=>[u,(cnt[u]||0)+(u===last?0.5:0)+Math.random()*0.4]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
@@ -5216,7 +5241,7 @@ function inviteBox(){
   return box;
 }
 async function startGame(){
-  try { Music.prime(true); } catch(e){}
+  try { Music.startNow(S.code+"|"+(S.game&&S.game.session)); } catch(e){}
   const g=S.game; const scores={}; playerIds().forEach(id=>scores[id]=0);
   const base=Object.assign({},g,{scores,spot:{},used:[],sd:null,winner:null,trioCount:0,lastCat:null});
   const r=makeRound(base,1); if(!r){ toast("Pick at least one topic or add a trio."); return; }
@@ -5257,7 +5282,7 @@ async function hostAdvanceInner(){
     const rounds=(g.rounds||[]).concat(Object.keys(picks).length?[{n:r.n*10+k, label:`Question ${r.n}`, trio:r.set[k], picks}]:[]);
     if (k+1<r.set.length){ r.k=k+1; r.trio=r.set[r.k]; r.startedAt=Date.now(); return await writeGame({round:r, rounds}); }
     const pickers=ids.filter(u=>(!r.fixed || u===r.fixed) && vote(u,pk)!==undefined);
-    const assign=buildAssign(ids, pickers, r.fixed, g.turns);
+    const assign=buildAssign(ids, pickers, r.fixed, g.turns, g.sd);
     if (ids.length<2 || !assign.length){ r.phase="skip"; r.startedAt=Date.now(); return await writeGame({round:r, rounds}); }
     r.assign=assign; r.queue=assign.map((_,i)=>i); r.qks=assign.map(()=>0); r.qi=0; r.subject=null; r.trio=r.set[0]; r.phase="guess"; r.startedAt=Date.now();
     return await writeGame({round:r, rounds});
@@ -5826,7 +5851,7 @@ function scoreBoardEl(o){
   const ranked=o.ids.slice().sort((a,b)=>(o.scores[b]||0)-(o.scores[a]||0));
   const cols=["pink","blue","green"]; let place=0,last=null;
   const places={}; ranked.forEach((id,i)=>{ const pts=o.scores[id]||0; if(pts!==last){ place=i+1; last=pts; } places[id]=place; });
-  let shown=ranked.slice(0,10); if (o.me && ranked.includes(o.me) && !shown.includes(o.me)) shown=shown.concat(o.me);
+  let shown=ranked.slice(0,5);
   const rows=shown.map((id)=>{ const i=ranked.indexOf(id), pts=o.scores[id]||0; place=places[id];
     const top=Math.max(1,...ranked.map(x=>o.scores[x]||0)), pct=Math.round(pts/top*100), c=cols[i%3], up=(o.gained||[]).includes(id);
     const lead=place===1 && pts>0 && ranked.filter(x=>(o.scores[x]||0)===pts).length===1;
@@ -5836,17 +5861,17 @@ function scoreBoardEl(o){
       h("div",{class:"sb-main"},h("div",{class:"sb-name"},h("span",{class:"sb-nm"},o.name(id)),up?h("span",{class:"sb-plus"},"+1"):null),
         h("div",{class:"sb-bar"},h("i",{style:`width:${Math.max(pct,3)}%;background:var(--${c})`}))),
       h("div",{class:"sb-pts "+c},pts)); });
-  return stageEl("board center-stage with-fish",
+  return stageEl("board center-stage top5",
     h("div",{class:"sb-title-row"},fishEl("pink","idle",Math.round(lU()*9)),
       h("div",{class:"sb-title","aria-label":"Scoreboard"},"SCOREBOARD".split("").map((c,i)=>h("span",{class:"w"+(i%3),"aria-hidden":"true"},c))),
       fishEl("blue","idle",Math.round(lU()*9),"d3")),
+    o.sd?h("div",{class:"banner sd-banner"},`⚡ SUDDEN DEATH: ${o.sd.map(o.name).join(" vs. ")}! First to guess right wins!`):h("div",{class:"hint"},goalNow()?`🎯 First to ${goalNow()} points wins!`:clockLeft()>0?`${fmtClock(clockLeft())} left. Most points when time runs out wins!`:"Time’s up! Finishing up…"),
+    h("div",{class:"sb-list"},rows),
+    /* Top 5 only, with the triceratops and what she says underneath */
     (()=>{ const top=ranked.length?(o.scores[ranked[0]]||0):0, tied=ranked.filter(x=>(o.scores[x]||0)===top).length>1;
-      const color=["pink","green","blue"][(fishTurn++)%3], wrap=h("div",{class:"fish-corner board-fish"},fishEl(color,top>0?"happy":"idle",Math.round(lU()*17),"d2"));
+      const color=["pink","green","blue"][(fishTurn++)%3], wrap=h("div",{class:"board-under"},fishEl(color,top>0?"happy":"idle",Math.round(lU()*9),"d2"));
       if (top>0 && !o.quiet){ const L=FISH_LINES[color]; fishTalk(wrap,color,tied?pickLine(L.tie):pickLine(L.lead(o.name(ranked[0]))),250); }
       return wrap; })(),
-    o.sd?h("div",{class:"banner sd-banner"},`⚡ SUDDEN DEATH: ${o.sd.map(o.name).join(" vs. ")}! First to guess right wins!`):h("div",{class:"hint"},goalNow()?`🎯 First to ${goalNow()} points wins!`:clockLeft()>0?`${fmtClock(clockLeft())} left. Most points when time runs out wins!`:"Time’s up! Finishing up…"),
-    h("div",{class:"sb-list"+(shown.length>5?" two":"")},rows),
-    ranked.length>shown.length?h("div",{class:"hint"},`+${ranked.length-shown.length} more players`):null,
     o.extra||null);
 }
 function lU(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--u"))||7; }
@@ -5996,9 +6021,9 @@ function overScreen(){
 /* ---------------- Winner reveal: Time's up! → drumroll → winner → podium with clapping ducks ---------------- */
 function drumroll(ms){
   try {
-    if (!Music.isOn() || Music.isMaster()) return;
-    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
-    const ctx=new AC(), t0=ctx.currentTime, len=Math.floor(ctx.sampleRate*0.05);
+    if (!Music.soundOn()) return;
+    const ctx=Music.fxCtx(); if(!ctx) return; try { if (ctx.state!=="running") ctx.resume(); } catch(e){}
+    const t0=ctx.currentTime, len=Math.floor(ctx.sampleRate*0.05);
     const buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
     for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
     const hits=Math.floor(ms/55);
@@ -6006,7 +6031,6 @@ function drumroll(ms){
       g.gain.value=0.25+0.5*(i/hits); s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(t0+i*0.055); }
     const end=t0+ms/1000, o=ctx.createOscillator(), og=ctx.createGain(); o.type="triangle"; o.frequency.setValueAtTime(880,end); o.frequency.exponentialRampToValueAtTime(1320,end+.25);
     og.gain.setValueAtTime(.0001,end); og.gain.exponentialRampToValueAtTime(.35,end+.03); og.gain.exponentialRampToValueAtTime(.0001,end+.9); o.connect(og); og.connect(ctx.destination); o.start(end); o.stop(end+1);
-    setTimeout(()=>{ try{ ctx.close(); }catch(e){} }, ms+1500);
   } catch(e){}
 }
 function winnerReveal(o){
@@ -6198,7 +6222,7 @@ function localSetup(){ P.inGame=false; setPaused(false);
   drawPlayers(); drawTopics(); drawSeg(); drawCustoms(); drawLen();
 }
 
-function localNewGame(){ try { Music.prime(true); } catch(e){} P.gameSeq=(P.gameSeq||0)+1; P.ending=false; P.sd=null; P.sdN=0; P.trioCount=0; P.players.forEach(p=>p.out=false); P.winnerId=null; P.inGame=true; setPaused(false); setClock((P.goal?60:P.target)*60000); P.spot={}; P.frCount=0; P.frUsed=[]; P.frFeatured=[]; P.frLog=[]; P.frAll=[]; P.lastCat=null; P.rounds=[]; P.turns=[]; P.scores={}; P.players.forEach(p=>P.scores[p.id]=0); P.used=[]; P.sd=null; P.n=0; P.lastSpN=0; P.photoN=0; const seq=P.gameSeq; lShow(turnEl(Date.now()+3000,()=>{ if(P.gameSeq===seq && P.inGame) localNextRound(); })); }
+function localNewGame(){ P.gameSeq=(P.gameSeq||0)+1; try { Music.startNow("L"+P.gameSeq); } catch(e){} P.ending=false; P.sd=null; P.sdN=0; P.trioCount=0; P.players.forEach(p=>p.out=false); P.winnerId=null; P.inGame=true; setPaused(false); setClock((P.goal?60:P.target)*60000); P.spot={}; P.frCount=0; P.frUsed=[]; P.frFeatured=[]; P.frLog=[]; P.frAll=[]; P.lastCat=null; P.rounds=[]; P.turns=[]; P.scores={}; P.players.forEach(p=>P.scores[p.id]=0); P.used=[]; P.sd=null; P.n=0; P.lastSpN=0; P.photoN=0; const seq=P.gameSeq; lShow(turnEl(Date.now()+3000,()=>{ if(P.gameSeq===seq && P.inGame) localNextRound(); })); }
 function localNextRound(){
   const pool=BUILT_LIST.filter(t=>P.cats.has(t.sub)).concat(P.customs);
   P.trioCount=(P.trioCount||0)+1;
@@ -6248,7 +6272,7 @@ function localPickVote(pid,k){
 function localAfterPicks(){
   const r=P.round, multi=r.set.length>1;
   r.set.forEach((t,k)=>{ if (Object.keys(r.picks[k]).length) P.rounds.push({n:P.n*10+k, label:`Question ${P.n}`, trio:{q:t.q,opts:t.opts,cat:t.cat,sub:t.sub}, picks:Object.assign({},r.picks[k])}); });
-  r.subjects=fairSubjects(r.order.filter(u=>r.set.some((_,k)=>r.picks[k][u]!==undefined)), P.spot, 2); r.si=0;
+  r.subjects=fairSubjects(sdSkip(r.order.filter(u=>r.set.some((_,k)=>r.picks[k][u]!==undefined)),P.sd), P.spot, 2); r.si=0;
   r.subjects.forEach(u=>P.spot[u]=(P.spot[u]||0)+1);
   if (!r.subjects.length){
     sizeStage();
@@ -6483,11 +6507,12 @@ const MUSIC_TRACKS = [
   {title:"Thunder and Trumpets", src:MUSIC_SRCS[1]},
   {title:"Never Far From Wonderland", src:MUSIC_SRCS[2]}
 ];
+try { if (navigator.audioSession) navigator.audioSession.type="playback"; } catch(e){}
 const Music=(function(){
   let duckT=null, ducking=false;
   let audio=null, idx=0, master=false, urls=[], mode="html", playing=false, lastErr="", tries=0, held=false;
   /* Music only plays during a game. Each game gets its own random song order, and no song plays twice in one game. */
-  let gameOn=false, gameKey=null, order=[0,1,2], pos=0, done=false, primed=false;
+  let gameOn=false, gameKey=null, order=[0,1,2], pos=0, done=false, primed=false, graceUntil=0;
   function shuffle(){ const a=MUSIC_TRACKS.map((_,i)=>i); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } order=a; pos=0; done=false; }
   function nextTrack(){ pos++; if (pos>=order.length){ done=true; return null; } return order[pos]; }
   let on=(()=>{ try { return localStorage.getItem("trio-music2")!=="off"; } catch(e){ return true; } })();
@@ -6529,6 +6554,7 @@ const Music=(function(){
       soundOn=true; try{ localStorage.setItem("trio-sound","on"); }catch(e){}
       if (mode==="wa"){ WA.idx=order[0]; WA.buf=null; WA.offset=0; } else { ensure(); load(order[0]); }
     }
+    if (!active && Date.now()<graceUntil) return;
     if (!active && gameOn){ gameKey=null; stopAll(); }
     const was=gameOn; gameOn=active;
     if (active && !was) sync();
@@ -6545,6 +6571,10 @@ const Music=(function(){
     const after=()=>{ try{ audio.pause(); }catch(e){} audio.muted=false; audio.volume=1; load(idx); if (want()) sync(); };
     if (pr && pr.then) pr.then(after).catch(()=>{ after(); primed=false; }); else after();
   }
+  /* Host tapped Start: begin the music in that same tap, so phones allow it. */
+  function startNow(key){ graceUntil=Date.now()+15000; primed=true; setGame(true,key,true); on=true; sync(); }
+  /* Every tap: make sure sound effects are unlocked (phones lock audio until a tap, and again after the screen sleeps). */
+  function unlockFx(){ try { waEnsure(); const c=WA.ctx; if (!c) return; if (c.state!=="running"){ c.resume(); const b=c.createBuffer(1,1,22050), s=c.createBufferSource(); s.buffer=b; s.connect(c.destination); s.start(0); } } catch(e){} }
   function sync(){
     ensure();
     // Unlock the backup player inside the same tap, just in case.
@@ -6621,7 +6651,7 @@ const Music=(function(){
     return lastErr ? `Not playing yet (${lastErr})` : "Starting…";
   }
   function hold(v){ held=!!v; if (!audio) return; if (held){ if (mode==="wa") waPause(); else if (!audio.paused) audio.pause(); } else if (want() && !ducking) sync(); }
-  return {start:sync,toggle,toggleSound(){ soundOn=!soundOn; try{ localStorage.setItem("trio-sound",soundOn?"on":"off"); }catch(e){} return soundOn; },soundOn:()=>soundOn,setGame,setMaster,hold,prime,inGame:()=>gameOn,isOn:()=>on,isMaster:()=>master,isPlaying:()=>ducking||held||isPlaying(),want,status,sfx,setMode(){}};
+  return {start:sync,startNow,unlockFx,fxCtx:()=>{ waEnsure(); return WA.ctx; },toggle,toggleSound(){ soundOn=!soundOn; try{ localStorage.setItem("trio-sound",soundOn?"on":"off"); }catch(e){} return soundOn; },soundOn:()=>soundOn,setGame,setMaster,hold,prime,inGame:()=>gameOn,isOn:()=>on,isMaster:()=>master,isPlaying:()=>ducking||held||isPlaying(),want,status,sfx,setMode(){}};
 })();
 /* If the browser holds the music until a tap, show a gentle hint. */
 const musicHint=h("button",{class:"music-hint",type:"button",hidden:true,onclick:()=>Music.start()},"🎵 Tap here to start the music");
@@ -6731,7 +6761,7 @@ function updateControls(force){
   ctlItems.append(pauseBtn,endBtn,masterBtn); ctlBar.append(musicBtn,soundBtn,menuBtn,ctlItems);
   document.body.append(ctlBar,panel);
   document.body.append(musicHint);
-  const kick=()=>{ Voice.unlock(); Music.prime(); if (Music.want() && !Music.isPlaying()) Music.start(); };
+  const kick=()=>{ Voice.unlock(); Music.unlockFx(); Music.prime(); if (Music.want() && !Music.isPlaying()) Music.start(); };
   ["click","touchend","keydown","pointerup"].forEach(ev=>document.addEventListener(ev,kick,true));
   const musicGame=()=>{ try { const on=gameActive(); Music.setGame(on, on ? (S.local ? "L"+(P.gameSeq||0) : S.code+"|"+(S.game&&S.game.session)) : null, S.local || isHostNow()); drawMusicBtn(); } catch(e){} };
   musicGame(); setInterval(musicGame,500);
@@ -7160,7 +7190,7 @@ async function hostFR(g, r, ids, vote){
     const authors=Object.keys(got);
     const frAll=authors.length?(g.frAll||[]).concat([{type:isPhoto?"photo":"fr", c:r.c, prompt:r.prompt, key:fkey, answers:isPhoto?Object.fromEntries(authors.map(a=>[a,true])):got}]):(g.frAll||[]);
     if (ids.length<2 || !authors.length){ r.phase="frskip"; r.startedAt=Date.now(); return await writeGame({round:r,frAll}); }
-    r.frQueue=frPickAuthors(authors,g.frFeatured,(!isPhoto && ids.length<=3)?1:3); r.frTexts={}; if(!isPhoto) r.frQueue.forEach(a=>r.frTexts[a]=got[a]);
+    r.frQueue=frPickAuthors(sdSkip(authors,g.sd),g.frFeatured,(!isPhoto && ids.length<=3)?1:3); r.frTexts={}; if(!isPhoto) r.frQueue.forEach(a=>r.frTexts[a]=got[a]);
     r.frKey=fkey; r.fk=0; setReveal();
     return await writeGame({round:r,frAll});
   }
@@ -7274,7 +7304,7 @@ function localFRAfter(){
       h("button",{class:"stagebtn",type:"button",onclick:localNextQuestion},"Next question")));
     return;
   }
-  fr.queue=frPickAuthors(authors,P.frFeatured,(fr.type!=="photo" && P.players.filter(p=>!p.out).length<=3)?1:3); fr.fk=0;
+  fr.queue=frPickAuthors(sdSkip(authors,P.sd),P.frFeatured,(fr.type!=="photo" && P.players.filter(p=>!p.out).length<=3)?1:3); fr.fk=0;
   localFRGuessStart();
 }
 function frShowArgs(fr){ return fr.type==="photo" ? {image:fr.answers[fr.author], text:""} : {text:fr.answers[fr.author]}; }
